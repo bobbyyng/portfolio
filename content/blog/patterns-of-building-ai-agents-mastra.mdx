@@ -1,137 +1,137 @@
 ---
-title: Production Notes from Mastra's Patterns Book | 生產筆記：Mastra《Patterns》
+title: Production Notes from Mastra's Patterns Book | Mastra《Patterns》讀後筆記
 date: 2026-07-30
 tags: AI Agents, Mastra, Context Engineering, Evals, Agent Security, HITL, 讀書筆記, AI Agent, 上下文工程, 評估, 安全
 ---
 
 <BilingualParagraph
-  en="I already had the agent basics — tools, memory, workflows, RAG — so what I wanted from Patterns of Building AI Agents (Sam Bhagwat / Mastra) was not another 101. I wanted the production half: when to grow the architecture, how to engineer context, how to measure failure, and how to keep autonomy from becoming an attack surface."
-  zh="Tools、memory、workflows、RAG 我早就用過，所以讀《Patterns of Building AI Agents》（Sam Bhagwat／Mastra）不是為了再溫一次入門。我想看的是落地那一層：何時該擴架構、怎樣工程化上下文、怎樣量度失敗，以及怎樣讓自主性不變成攻擊面。"
+  en="I had already used tools, memory, workflows, and RAG. What I wanted from Patterns of Building AI Agents (Sam Bhagwat / Mastra) was not another introduction, but the practical questions: when to evolve the architecture, how to engineer context, how to measure failure, and how to stop autonomy from becoming an attack surface."
+  zh="Tools、memory、workflows 和 RAG 我都用過。讀《Patterns of Building AI Agents》（Sam Bhagwat／Mastra），我想找的不是另一篇入門指南，而是實際落地時會遇到的問題：甚麼時候該調整架構、怎樣管理上下文、怎樣衡量失敗，以及怎樣避免 agent 的自主性變成安全漏洞。"
 />
 
 <BilingualParagraph
-  en="Below are the notes I am keeping. Framework names are incidental; the patterns travel."
-  zh="以下是我會留着的筆記。框架名稱只是順便；模式本身可跨框架套用。"
+  en="These are the notes I am taking away. The framework is incidental; the patterns apply more broadly."
+  zh="以下是我整理下來的重點。Mastra 是例子，當中的做法其實可以套用到其他框架。"
 />
 
-<BilingualHeading level={2} en="1. Grow architecture only when the loop earns it" zh="1. 只在迴圈值得時才擴架構" />
+<BilingualHeading level={2} en="1. Evolve the architecture only when needed" zh="1. 有需要才擴展架構" />
 
 <BilingualParagraph
-  en="The book’s design chapter is really about restraint. A single agent with clear tools and stop conditions is still the default. I should upgrade only when the failure is structural — not when the demo looks more impressive with more boxes."
-  zh="書中設計章節本質上是在談克制。帶清晰工具與停止條件的單 agent，仍然是預設。只有失敗屬結構性時，我才該升級——而不是因為多幾個框看起來更威。"
+  en="The design chapter is mainly about restraint. A single agent with clear tools and stopping conditions should remain the default. Add complexity only when a structural problem calls for it—not just because a diagram with more boxes looks impressive."
+  zh="設計這一章最重要的訊息是：先克制。預設應該是一個 agent，配上清楚的工具和停止條件。只有當問題確實源於架構限制，才值得加複雜度；不是因為架構圖多幾個方框會顯得更厲害。"
 />
 
 <BilingualSolutionList
   items={[
     {
       enLabel: "Stay on one loop",
-      en: "Keep a single reason–act–observe cycle until context pressure, conflicting roles, or true parallelism show up in traces.",
-      zhLabel: "先守住一條迴圈",
-      zh: "在 trace 真的出現上下文壓力、角色衝突或可並行之前，維持單一 reason–act–observe。",
+      en: "Keep one reason–act–observe loop until traces show context pressure, conflicting responsibilities, or genuinely independent work.",
+      zhLabel: "先維持單一迴圈",
+      zh: "先用一個「思考、行動、觀察」迴圈。只有在 trace 顯示上下文不夠、職責互相衝突，或工作真的可以獨立並行時，才考慮拆開。",
     },
     {
       enLabel: "Dynamic config before multi-agent",
-      en: "Swap instructions, tools, and models per request or tenant. Many “I need another agent” problems are really “I need another config”.",
-      zhLabel: "先動態配置，再 multi-agent",
-      zh: "按請求或租戶切換指示、工具與模型。很多「我要多一個 agent」其實是「我要另一套 config」。",
+      en: "Choose instructions, tools, and models per request or tenant. Many “I need another agent” problems are really “I need another configuration” problems.",
+      zhLabel: "先調整配置，再考慮多 agent",
+      zh: "可按請求或租戶切換指示、工具和模型。很多以為要多一個 agent 的情況，其實只需要另一套配置。",
     },
     {
       enLabel: "HITL as suspend/resume",
-      en: "Persist state and pause on irreversible steps. Do not hold a process open waiting for a human forever.",
-      zhLabel: "HITL 用 suspend／resume",
-      zh: "在不可逆步驟持久化狀態並暫停。不要為等人而永久卡住行程。",
+      en: "Save the state and pause before irreversible actions. Do not leave a process running indefinitely while waiting for a person.",
+      zhLabel: "HITL 要能暫停和繼續",
+      zh: "遇到不可逆的動作前，先儲存狀態並暫停；等人批核後才繼續。不要讓一個程序一直開着，無限期等人回覆。",
     },
     {
       enLabel: "Specialists only for structural reasons",
-      en: "Supervisor + subagents earn their cost when one window cannot hold the work, tasks can fan out, or specialists would pollute each other’s context.",
-      zhLabel: "專責分工要有結構理由",
-      zh: "只有當單一窗口裝不下、任務可扇出，或專責會互相污染上下文時，supervisor + subagents 才值得成本。",
+      en: "A supervisor with subagents is worthwhile when one context window cannot hold the work, tasks can run independently, or specialists would otherwise interfere with one another’s context.",
+      zhLabel: "分工要有明確理由",
+      zh: "只有當一個 context window 放不下所有資料、工作可以獨立分開做，或不同專長會互相干擾上下文時，才值得用 supervisor 加 subagents。",
     },
   ]}
 />
 
 ```mermaid
 flowchart LR
-  A["Single loop · 單迴圈"]
-  B["Dynamic config · 動態配置"]
-  C["HITL gates · 人審閘門"]
-  D["Supervisor + specialists · 編排分工"]
+  A["Single loop · 單一迴圈"]
+  B["Dynamic configuration · 動態配置"]
+  C["HITL gates · 人手批核"]
+  D["Supervisor + specialists · 主管與專責 agent"]
   A --> B --> C --> D
 ```
 
 <BilingualParagraph
-  en="Each hop adds tokens, non-determinism, and debugging surface. If I cannot name the failure a new agent removes, I am decorating the diagram."
-  zh="每多一跳就多 token、非確定性與除錯面。若我說不出新 agent 消除了哪種失敗，我就只是在裝飾架構圖。"
+  en="Every handoff adds token cost, non-determinism, and more to debug. If I cannot name the failure a new agent removes, I am only decorating the diagram."
+  zh="每多一層分工，都會增加 token 成本、不確定性和除錯難度。如果說不出新增一個 agent 能解決哪種失敗，那就只是在把架構圖畫得更複雜。"
 />
 
-<BilingualHeading level={2} en="2. Context engineering is the real bottleneck" zh="2. 真正瓶頸是上下文工程" />
+<BilingualHeading level={2} en="2. Context engineering is the real bottleneck" zh="2. 真正的瓶頸是上下文管理" />
 
 <BilingualParagraph
-  en="Once the loop exists, quality usually dies in the window — not in the model pick. Patterns treats context as something I design: what enters, what crosses subagent boundaries, what gets compressed, and how errors return."
-  zh="迴圈一旦存在，質素通常死在窗口——而不是死在選哪個模型。《Patterns》把上下文當成要設計的東西：放甚麼進去、子 agent 邊界傳甚麼、如何壓縮，以及錯誤如何回來。"
+  en="Once the loop works, quality usually breaks down in the context window—not in the choice of model. Patterns treats context as something to design: what goes in, what crosses subagent boundaries, what gets compressed, and how errors are returned."
+  zh="有了可運作的迴圈後，質素通常不是輸在模型，而是輸在 context window。《Patterns》把上下文視為需要刻意設計的部分：放甚麼資料進去、subagent 之間傳甚麼、哪些內容要濃縮，以及錯誤怎樣帶回下一步。"
 />
 
 <Table
-  caption={{ en: "Context failure modes to watch", zh: "要盯住的上下文失敗模式" }}
+  caption={{ en: "Context failure modes to watch", zh: "常見的上下文問題" }}
   columns={[
     { key: "mode", header: { en: "Mode", zh: "模式" } },
-    { key: "looksLike", header: { en: "What it looks like", zh: "看起來像甚麼" } },
-    { key: "counter", header: { en: "Counter-move", zh: "對策" } },
+    { key: "looksLike", header: { en: "What it looks like", zh: "會出現甚麼情況" } },
+    { key: "counter", header: { en: "Counter-move", zh: "可以怎樣處理" } },
   ]}
   data={[
     {
-      mode: { en: "Poisoning", zh: "Poisoning（污染）" },
+      mode: { en: "Poisoning", zh: "污染" },
       looksLike: {
         en: "One bad retrieval or tool result steers the rest of the run.",
-        zh: "一次壞檢索或工具結果帶歪整段執行。",
+        zh: "一次錯誤的檢索結果或工具輸出，令之後整個流程走歪。",
       },
       counter: {
         en: "Schema-validate step outputs; isolate workers so poison stays local.",
-        zh: "用 schema 驗證步驟輸出；隔離 worker，令污染留在局部。",
+        zh: "用 schema 驗證每一步的輸出，並隔離不同 worker，避免錯誤擴散。",
       },
     },
     {
-      mode: { en: "Distraction", zh: "Distraction（干擾）" },
+      mode: { en: "Distraction", zh: "干擾" },
       looksLike: {
         en: "Relevant signal drowned by logs, schemas, or unrelated history.",
-        zh: "有用訊號被日誌、schema 或不相關歷史淹沒。",
+        zh: "有用資料被大量日誌、schema 或無關的對話紀錄淹沒。",
       },
       counter: {
         en: "Budget tokens; retrieve instead of dumping; drop stale turns.",
-        zh: "為 token 編預算；用檢索代替傾倒；丟棄過時回合。",
+        zh: "為 token 設預算；需要時再檢索，不要一次過塞入全部資料；移除過時的對話內容。",
       },
     },
     {
-      mode: { en: "Confusion", zh: "Confusion（混淆）" },
+      mode: { en: "Confusion", zh: "混淆" },
       looksLike: {
         en: "Too many similar facts; the model merges or misattributes them.",
-        zh: "太多相似事實；模型合併或張冠李戴。",
+        zh: "太多相似資料，令模型把不同來源混在一起，或錯配資訊。",
       },
       counter: {
         en: "Label sources; keep structured artifacts; prefer fewer denser chunks.",
-        zh: "標明來源；保留結構化產物；寧少而密的 chunk。",
+        zh: "清楚標示資料來源，保留結構化結果；與其提供很多零散 chunk，不如提供較少但資訊完整的 chunk。",
       },
     },
     {
-      mode: { en: "Clash", zh: "Clash（衝突）" },
+      mode: { en: "Clash", zh: "指示衝突" },
       looksLike: {
         en: "System rules, user goals, and tool text disagree.",
-        zh: "系統規則、用戶目標與工具文字互相打架。",
+        zh: "系統規則、用戶要求和工具輸出的指示互相矛盾。",
       },
       counter: {
         en: "One policy owner; strip conflicting instructions before the call.",
-        zh: "政策只留一個主人；呼叫前清掉衝突指示。",
+        zh: "安全政策要有一個明確來源；呼叫模型前先移除互相衝突的指示。",
       },
     },
     {
-      mode: { en: "Rot", zh: "Rot（腐化）" },
+      mode: { en: "Rot", zh: "內容老化" },
       looksLike: {
         en: "Long threads drift; early constraints quietly disappear.",
-        zh: "長對話漂移；早期約束悄悄消失。",
+        zh: "對話愈長愈偏離目標，早前定下的限制慢慢被遺忘。",
       },
       counter: {
         en: "Compress with observational memory; pin hard constraints in working memory.",
-        zh: "用 observational memory 壓縮；把硬約束釘在 working memory。",
+        zh: "用 observational memory 濃縮對話，並把不能違反的限制固定在 working memory。",
       },
     },
   ]}
@@ -141,89 +141,89 @@ flowchart LR
   items={[
     {
       enLabel: "Parallelize carefully",
-      en: "Fan out only independent work; merge typed results. Shared mutable state in parallel is a footgun.",
-      zhLabel: "謹慎並行",
-      zh: "只扇出獨立工作；合併 typed 結果。並行共用可變狀態是踩雷點。",
+      en: "Fan out only genuinely independent work, then merge typed results. Shared mutable state is a common source of parallel bugs.",
+      zhLabel: "只並行獨立工作",
+      zh: "只把彼此獨立的工作拆開並行，之後再合併有明確格式的結果。多個工作同時改同一份狀態，很容易出錯。",
     },
     {
       enLabel: "Share intent, not transcripts",
-      en: "Pass goals and minimal artifacts between subagents. Full parent chats burn tokens and import clash.",
-      zhLabel: "傳意圖，不傳全文",
-      zh: "子 agent 之間傳目標與最少產物。整段父級對話又燒 token 又引入 clash。",
+      en: "Pass goals and the smallest useful artifacts between subagents. Full parent transcripts waste tokens and bring conflicting instructions along with them.",
+      zhLabel: "傳目標，不傳完整對話",
+      zh: "subagent 之間只傳目標和必要的中間結果。把整段上游對話傳過去，既浪費 token，也會帶入不相關或互相衝突的指示。",
     },
     {
       enLabel: "Compress on purpose",
-      en: "Summarise, retrieve, or drop. A bigger window is not a strategy.",
-      zhLabel: "刻意壓縮",
-      zh: "摘要、檢索或丟棄。更大窗口不是策略。",
+      en: "Summarise, retrieve, or discard deliberately. A larger context window is not a strategy by itself.",
+      zhLabel: "有目的地濃縮",
+      zh: "按需要摘要、檢索或刪除內容。context window 變大，不等於上下文管理做得好。",
     },
     {
       enLabel: "Feed errors back in",
-      en: "Return tool failures and stacks so the next step can recover instead of guessing.",
-      zhLabel: "把錯誤餵回去",
-      zh: "回傳工具失敗與堆疊，令下一步可修復，而不是瞎猜。",
+      en: "Return tool failures and stack traces so the next step can recover instead of guessing.",
+      zhLabel: "把錯誤帶回流程",
+      zh: "把工具失敗的原因和 stack trace 帶回下一步，讓 agent 可以修正，而不是靠猜。",
     },
   ]}
 />
 
 <BilingualParagraph
-  en="My working rule: treat context like an API contract. Every token should earn its seat."
-  zh="我的工作規則：把上下文當成 API 合約。每個 token 都要賺到席位。"
+  en="My working rule: treat context as an API contract. Every token should have a reason to be there."
+  zh="我會把上下文當成 API 合約來處理：每一個放進去的 token，都要有明確用途。"
 />
 
-<BilingualHeading level={2} en="3. Evals: iterate against failure, not vibes" zh="3. Evals：對着失敗迭代，而不是對着感覺" />
+<BilingualHeading level={2} en="3. Evals: improve against failures, not vibes" zh="3. Evals：針對失敗改善，不靠感覺" />
 
 <BilingualParagraph
-  en="Demos hide failure modes; production surfaces them. The Patterns path I liked most is blunt: list how the agent fails, list the business metrics that matter, cross-reference them, then build an eval suite and keep feeding it production traces."
-  zh="Demo 會藏起失敗模式；生產會把它們掀出來。我最喜歡《Patterns》這條直路：列出 agent 如何失敗、列出真正重要的業務指標、兩者交叉對照，然後建 eval suite，並持續把生產 trace 餵回去。"
+  en="Demos tend to hide failure modes; production reveals them. The most useful process in Patterns is straightforward: list how the agent can fail, list the business metrics that matter, map one to the other, build an eval suite, and keep feeding it production traces."
+  zh="Demo 很容易掩蓋失敗情況，真正上線後才會全部浮現。《Patterns》提出的方法很直接：先列出 agent 會怎樣失敗，再列出重要的業務指標，把兩者對應起來，然後建立 eval suite，並持續加入生產環境的 trace。"
 />
 
 <Table
-  caption={{ en: "Failure modes ↔ metrics", zh: "失敗模式 ↔ 指標" }}
+  caption={{ en: "Failure modes ↔ metrics", zh: "失敗情況與指標的對應" }}
   columns={[
     { key: "failure", header: { en: "Failure mode", zh: "失敗模式" } },
     { key: "metric", header: { en: "Metric to watch", zh: "要盯的指標" } },
-    { key: "check", header: { en: "Eval shape", zh: "評估形態" } },
+    { key: "check", header: { en: "Eval shape", zh: "怎樣測試" } },
   ]}
   data={[
     {
-      failure: { en: "Wrong tool / bad args", zh: "錯工具／參數壞" },
+      failure: { en: "Wrong tool / bad args", zh: "選錯工具／參數錯誤" },
       metric: { en: "Tool success rate", zh: "工具成功率" },
       check: {
         en: "Deterministic tool-call checks against golden traces.",
-        zh: "對黃金 trace 做決定性工具呼叫檢查。",
+        zh: "用預先確認正確的 golden trace，測試工具呼叫是否完全符合預期。",
       },
     },
     {
-      failure: { en: "Hallucinated facts", zh: "幻覺事實" },
-      metric: { en: "Groundedness / escalation", zh: "扎根性／升級率" },
+      failure: { en: "Hallucinated facts", zh: "虛構資料" },
+      metric: { en: "Groundedness / escalation", zh: "是否有根據／升級處理比率" },
       check: {
         en: "LLM-as-judge plus SME labels on hard cases.",
-        zh: "LLM-as-judge，加上專家標註難題。",
+        zh: "用 LLM-as-judge 初步判斷，再由領域專家標註較難的案例。",
       },
     },
     {
-      failure: { en: "Runaway loops", zh: "失控迴圈" },
-      metric: { en: "Steps / cost per session", zh: "每 session 步數／成本" },
+      failure: { en: "Runaway loops", zh: "迴圈失控" },
+      metric: { en: "Steps / cost per session", zh: "每次 session 的步數／成本" },
       check: {
         en: "Max-steps budgets and cost ceilings in CI.",
-        zh: "CI 裏設 max-steps 與成本上限。",
+        zh: "在 CI 設定最多步數和成本上限。",
       },
     },
     {
-      failure: { en: "Unsafe side effects", zh: "不安全副作用" },
-      metric: { en: "Blocked / approved writes", zh: "被攔／獲批寫入" },
+      failure: { en: "Unsafe side effects", zh: "不安全的外部操作" },
+      metric: { en: "Blocked / approved writes", zh: "被阻擋／獲批的寫入操作" },
       check: {
         en: "Policy tests: write paths require HITL or deny-by-default.",
-        zh: "政策測試：寫入路徑要 HITL 或預設拒絕。",
+        zh: "用政策測試確認：所有寫入操作都必須經 HITL 批核，否則預設拒絕。",
       },
     },
     {
-      failure: { en: "Slow recovery", zh: "恢復過慢" },
-      metric: { en: "Time-to-answer / retries", zh: "回應時間／重試" },
+      failure: { en: "Slow recovery", zh: "從錯誤中恢復太慢" },
+      metric: { en: "Time-to-answer / retries", zh: "回應時間／重試次數" },
       check: {
         en: "Multi-turn suites that inject tool errors on purpose.",
-        zh: "刻意注入工具錯誤的多輪套件。",
+        zh: "在多輪測試中刻意注入工具錯誤，觀察 agent 能否自行恢復。",
       },
     },
   ]}
@@ -231,12 +231,12 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  F["Failure modes · 失敗模式"]
+  F["Failure modes · 失敗情況"]
   M["Business metrics · 業務指標"]
-  X["Cross-reference · 交叉對照"]
-  E["Eval suite · 評估套件"]
-  P["Production traces · 生產 trace"]
-  I["Iterate prompts / tools / architecture · 迭代"]
+  X["Map them together · 建立對應"]
+  E["Eval suite · 評估測試組合"]
+  P["Production traces · 生產環境 trace"]
+  I["Improve prompts / tools / architecture · 持續改善"]
 
   F --> X
   M --> X
@@ -247,92 +247,92 @@ flowchart TD
 ```
 
 <BilingualParagraph
-  en="If I cannot say which failure I am reducing this week, I am not iterating — I am regenerating demos."
-  zh="若我說不出本週正在減少哪一種失敗，我就不是在迭代——我只是在重新生成 demo。"
+  en="If I cannot say which failure I am reducing this week, I am not iterating—I am only making another demo."
+  zh="如果我說不出這星期要減少哪一種失敗，那不叫迭代，只是在再做一個 demo。"
 />
 
-<BilingualHeading level={2} en="4. Autonomy is a two-edged sword" zh="4. 自主性是雙刃劍" />
+<BilingualHeading level={2} en="4. Autonomy is a double-edged sword" zh="4. 自主性是一把雙刃劍" />
 
 <BilingualParagraph
-  en="More autonomy feels powerful until it is also more attackable. The security chapter centres on breaking the lethal trifecta (Simon Willison): private data access + untrusted content + external communication. Any two can be managed; all three on one execution path is how prompt injection becomes exfiltration."
-  zh="更多自主性感覺很強，直到它也更容易被攻擊。安全章節核心是打破 lethal trifecta（Simon Willison）：私有資料存取 + 不可信內容 + 對外通訊。任意兩者通常仍可管理；三樣同時出現在同一執行路徑，prompt injection 就會變成外洩。"
+  en="More autonomy can be powerful, but it also creates more ways to attack the system. The security chapter focuses on breaking Simon Willison’s lethal trifecta: access to private data, untrusted content, and external communication. Any two can often be managed; putting all three on one execution path lets prompt injection turn into data exfiltration."
+  zh="自主性愈高，agent 能做到的事愈多，但可被攻擊的地方也愈多。安全章節的重點，是拆開 Simon Willison 所說的 lethal trifecta：存取私人資料、不可信內容，以及對外通訊。三者之中有兩項通常仍可控制；若三項同時出現在同一條執行路徑，prompt injection 就可能變成資料外洩。"
 />
 
 <Table
-  caption={{ en: "Security patterns I am adopting", zh: "我會採用的安全模式" }}
+  caption={{ en: "Security patterns I am adopting", zh: "我會採用的安全做法" }}
   columns={[
     { key: "pattern", header: { en: "Pattern", zh: "模式" } },
-    { key: "meaning", header: { en: "Meaning in practice", zh: "實務含義" } },
+    { key: "meaning", header: { en: "Meaning in practice", zh: "實際做法" } },
   ]}
   data={[
     {
-      pattern: { en: "Break the trifecta", zh: "拆開三要素" },
+      pattern: { en: "Break the trifecta", zh: "拆開三個條件" },
       meaning: {
         en: "Architect paths so private data, untrusted input, and egress never co-exist in one trusted context.",
-        zh: "架構路徑，令私有資料、不可信輸入與對外出口永不共存於同一信任上下文。",
+        zh: "設計流程時，避免把私人資料、不可信輸入和對外發送能力，放在同一個信任範圍內。",
       },
     },
     {
-      pattern: { en: "Sandbox code execution", zh: "沙箱執行程式碼" },
+      pattern: { en: "Sandbox code execution", zh: "在沙箱執行程式碼" },
       meaning: {
         en: "Never run model-generated code on the host; isolate network and filesystem.",
-        zh: "永不在主機直接跑模型產生的程式；隔離網絡與檔案系統。",
+        zh: "不要直接在主機執行模型生成的程式碼；網絡和檔案系統都要隔離。",
       },
     },
     {
-      pattern: { en: "Granular access control", zh: "精細權限" },
+      pattern: { en: "Granular access control", zh: "細緻的權限控制" },
       meaning: {
         en: "Least privilege per tool and per subagent — not one god-mode key shared everywhere.",
-        zh: "按工具與子 agent 最小權限——不是一把萬能 key 到處共用。",
+        zh: "每個工具和 subagent 都只給完成工作所需的最低權限，不要用一條萬能 API key 到處共用。",
       },
     },
     {
-      pattern: { en: "Guardrails outside the prompt", zh: "護欄在提示之外" },
+      pattern: { en: "Guardrails outside the prompt", zh: "護欄不能只靠 prompt" },
       meaning: {
         en: "Input/output filters, allowlists, and policy checks around the loop. Hoping the system prompt resists injection is not a control.",
-        zh: "在迴圈外做輸入／輸出過濾、allowlist 與政策檢查。指望 system prompt 擋住 injection 不算控制措施。",
+        zh: "在 agent 迴圈外設輸入和輸出過濾、allowlist 與政策檢查。只靠 system prompt 抵擋 injection，不能算是安全控制。",
       },
     },
   ]}
 />
 
 <BilingualParagraph
-  en="The practical rule I am taking away: default to read-only capabilities on any path that mixes private data with untrusted text; put writes and egress behind an explicit gate or a separate low-privilege worker."
-  zh="我帶走的實務規則：凡混合私有資料與不可信文本的路徑，預設只給唯讀能力；寫入與對外出口放在明確閘門之後，或拆給低權限 worker。"
+  en="The practical rule I am taking away: when a path mixes private data with untrusted text, default to read-only access. Put writes and external communication behind an explicit gate or a separate, low-privilege worker."
+  zh="我會採用的實務規則是：只要一條流程同時處理私人資料和不可信文字，預設就只給唯讀權限。寫入資料和對外通訊，要放在明確的批核關卡後面，或者交給另一個低權限 worker 處理。"
 />
 
-<BilingualHeading level={2} en="Checklist I am keeping" zh="我會留着的清單" />
+<BilingualHeading level={2} en="Checklist I am keeping" zh="我會跟着做的清單" />
 
 <BilingualSolutionList
   items={[
     {
       enLabel: "Narrower than the wishlist",
-      en: "Ship one reliable loop before a fleet of specialists.",
-      zhLabel: "比願望清單更窄",
-      zh: "先交出一個可靠迴圈，再談一隊專責 agent。",
+      en: "Ship one reliable loop before building a fleet of specialists.",
+      zhLabel: "先把範圍收窄",
+      zh: "先做好一個可靠的迴圈，再考慮建立一隊專責 agent。",
     },
     {
       enLabel: "Budget the window",
-      en: "Intent + artifacts + errors beat raw dumps.",
-      zhLabel: "為窗口編預算",
-      zh: "意圖 + 產物 + 錯誤，勝過原始傾倒。",
+      en: "Intent, useful artifacts, and errors beat raw context dumps.",
+      zhLabel: "為上下文留出預算",
+      zh: "目標、必要的中間結果和錯誤資訊，比直接塞入一大堆原始內容更有用。",
     },
     {
       enLabel: "Evals before polish",
-      en: "Name this week’s failure mode before rewriting prompts for tone.",
-      zhLabel: "先評估再拋光",
-      zh: "改語氣之前，先說出本週要減的失敗模式。",
+      en: "Name this week’s failure mode before polishing prompt tone.",
+      zhLabel: "先評估，後修飾",
+      zh: "在修改 prompt 語氣前，先說清楚這星期要處理哪一種失敗。",
     },
     {
       enLabel: "Break the trifecta by design",
-      en: "Split data, untrusted content, and egress across agents or steps.",
-      zhLabel: "用設計拆開三要素",
-      zh: "把資料、不可信內容與對外出口拆到不同 agent 或步驟。",
+      en: "Separate data, untrusted content, and external communication across agents or steps.",
+      zhLabel: "在設計上拆開三個條件",
+      zh: "把資料、不可信內容和對外通訊，分到不同 agent 或不同步驟處理。",
     },
   ]}
 />
 
 <BilingualParagraph
-  en="Further reading: Patterns of Building AI Agents (free from Mastra), and Simon Willison on the lethal trifecta. This post is a reading note, not a substitute for the book."
-  zh="延伸閱讀：Mastra 免費的《Patterns of Building AI Agents》，以及 Simon Willison 關於 lethal trifecta 的文章。這篇是讀書筆記，不能代替原書。"
+  en="Further reading: Mastra’s free Patterns of Building AI Agents and Simon Willison’s writing on the lethal trifecta. This is a reading note, not a replacement for the book."
+  zh="延伸閱讀：Mastra 免費提供的《Patterns of Building AI Agents》，以及 Simon Willison 談 lethal trifecta 的文章。這篇只是讀後筆記，不能取代原書。"
 />
