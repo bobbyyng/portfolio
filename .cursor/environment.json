@@ -1,0 +1,11 @@
+{
+  "name": "portfolio",
+  "install": "npm install",
+  "terminals": [
+    {
+      "name": "dev",
+      "command": "npm run dev",
+      "description": "Next.js dev server on port 3000"
+    }
+  ]
+}
