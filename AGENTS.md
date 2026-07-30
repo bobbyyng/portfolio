@@ -6,8 +6,13 @@
 
 This is a Next.js 16 portfolio website with an integrated AI chatbot (XAI/Grok). Single-service architecture — only the Next.js dev server is needed.
 
+### Environment
+
+`.cursor/environment.json` configures Cloud Agent install (`npm install`) and a `dev` terminal (`npm run dev` on port 3000). No Dockerfile or database is required.
+
 ### Running the app
 
+- `npm install` — install dependencies (idempotent; re-run after pulls)
 - `npm run dev` — starts dev server on port 3000
 - `npm run build` — production build
 - `npm run lint` — ESLint (uses `eslint` directly, not `next lint`)
