@@ -54,11 +54,13 @@ export function ResumeView({ locale }: { locale: SiteLocale }) {
               </h3>
               <p className="text-sm text-subdued">{work.period}</p>
               {"summary" in work && work.summary ? <p>{work.summary}</p> : null}
-              <ul className="ml-4 list-disc space-y-1">
-                {work.description.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
+              {work.description.length > 0 ? (
+                <ul className="ml-4 list-disc space-y-1">
+                  {work.description.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
           ))}
         </section>
