@@ -1,6 +1,6 @@
 ---
-title: Digital Signage Management Web Application
-description: "Designed and implemented a backend platform for multi-location digital signage CMS. Delivered multi-level RBAC, multi-tenant style data access, audit logging, and low-latency content refresh to IoT LCD displays."
+title: Digital Signage Management Web Application | 數碼標牌管理平台
+description: "Designed and implemented a backend platform for multi-location digital signage CMS. Delivered multi-level RBAC, multi-tenant style data access, audit logging, and low-latency content refresh to IoT LCD displays. · 多分店數碼標牌 CMS 的後端：多層 RBAC、租戶式資料、審計記錄，以及低延遲同步到 IoT 顯示屏。"
 tags: NestJS, MySQL, Typescript, API, Docker
 startDate: End 2024
 endDate: End 2024
@@ -8,12 +8,12 @@ sorting: 20
 cover: /projects/covers/project_7_cover.png?v=1
 ---
 
-# Project Background
-A US-based hardware and digital signage solutions provider engaged our company to develop a new web application for managing and controlling their digital menu boards deployed at multiple store locations. Their requirements included support for multiple user roles (Super Admin, Regional Admin, Corporate Admin, Store Admin), a unified CMS, and the ability to synchronize menu content in real time with IoT-powered LCD displays.
+# Project Background · 項目背景
+A US-based hardware and digital signage solutions provider engaged our company to develop a new web application for managing and controlling their digital menu boards deployed at multiple store locations. · 美國一間數碼標牌公司要一個後端，管理多分店的電子餐牌。 Their requirements included support for multiple user roles (Super Admin, Regional Admin, Corporate Admin, Store Admin), a unified CMS, and the ability to synchronize menu content in real time with IoT-powered LCD displays.
 
 As the vendor, we took ownership of the backend development for this project. I served as the primary backend engineer, architecting and implementing the NestJS-based API platform to ensure scalability, robust role-based access control, secure and efficient data flows, and reliable high-speed synchronization between the CMS and the digital signage displays.
 
-# My Responsibilities
+# My Responsibilities · 我的職責
 
 - Designed and implemented a modular NestJS backend connected to a MySQL database, including entities, repositories, and service layers for all major modules (users, regions, corporates, stores, templates, menus, devices, logs).
 - Built RESTful API endpoints to support CMS operations such as user management, region/corporate/store hierarchy maintenance, template and menu management, device registration, and content operations.
@@ -24,7 +24,7 @@ As the vendor, we took ownership of the backend development for this project. I 
 - Built and optimized database schemas and indexes in MySQL to handle multi-tenant style access across regions, corporates, and stores efficiently.
 - Implemented comprehensive audit logging for CMS user actions, with a 30-day log retention policy to support troubleshooting and compliance.
 
-# Key Contributions
+# Key Contributions · 主要貢獻
 **Multi-Role CMS & Hierarchy Design**
     - Designed and implemented a multi-level RBAC model (Super, Regional, Corporate, Store Admin) to control access by region, corporate, and store, ensuring each user only sees and manages their own scope.
     - Modeled Region → Corporate → Store hierarchy in MySQL with proper foreign keys and constraints, enabling efficient, secure queries for all CMS operations.
@@ -41,7 +41,7 @@ As the vendor, we took ownership of the backend development for this project. I 
     - Added a centralized action log module capturing key CMS operations with a 30-day retention policy for security and troubleshooting.
     - Implemented scheduled background jobs, structured logging, and time zone–aware responses to keep the system maintainable and reliable in production.
 
-## Technical Skills Demonstrated
+## Technical Skills Demonstrated · 用到的技術
 
 - Backend Development: NestJS module design, controllers, services, providers, guards, interceptors, DTO validation, Swagger/OpenAPI documentation.
 - Database: MySQL schema design, relational modeling (Region/Corporate/Store hierarchy), indexing strategy, and query optimization for multi-tenant-style access patterns.

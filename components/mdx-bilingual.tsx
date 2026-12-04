@@ -249,6 +249,26 @@ function extractTextFromChildren(children: React.ReactNode): string {
   return "";
 }
 
+export function BilingualMarkdownText({
+  as,
+  className,
+  children,
+}: {
+  as: "p" | "li";
+  className?: string;
+  children: ReactNode;
+}) {
+  const { lang } = useBlogLang();
+  const raw = extractTextFromChildren(children).trim();
+  const split = splitBilingualLabel(raw);
+  const text = split ? (lang === "zh" ? split.zh : split.en) : null;
+  const Tag = as;
+  if (!text) {
+    return <Tag className={className}>{children}</Tag>;
+  }
+  return <Tag className={className}>{text}</Tag>;
+}
+
 export function BilingualMarkdownHeading({
   level,
   children,

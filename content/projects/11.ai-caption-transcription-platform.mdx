@@ -1,6 +1,6 @@
 ---
-title: AI-Powered Caption & Transcription Platform
-description: "Pay-as-you-go SaaS for AI-driven multimedia captioning and transcription, built end-to-end with SST, Hono, AWS, LangChain, and Polar billing."
+title: AI-Powered Caption & Transcription Platform | AI 字幕與轉錄平台
+description: "Pay-as-you-go SaaS for AI-driven multimedia captioning and transcription, built end-to-end with SST, Hono, AWS, LangChain, and Polar billing. · 按量付費的 AI 字幕與轉錄服務，由 SST、Hono、AWS、LangChain 與 Polar 計費從頭做到上線。"
 tags: AI, ASR, React, TypeScript, Hono, SST, AWS, Monorepo, PostgreSQL, Prisma, Better Auth, Polar, LangChain, Qwen, DashScope
 startDate: Apr 2026
 endDate: Jun 2026
@@ -8,28 +8,28 @@ sorting: 5
 cover: /projects/covers/project_11_cover.png?v=1
 ---
 
-# Project Background
+# Project Background · 項目背景
 
-During my job search in **April–June 2026**, I built this as a **personal side project** — a pay-as-you-go SaaS for AI-driven multimedia captioning and transcription. The platform targets creators, podcasters, educators, and teams who need accurate, time-coded subtitles from audio or video.
+During my job search in **April–June 2026**, I built this as a **personal side project** — a pay-as-you-go SaaS for AI-driven multimedia captioning and transcription. The platform targets creators, podcasters, educators, and teams who need accurate, time-coded subtitles from audio or video. · 2026 年 4 月至 6 月求職期間，我把這做成個人 side project：按量付費的 AI 多媒體字幕與轉錄服務，給需要準確時間軸字幕的創作者、播客、教師和團隊。
 
-The core product, **AI Transcribe**, supports file uploads, YouTube links, and automatic generation of SRT / VTT / TXT subtitles with optional AI summaries, tags, and multi-language translation. Users purchase **Coins** via **Polar.sh** and spend them on transcription and translation — Coins do not expire and are not tied to subscriptions. The same account and balance are designed to be shared across a growing suite of AI tools (Translator live; Summarizer, Voice, and Writer planned).
+The core product, **AI Transcribe**, supports file uploads, YouTube links, and automatic generation of SRT / VTT / TXT subtitles with optional AI summaries, tags, and multi-language translation. Users purchase **Coins** via **Polar.sh** and spend them on transcription and translation — Coins do not expire and are not tied to subscriptions. The same account and balance are designed to be shared across a growing suite of AI tools (Translator live; Summarizer, Voice, and Writer planned). · 核心產品 AI Transcribe 支援上傳檔案、YouTube 連結，並自動產生 SRT／VTT／TXT，可選 AI 摘要、標籤與多語言翻譯。用戶經 Polar.sh 買 Coins 來轉錄和翻譯，Coins 不過期，也不綁訂閱。同一帳戶餘額預留給之後的 AI 工具共用。
 
-I delivered the project **end to end** (frontend, backend, and infrastructure): a **Turborepo monorepo** deployed with **SST + Hono + AWS**, integrating **Alibaba DashScope** (Qwen ASR / Qwen-MT) and **LangChain**, with **Better Auth**, **Prisma + PostgreSQL**, and a **Coin Ledger** for precise billing. The web UI was built with **AI-assisted development** (Cursor / LLM) to accelerate component and page output, while I owned architecture decisions, API integration, UX refinement, and production deployment.
+I delivered the project **end to end** (frontend, backend, and infrastructure): a **Turborepo monorepo** deployed with **SST + Hono + AWS**, integrating **Alibaba DashScope** (Qwen ASR / Qwen-MT) and **LangChain**, with **Better Auth**, **Prisma + PostgreSQL**, and a **Coin Ledger** for precise billing. The web UI was built with **AI-assisted development** (Cursor / LLM) to accelerate component and page output, while I owned architecture decisions, API integration, UX refinement, and production deployment. · 前端、後端和基建都是我交付的：Turborepo monorepo，用 SST、Hono 和 AWS 部署，接上 DashScope（Qwen ASR／Qwen-MT）與 LangChain，再用 Better Auth、Prisma、PostgreSQL 和 Coin Ledger 計費。介面用 Cursor／LLM 加速產出，架構、API、狀態和上線由我收尾。
 
-# My Responsibilities
+# My Responsibilities · 我的職責
 
-## Backend & Infrastructure
+## Backend & Infrastructure · 後端與基礎設施
 
-- Designed and shipped a **SST monorepo backend** with modular domains for captions, uploads, billing, coins, realtime, and admin — deployed on **AWS Lambda**, **SQS workers**, and **Step Functions**.
-- Implemented REST APIs with **Hono + @hono/zod-openapi** covering caption project CRUD, transcription triggers, transcript editing, translation jobs, coin balance, and invoice queries.
-- Integrated **DashScope File Transcription API** for speech-to-text and **LangChain + Qwen** for structured **AI Digest** output (title, summary, tags).
-- Built a **subtitle translation pipeline** using **AWS Step Functions Map** to batch-invoke **Qwen-MT-Flash** for cue-level translation with optional preservation of proper nouns, place names, and person names.
-- Implemented a **Coin Ledger** (grants, transactions, FIFO deduction by expiry) and **Polar webhooks** for traceable top-ups, consumption, and refunds.
-- Configured **Better Auth** (email / OAuth) with **Polar Checkout** for sessions, roles, and payment flows.
-- Provisioned **AWS infrastructure**: S3 storage, SQS queues, FFmpeg media preprocessing Lambda, AppSync Events for realtime updates, and VPC-hosted RDS access.
-- Set up **GitHub Actions CI/CD** (`uat` / `prod` branch deploys) with Discord webhook notifications.
+- Designed and shipped a **SST monorepo backend** with modular domains for captions, uploads, billing, coins, realtime, and admin — deployed on **AWS Lambda**, **SQS workers**, and **Step Functions**. · 設計並交付 SST monorepo 後端，模組涵蓋字幕、上傳、計費、點數、即時與管理，部署在 Lambda、SQS worker 與 Step Functions。
+- Implemented REST APIs with **Hono + @hono/zod-openapi** covering caption project CRUD, transcription triggers, transcript editing, translation jobs, coin balance, and invoice queries. · 用 Hono 與 zod-openapi 做 REST API，涵蓋字幕專案、轉錄觸發、稿件編輯、翻譯工作、點數餘額與發票查詢。
+- Integrated **DashScope File Transcription API** for speech-to-text and **LangChain + Qwen** for structured **AI Digest** output (title, summary, tags). · 接上 DashScope 檔案轉錄做語音轉文字，再用 LangChain 與 Qwen 產出標題、摘要和標籤。
+- Built a **subtitle translation pipeline** using **AWS Step Functions Map** to batch-invoke **Qwen-MT-Flash** for cue-level translation with optional preservation of proper nouns, place names, and person names. · 用 Step Functions Map 批次呼叫 Qwen-MT-Flash，按字幕句翻譯，並可保留專有名詞、地名和人名。
+- Implemented a **Coin Ledger** (grants, transactions, FIFO deduction by expiry) and **Polar webhooks** for traceable top-ups, consumption, and refunds. · 做了點數帳本：發放、流水，以及按到期先扣的 FIFO，並用 Polar webhook 對上充值、消耗和退款。
+- Configured **Better Auth** (email / OAuth) with **Polar Checkout** for sessions, roles, and payment flows. · 用 Better Auth 做電郵與 OAuth 登入，接上 Polar Checkout 處理付款。
+- Provisioned **AWS infrastructure**: S3 storage, SQS queues, FFmpeg media preprocessing Lambda, AppSync Events for realtime updates, and VPC-hosted RDS access. · 基建包括 S3、SQS、FFmpeg 前處理 Lambda、AppSync 即時更新，以及 VPC 內的 RDS。
+- Set up **GitHub Actions CI/CD** (`uat` / `prod` branch deploys) with Discord webhook notifications. · 用 GitHub Actions 按 uat／prod 分支部署，並用 Discord webhook 通知。
 
-## Frontend (AI-Assisted Development)
+## Frontend (AI-Assisted Development) · 前端（AI 輔助開發）
 
 - Built the full web app with **React 19 + TanStack Router/Start + Vite + Tailwind v4 + shadcn/ui** — home, dashboard, caption editor, translation, pricing, top-up, billing, and settings.
 - Used **AI-assisted generation** (Cursor Agent, LLM) for UI components, layouts, and interaction logic; I handled **architecture, API wiring, state management, type safety, and final code review**.
@@ -37,9 +37,9 @@ I delivered the project **end to end** (frontend, backend, and infrastructure): 
 - Implemented **WaveSurfer.js** waveform playback with cue-level subtitle editing, multilingual routing (`en` / `zh-TW` / `ja` / `ko`), and SEO (sitemap, JSON-LD).
 - Established brand visuals and homepage motion aligned with a multi-tool product roadmap.
 
-# Key Contributions
+# Key Contributions · 主要貢獻
 
-## End-to-End Transcription Flow
+## End-to-End Transcription Flow · 端到端轉錄流程
 
 ```mermaid
 flowchart TD
@@ -59,40 +59,40 @@ flowchart TD
 - SQS worker implements **stale processing claims** and **DLQ termination** so events do not stay stuck in `PROCESSING`.
 - On transcription failure, **Coins are refunded automatically** so billing matches delivered service.
 
-## AI Transcribe & AI Digest
+## AI Transcribe & AI Digest · AI 轉錄與 AI 摘要
 
 - Backend supports **MP3 / WAV / M4A / MP4 / MOV / WebM**; frontend uses **WaveSurfer.js** for waveform display and cue editing.
 - After ASR completes, the worker asynchronously calls **Qwen + LangChain** to produce **CaptionEventAiDigest** (title / summary / tags), with transcript fingerprinting for idempotent updates.
 - Exports **SRT, VTT, and TXT** for direct upload to YouTube, Premiere, and similar platforms.
 
-## Multilingual Subtitle Translation
+## Multilingual Subtitle Translation · 多語言字幕翻譯
 
 - Users choose target languages (`zh-TW`, `en`, `ja`, `ko`, etc.) and **keepFlags** (terms / places / names).
 - API triggers a **Step Functions state machine** that maps parallel **Translation Workers**, each batch calling **Qwen-MT-Flash**, then merges into a full `cuesPayload`.
 - Progress streams to the web client via **AppSync Events** — no polling required.
 
-## Coin Billing & Polar Integration
+## Coin Billing & Polar Integration · 點數計費與 Polar 整合
 
 - **CoinAccount** caches balance; **CoinGrant** tracks expiry per top-up batch; **CoinTransaction** is an append-only ledger.
 - Consumption uses **FIFO by expiry** from the soonest-expiring grants, with **CoinGrantConsumption** recording split details.
 - **Polar `order.*` / `checkout.*` / `refund.*` webhooks** sync to **BillingInvoice**, including PDF invoice download.
 - Transcription and translation are billed by **audio seconds / token usage**, with **TokenUsage** persisted for cost analysis.
 
-## Realtime & Media Infrastructure
+## Realtime & Media Infrastructure · 即時與媒體基礎設施
 
 - **AWS AppSync Events API** exposes `/default/captions/{userId}` channels; workers and API publish project and translation status changes.
 - **S3 ObjectCreated** triggers **Process Video Lambda**: FFmpeg probes duration, computes **waveformPeaks**, validates media limits, and writes **CaptionTmpUpload** metadata.
 - A standalone **Rust / Axum** service (`youtube-to-wav`) uses yt-dlp to fetch YouTube audio, deployable as Lambda for dashboard trials.
 
-## Frontend & Multilingual Experience
+## Frontend & Multilingual Experience · 前端與多語言體驗
 
-- Solo delivery of the web app: React 19, TanStack Router/Start, Vite, Tailwind v4, shadcn/ui.
-- Workflow: **AI-generated first draft → manual API / state / types integration → UX iteration** for efficient single-developer SaaS delivery.
-- English, Traditional Chinese, Japanese, and Korean routes with SEO (sitemap, JSON-LD FAQ).
-- Pages: Home, Dashboard, Captions editor, AI Transcribe, AI Translator, Pricing, Top-up, Billing, Coin History, Settings, Blog.
-- Frontend consumes backend OpenAPI and Hono RPC directly; AppSync subscriptions drive progress UI without a separate BFF.
+- Solo delivery of the web app: React 19, TanStack Router/Start, Vite, Tailwind v4, shadcn/ui. · 網站由我一人交付：React 19、TanStack Router/Start、Vite、Tailwind v4 與 shadcn/ui。
+- Workflow: **AI-generated first draft → manual API / state / types integration → UX iteration** for efficient single-developer SaaS delivery. · 流程是 AI 出第一稿，再由我接上 API、狀態和型別，然後改使用體驗。
+- English, Traditional Chinese, Japanese, and Korean routes with SEO (sitemap, JSON-LD FAQ). · 路由有英文、繁體中文、日文和韓文，並做了 sitemap 與 JSON-LD。
+- Pages: Home, Dashboard, Captions editor, AI Transcribe, AI Translator, Pricing, Top-up, Billing, Coin History, Settings, Blog. · 頁面包括首頁、儀表板、字幕編輯、轉錄、翻譯、定價、充值、帳單、點數紀錄、設定和網誌。
+- Frontend consumes backend OpenAPI and Hono RPC directly; AppSync subscriptions drive progress UI without a separate BFF. · 前端直接用 OpenAPI 與 Hono RPC，進度由 AppSync 訂閱推動，沒有另做 BFF。
 
-## System Architecture
+## System Architecture · 系統架構
 
 ```mermaid
 flowchart TB
@@ -133,21 +133,21 @@ flowchart TB
     TW --> AS
 ```
 
-## Infrastructure & Security
+## Infrastructure & Security · 基礎設施與安全
 
-- **SST v4** IaC for `dev` / `uat` / `prod` and personal stages.
-- API Lambda in **VPC** for PostgreSQL; secrets injected via **SST Secret**.
-- **Better Auth** session cookies protect authenticated APIs; OpenAPI 3.1 docs with Scalar UI.
-- **CloudFront Router** as API entry; web app deployed as a separate SST stack.
+- **SST v4** IaC for `dev` / `uat` / `prod` and personal stages. · 用 SST v4 管理 dev、uat、prod 和個人 stage。
+- API Lambda in **VPC** for PostgreSQL; secrets injected via **SST Secret**. · API Lambda 放在 VPC 以連接 PostgreSQL，密鑰由 SST Secret 注入。
+- **Better Auth** session cookies protect authenticated APIs; OpenAPI 3.1 docs with Scalar UI. · Better Auth 的 session cookie 保護 API，並用 OpenAPI 3.1 與 Scalar 出文件。
+- **CloudFront Router** as API entry; web app deployed as a separate SST stack. · 入口是 CloudFront Router，網站是另一個 SST stack。
 
-## Technical Skills Demonstrated
+## Technical Skills Demonstrated · 用到的技術
 
-- **Full-stack delivery (AI-assisted)**: Solo frontend, backend, and deployment; Cursor / LLM accelerated UI while retaining architecture control and production quality
-- **Frontend**: React 19, TanStack Router/Start, shadcn/ui, WaveSurfer caption editing, i18n, Motion, SEO
-- **Backend / API**: SST monorepo, Hono OpenAPI, modular domain handlers, Lambda + SQS async pipelines
-- **AI / ML**: DashScope ASR, LangChain structured output, Qwen-MT batch translation, token usage tracking
-- **Billing**: Coin ledger (FIFO expiry), idempotent Polar webhooks, PDF invoices
-- **Cloud**: AWS orchestration (S3 / SQS / Step Functions / AppSync), SST IaC, VPC database access
-- **Auth & payments**: Better Auth sessions, Polar Checkout integration
-- **Realtime**: AppSync Events subscriptions, type-safe Hono RPC client
-- **Media**: FFmpeg probe, waveform generation, YouTube audio extraction (Rust)
+- **Full-stack delivery (AI-assisted)**: Solo frontend, backend, and deployment; Cursor / LLM accelerated UI while retaining architecture control and production quality · 前端、後端和部署由我一人負責；Cursor／LLM 加速介面，架構和上線品質仍由我把關。
+- **Frontend**: React 19, TanStack Router/Start, shadcn/ui, WaveSurfer caption editing, i18n, Motion, SEO · 前端：React 19、TanStack Router/Start、shadcn/ui、波形字幕編輯、多語言、動效和 SEO。
+- **Backend / API**: SST monorepo, Hono OpenAPI, modular domain handlers, Lambda + SQS async pipelines · 後端／API：SST monorepo、Hono OpenAPI、領域模組，以及 Lambda 與 SQS 的非同步流程。
+- **AI / ML**: DashScope ASR, LangChain structured output, Qwen-MT batch translation, token usage tracking · AI：DashScope 語音轉文字、LangChain 結構化輸出、Qwen-MT 批次翻譯，以及 token 用量。
+- **Billing**: Coin ledger (FIFO expiry), idempotent Polar webhooks, PDF invoices · 計費：按到期先扣的點數帳本、可重放的 Polar webhook，以及 PDF 發票。
+- **Cloud**: AWS orchestration (S3 / SQS / Step Functions / AppSync), SST IaC, VPC database access · 雲端：S3、SQS、Step Functions、AppSync，加上 SST 與 VPC 資料庫。
+- **Auth & payments**: Better Auth sessions, Polar Checkout integration · 登入與付款：Better Auth session，以及 Polar Checkout。
+- **Realtime**: AppSync Events subscriptions, type-safe Hono RPC client · 即時：AppSync 訂閱，以及有型別的 Hono RPC 客戶端。
+- **Media**: FFmpeg probe, waveform generation, YouTube audio extraction (Rust) · 媒體：FFmpeg 探測、波形，以及用 Rust 抽取 YouTube 音訊。

@@ -5,6 +5,7 @@ import { MermaidDiagram } from "@/components/mermaid-diagram";
 import {
   BilingualHeading,
   BilingualMarkdownHeading,
+  BilingualMarkdownText,
   BilingualParagraph,
   BilingualSolutionList,
   DataTable,
@@ -85,9 +86,9 @@ export function createMDXComponents(components: MDXComponents = {}): MDXComponen
         return <>{children}</>;
       }
       return (
-        <p className="mb-5 leading-7 text-body">
+        <BilingualMarkdownText as="p" className="mb-5 leading-7 text-body">
           {children}
-        </p>
+        </BilingualMarkdownText>
       );
     },
     a: ({ href, children }) => (
@@ -109,9 +110,12 @@ export function createMDXComponents(components: MDXComponents = {}): MDXComponen
       </ol>
     ),
     li: ({ children }) => (
-      <li className="leading-relaxed [&_p]:inline [&_p]:m-0 [&_p]:leading-relaxed">
+      <BilingualMarkdownText
+        as="li"
+        className="leading-relaxed [&_p]:inline [&_p]:m-0 [&_p]:leading-relaxed"
+      >
         {children}
-      </li>
+      </BilingualMarkdownText>
     ),
     code: ({ children }) => (
       <code className="rounded-md bg-alpha px-1 py-0.5 font-mono text-[13px] text-ink">

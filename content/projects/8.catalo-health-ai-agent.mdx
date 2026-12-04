@@ -1,6 +1,6 @@
 ---
-title: AI RAG Agent for Personalized Health Insights
-description: "Built an AI RAG agent integrated with e-commerce and customer portal flows, from health questionnaires to personalized product recommendations and add-to-cart. Deployed on AWS with knowledge-base ingestion and vector search."
+title: AI RAG Agent for Personalized Health Insights | 個人化健康分析 AI RAG Agent
+description: "Built an AI RAG agent integrated with e-commerce and customer portal flows, from health questionnaires to personalized product recommendations and add-to-cart. Deployed on AWS with knowledge-base ingestion and vector search. · 把問卷和健康報告接到電商的 AI RAG agent，做到個人化推薦和加入購物車，並以知識庫與向量搜尋部署在 AWS。"
 startDate: Mid 2025
 endDate: End 2025
 tags: AI, RAG, Hono, Typescript, API, SST, AWS, Docker, Monorepo, Knowledge Base, Qdrant, Terraform
@@ -8,15 +8,15 @@ sorting: 10
 cover: /projects/covers/project_8_cover.png?v=1
 ---
 
-# Project Background
+# Project Background · 項目背景
 
-A Hong Kong-based health and wellness brand specializing in nutritional supplements partnered with our team to develop an AI Health Agent — an intelligent chat system integrated into their e-commerce platform and customer portal. The core user flow enables customers to complete health questionnaires or update health reports, which feed into the Qwen AI model to generate structured "health objects" (health summaries, recommended exercises, required nutrients). These insights then drive personalized product recommendations from the brand's catalog, with seamless add-to-cart integration to their e-commerce system.
+A Hong Kong-based health and wellness brand specializing in nutritional supplements partnered with our team to develop an AI Health Agent — an intelligent chat system integrated into their e-commerce platform and customer portal. · 香港一間營養補充品品牌要一個接上電商和客戶平台的 AI 健康助手。 The core user flow enables customers to complete health questionnaires or update health reports, which feed into the Qwen AI model to generate structured "health objects" (health summaries, recommended exercises, required nutrients). These insights then drive personalized product recommendations from the brand's catalog, with seamless add-to-cart integration to their e-commerce system.
 
 A secondary flow supports general health advice chats. The system includes an AI Chat Widget for users and an Admin Panel for knowledge base management. 
 
 As the backend engineer, I architected the monorepo using SST + Hono + AWS (CloudFront → Lambda → S3/EC2 with Docker) + Qdrant + LangChain + Qwen, with Better Auth for secure authentication.
 
-# My Responsibilities
+# My Responsibilities · 我的職責
 
 - Designed a SST monorepo backend architecture, modularizing chat APIs, questionnaire/report services, knowledge base, and admin endpoints deployed via AWS Lambda and Dockerized EC2.
 - Implemented Hono-based HTTP APIs handling chat widget interactions, questionnaire submissions, health report updates, and e-commerce cart integration.
@@ -27,7 +27,7 @@ As the backend engineer, I architected the monorepo using SST + Hono + AWS (Clou
 - Created knowledge base APIs supporting PDF/Word/image/CSV uploads, parsing, vectorization to Qdrant, and admin operations (download/replace/delete).
 - Configured AWS infrastructure with CloudFront as entry point, Lambda for serverless APIs, S3 for storage, and EC2/Docker for persistent tasks.
 
-# Key Contributions
+# Key Contributions · 主要貢獻
 
 **Questionnaire & Health Object Flow**
 - Engineered end-to-end flow: questionnaire → health report update → Qwen/LangChain processing → structured health objects → nutrient-based product matching → e-commerce add-to-cart.
@@ -45,7 +45,7 @@ As the backend engineer, I architected the monorepo using SST + Hono + AWS (Clou
 - Deployed via CloudFront → Lambda → S3/EC2 (Docker) topology for performance and scalability, managed through SST IaC.
 - Secured all flows with Better Auth, ensuring protected access to health data and admin functions.
 
-## Technical Skills Demonstrated
+## Technical Skills Demonstrated · 用到的技術
 
 - Backend/API Development: SST monorepo, Hono REST APIs, questionnaire/report/e-commerce integration.
 - AI/ML Integration: Qwen model orchestration, LangChain pipelines, RAG with health object generation.
