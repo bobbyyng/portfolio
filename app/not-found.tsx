@@ -6,6 +6,8 @@ export const metadata: Metadata = createPageMetadata({
   title: "Page Not Found",
   description: "The page you are looking for does not exist or may have moved.",
   path: "/404",
+  languages: false,
+  noIndex: true,
 });
 
 export default function NotFound() {

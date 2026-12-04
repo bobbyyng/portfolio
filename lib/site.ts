@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizedPath, stripLocale, type SiteLocale } from "@/lib/locale";
 
 const siteName = "Bobby Yeung";
 
@@ -30,7 +31,25 @@ type CreatePageMetadataOptions = {
   type?: "website" | "article";
   publishedTime?: string;
   tags?: string[];
+  /** Pair this URL with its other locale. Off for pages that are not translated. */
+  languages?: boolean;
+  noIndex?: boolean;
 };
+
+function localeOf(path: string): SiteLocale {
+  return path === "/hk" || path.startsWith("/hk/") ? "hk" : "en";
+}
+
+export function languageAlternates(path: string): Record<string, string> {
+  const bare = stripLocale(path || "/");
+  const en = localizedPath("en", bare);
+  const hk = localizedPath("hk", bare);
+  return {
+    en,
+    "zh-HK": hk,
+    "x-default": en,
+  };
+}
 
 export function createPageMetadata({
   title,
@@ -41,21 +60,27 @@ export function createPageMetadata({
   type = "website",
   publishedTime,
   tags,
+  languages = true,
+  noIndex = false,
 }: CreatePageMetadataOptions): Metadata {
-  const url = new URL(path, siteConfig.url).toString();
+  const canonical = path || "/";
+  const url = new URL(canonical, siteConfig.url).toString();
+  const locale = localeOf(canonical);
 
   return {
     title,
     description,
     alternates: {
-      canonical: path || "/",
+      canonical,
+      ...(languages ? { languages: languageAlternates(canonical) } : {}),
     },
     openGraph: {
       title,
       description,
       url,
       siteName,
-      locale: "en_US",
+      locale: locale === "hk" ? "zh_HK" : "en_US",
+      alternateLocale: locale === "hk" ? ["en_US"] : ["zh_HK"],
       type,
       ...(publishedTime ? { publishedTime } : {}),
       ...(tags?.length ? { tags } : {}),
@@ -76,6 +101,9 @@ export function createPageMetadata({
       description,
       ...(image ? { images: [image] } : {}),
     },
+    ...(noIndex
+      ? { robots: { index: false, follow: false } }
+      : {}),
   };
 }
 
@@ -86,13 +114,17 @@ export const rootMetadata: Metadata = {
     template: `%s | ${siteName}`,
   },
   description: siteDescription,
+  alternates: {
+    languages: languageAlternates("/en"),
+  },
   openGraph: {
     type: "website",
     siteName,
     locale: "en_US",
+    alternateLocale: ["zh_HK"],
     title: siteName,
     description: siteDescription,
-    url: "/",
+    url: "/en",
   },
   twitter: {
     card: "summary",

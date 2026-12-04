@@ -6,9 +6,8 @@ import { SiteRail } from "@/components/site-rail";
 import { createPageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Blog",
-  description:
-    "Study notes, learning journal, and technical insights on Java, AI/RAG, databases, and software engineering.",
+  title: "Notes",
+  description: "Study notes on AI, RAG, agents, Java, and databases.",
   path: "/en/blog",
 });
 

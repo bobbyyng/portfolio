@@ -6,6 +6,8 @@ import {
   getProjectDescription,
 } from "@/lib/projects";
 import { extractHeadings } from "@/lib/blog";
+import { pickBilingual } from "@/lib/blog-lang";
+import { localizedPath, type SiteLocale } from "@/lib/locale";
 import { createPageMetadata } from "@/lib/site";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { createMDXComponents } from "@/components/mdx-components";
@@ -27,16 +29,18 @@ export async function generateStaticParams() {
   }));
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
+export async function generateProjectMetadata(
+  slug: string,
+  locale: SiteLocale
+): Promise<Metadata> {
   const project = getProjectBySlug(slug);
+  if (!project) return {};
 
-  if (!project) {
-    return {};
-  }
-
+  const lang = locale === "hk" ? "zh" : "en";
   const { title, tags, images } = project.metadata;
-  const description = getProjectDescription(project) ?? title;
+  const localizedTitle = pickBilingual(String(title), lang) ?? String(title);
+  const description =
+    pickBilingual(getProjectDescription(project) ?? String(title), lang) ?? localizedTitle;
   const image = Array.isArray(images)
     ? images[0]
     : typeof images === "string"
@@ -44,13 +48,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       : undefined;
 
   return createPageMetadata({
-    title,
+    title: localizedTitle,
     description,
-    path: `/en/projects/${slug}`,
+    path: localizedPath(locale, `/projects/${slug}`),
     image,
-    imageAlt: title,
+    imageAlt: localizedTitle,
     tags,
   });
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  return generateProjectMetadata(slug, "en");
 }
 
 export default async function ProjectPage({ params }: PageProps) {
