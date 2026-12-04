@@ -8,14 +8,20 @@ export function HiddenSkills({ items }: { items: string[] }) {
   return (
     <span
       tabIndex={0}
-      data-open={open}
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
       onFocus={() => setOpen(true)}
       onBlur={() => setOpen(false)}
-      className="inline-block max-w-8 cursor-default overflow-hidden whitespace-nowrap align-baseline text-subdued outline-none transition-[max-width] duration-300 ease-out data-[open=true]:max-w-96 motion-reduce:transition-none"
+      className="relative inline-block cursor-default outline-none"
     >
-      {open ? items.join(", ") : "..."}
+      <span className="text-subdued">...</span>
+      <span
+        className={`absolute top-0 left-0 z-10 whitespace-nowrap bg-canvas text-body transition-opacity duration-200 ease-out motion-reduce:transition-none ${
+          open ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      >
+        {items.join(", ")}
+      </span>
     </span>
   );
 }
