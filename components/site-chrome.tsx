@@ -140,11 +140,21 @@ export function SiteDock() {
   const pathname = usePathname();
 
   return (
-    <div className="fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 rounded-full bg-[#2a2a2a] py-1.5 pl-3 pr-1.5 text-sm font-semibold text-white shadow-md">
+    <div className="fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 rounded-full bg-[#2a2a2a] py-1 pl-1 pr-1.5 text-sm font-semibold text-white shadow-md">
+      <img
+        src="/icon.png"
+        alt=""
+        className="size-7 rounded-full object-cover"
+      />
       <span>bobby / {dockLabel(pathname)}</span>
-      <span className="inline-flex size-7 items-center justify-center rounded-full bg-white/10">
+      <button
+        type="button"
+        aria-label={localeFromPath(pathname) === "hk" ? "回到頂部" : "Back to top"}
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full bg-white/10"
+      >
         <Plus className="size-4" />
-      </span>
+      </button>
     </div>
   );
 }
