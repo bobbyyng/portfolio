@@ -31,11 +31,11 @@ I delivered the project **end to end** (frontend, backend, and infrastructure): 
 
 ## Frontend (AI-Assisted Development) · 前端（AI 輔助開發）
 
-- Built the full web app with **React 19 + TanStack Router/Start + Vite + Tailwind v4 + shadcn/ui** — home, dashboard, caption editor, translation, pricing, top-up, billing, and settings.
-- Used **AI-assisted generation** (Cursor Agent, LLM) for UI components, layouts, and interaction logic; I handled **architecture, API wiring, state management, type safety, and final code review**.
-- Integrated **Better Auth** sign-in, **Hono RPC client** for backend calls, and **AppSync Events** subscriptions for live transcription and translation status.
-- Implemented **WaveSurfer.js** waveform playback with cue-level subtitle editing, multilingual routing (`en` / `zh-TW` / `ja` / `ko`), and SEO (sitemap, JSON-LD).
-- Established brand visuals and homepage motion aligned with a multi-tool product roadmap.
+- Built the full web app with **React 19 + TanStack Router/Start + Vite + Tailwind v4 + shadcn/ui** — home, dashboard, caption editor, translation, pricing, top-up, billing, and settings. · 用 React 19、TanStack Router/Start、Vite、Tailwind v4 和 shadcn/ui 做完整網站：首頁、儀表板、字幕編輯、翻譯、定價、充值、帳單和設定。
+- Used **AI-assisted generation** (Cursor Agent, LLM) for UI components, layouts, and interaction logic; I handled **architecture, API wiring, state management, type safety, and final code review**. · 介面元件和互動先用 Cursor／LLM 出稿，架構、API、狀態、型別和最後審查由我負責。
+- Integrated **Better Auth** sign-in, **Hono RPC client** for backend calls, and **AppSync Events** subscriptions for live transcription and translation status. · 接上 Better Auth 登入、Hono RPC 呼叫後端，以及 AppSync 訂閱轉錄和翻譯進度。
+- Implemented **WaveSurfer.js** waveform playback with cue-level subtitle editing, multilingual routing (`en` / `zh-TW` / `ja` / `ko`), and SEO (sitemap, JSON-LD). · 用 WaveSurfer.js 播波形並逐句改字幕，路由支援英文、繁體中文、日文和韓文，並做了 sitemap 與 JSON-LD。
+- Established brand visuals and homepage motion aligned with a multi-tool product roadmap. · 定了品牌視覺和首頁動效，對齊之後多個 AI 工具的產品方向。
 
 # Key Contributions · 主要貢獻
 
@@ -55,34 +55,34 @@ flowchart TD
     J --> K[LangChain AI Digest]
 ```
 
-- Modeled **CaptionProject → CaptionEvent → CaptionResult / Transcript** to support multiple transcript versions (AI vs. user-edited) and failure retries.
-- SQS worker implements **stale processing claims** and **DLQ termination** so events do not stay stuck in `PROCESSING`.
-- On transcription failure, **Coins are refunded automatically** so billing matches delivered service.
+- Modeled **CaptionProject → CaptionEvent → CaptionResult / Transcript** to support multiple transcript versions (AI vs. user-edited) and failure retries. · 用 CaptionProject、CaptionEvent、CaptionResult 和 Transcript 支援 AI 稿與人手修改稿，以及失敗重試。
+- SQS worker implements **stale processing claims** and **DLQ termination** so events do not stay stuck in `PROCESSING`. · SQS worker 會收回過期的處理鎖，並把失敗送進 DLQ，避免一直卡在 PROCESSING。
+- On transcription failure, **Coins are refunded automatically** so billing matches delivered service. · 轉錄失敗會自動退回 Coins，計費與實際交付對得上。
 
 ## AI Transcribe & AI Digest · AI 轉錄與 AI 摘要
 
-- Backend supports **MP3 / WAV / M4A / MP4 / MOV / WebM**; frontend uses **WaveSurfer.js** for waveform display and cue editing.
-- After ASR completes, the worker asynchronously calls **Qwen + LangChain** to produce **CaptionEventAiDigest** (title / summary / tags), with transcript fingerprinting for idempotent updates.
-- Exports **SRT, VTT, and TXT** for direct upload to YouTube, Premiere, and similar platforms.
+- Backend supports **MP3 / WAV / M4A / MP4 / MOV / WebM**; frontend uses **WaveSurfer.js** for waveform display and cue editing. · 後端支援 MP3、WAV、M4A、MP4、MOV 和 WebM；前端用 WaveSurfer.js 顯示波形並逐句編輯。
+- After ASR completes, the worker asynchronously calls **Qwen + LangChain** to produce **CaptionEventAiDigest** (title / summary / tags), with transcript fingerprinting for idempotent updates. · 語音轉文字完成後，worker 再用 Qwen 與 LangChain 產出標題、摘要和標籤，並用稿本指紋避免重複更新。
+- Exports **SRT, VTT, and TXT** for direct upload to YouTube, Premiere, and similar platforms. · 可匯出 SRT、VTT 和 TXT，直接上傳到 YouTube 或 Premiere。
 
 ## Multilingual Subtitle Translation · 多語言字幕翻譯
 
-- Users choose target languages (`zh-TW`, `en`, `ja`, `ko`, etc.) and **keepFlags** (terms / places / names).
-- API triggers a **Step Functions state machine** that maps parallel **Translation Workers**, each batch calling **Qwen-MT-Flash**, then merges into a full `cuesPayload`.
-- Progress streams to the web client via **AppSync Events** — no polling required.
+- Users choose target languages (`zh-TW`, `en`, `ja`, `ko`, etc.) and **keepFlags** (terms / places / names). · 用戶選擇目標語言，並可保留專有名詞、地名和人名。
+- API triggers a **Step Functions state machine** that maps parallel **Translation Workers**, each batch calling **Qwen-MT-Flash**, then merges into a full `cuesPayload`. · API 啟動 Step Functions，平行呼叫翻譯 worker，每批打 Qwen-MT-Flash，再合併成完整字幕。
+- Progress streams to the web client via **AppSync Events** — no polling required. · 進度經 AppSync 推到網頁，不必輪詢。
 
 ## Coin Billing & Polar Integration · 點數計費與 Polar 整合
 
-- **CoinAccount** caches balance; **CoinGrant** tracks expiry per top-up batch; **CoinTransaction** is an append-only ledger.
-- Consumption uses **FIFO by expiry** from the soonest-expiring grants, with **CoinGrantConsumption** recording split details.
-- **Polar `order.*` / `checkout.*` / `refund.*` webhooks** sync to **BillingInvoice**, including PDF invoice download.
-- Transcription and translation are billed by **audio seconds / token usage**, with **TokenUsage** persisted for cost analysis.
+- **CoinAccount** caches balance; **CoinGrant** tracks expiry per top-up batch; **CoinTransaction** is an append-only ledger. · CoinAccount 記餘額，CoinGrant 記每批充值的到期日，CoinTransaction 是只追加的流水。
+- Consumption uses **FIFO by expiry** from the soonest-expiring grants, with **CoinGrantConsumption** recording split details. · 扣點按最快到期的批次先扣，並記下拆分明細。
+- **Polar `order.*` / `checkout.*` / `refund.*` webhooks** sync to **BillingInvoice**, including PDF invoice download. · Polar 的訂單、結帳和退款 webhook 同步到發票，並可下載 PDF。
+- Transcription and translation are billed by **audio seconds / token usage**, with **TokenUsage** persisted for cost analysis. · 轉錄和翻譯按音訊秒數與 token 計費，並把用量存下來做成本分析。
 
 ## Realtime & Media Infrastructure · 即時與媒體基礎設施
 
-- **AWS AppSync Events API** exposes `/default/captions/{userId}` channels; workers and API publish project and translation status changes.
-- **S3 ObjectCreated** triggers **Process Video Lambda**: FFmpeg probes duration, computes **waveformPeaks**, validates media limits, and writes **CaptionTmpUpload** metadata.
-- A standalone **Rust / Axum** service (`youtube-to-wav`) uses yt-dlp to fetch YouTube audio, deployable as Lambda for dashboard trials.
+- **AWS AppSync Events API** exposes `/default/captions/{userId}` channels; workers and API publish project and translation status changes. · AppSync 按用戶頻道推送專案和翻譯狀態，worker 和 API 都會寫入。
+- **S3 ObjectCreated** triggers **Process Video Lambda**: FFmpeg probes duration, computes **waveformPeaks**, validates media limits, and writes **CaptionTmpUpload** metadata. · S3 有新檔就觸發 Lambda，用 FFmpeg 量長度、算波形、檢查限制，並寫入暫存上傳資料。
+- A standalone **Rust / Axum** service (`youtube-to-wav`) uses yt-dlp to fetch YouTube audio, deployable as Lambda for dashboard trials. · 另有一個 Rust／Axum 服務用 yt-dlp 抓 YouTube 音訊，可部署成 Lambda 做試用。
 
 ## Frontend & Multilingual Experience · 前端與多語言體驗
 
