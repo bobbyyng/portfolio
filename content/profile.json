@@ -33,10 +33,16 @@
       ]
     }
   ],
+  "certifications": [
+    {
+      "name": "AWS Certified Solutions Architect – Associate",
+      "period": "2026"
+    }
+  ],
   "education": [
     {
       "institution": "Hong Kong Polytechnic University",
-      "degree": "BSc (HONS) Financial Technology",
+      "degree": "BSc (Hons) Financial Technology",
       "period": "2020 - 2022"
     },
     {

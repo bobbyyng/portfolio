@@ -23,14 +23,20 @@
   ],
   "education": [
     {
-      "institution": "香港理工大學",
-      "degree": "金融科技（榮譽）理學士",
-      "period": "2020 － 2022"
+      "institution": "Hong Kong Polytechnic University",
+      "degree": "BSc (Hons) Financial Technology",
+      "period": "2020 - 2022"
     },
     {
-      "institution": "香港專業教育學院",
-      "degree": "金融科技高級文憑",
-      "period": "2018 － 2020"
+      "institution": "Hong Kong Institute of Vocational Education",
+      "degree": "Higher Diploma in Financial Technology",
+      "period": "2018 - 2020"
+    }
+  ],
+  "certifications": [
+    {
+      "name": "AWS Certified Solutions Architect – Associate",
+      "period": "2026"
     }
   ],
   "selectedProjects": [

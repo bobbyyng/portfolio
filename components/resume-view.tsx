@@ -29,6 +29,7 @@ export function ResumeView({ locale }: { locale: SiteLocale }) {
               jobs={profile.workExperience}
               projects={profile.selectedProjects}
               schools={profile.education}
+              certifications={profileEn.certifications}
             />
           }
         />
@@ -95,6 +96,21 @@ export function ResumeView({ locale }: { locale: SiteLocale }) {
           })}
         </section>
 
+        <section id="resume-certifications" className="scroll-mt-8 space-y-2">
+          <h2 className="text-lg font-semibold tracking-tight text-ink">
+            {hk ? "認證" : "Certifications"}
+          </h2>
+          <ul className="ml-4 list-disc space-y-1">
+            {profileEn.certifications.map((item) => (
+              <li key={item.name}>
+                <span className="font-semibold text-ink">{item.name}</span>
+                {" · "}
+                {item.period}
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section id="resume-education" className="scroll-mt-8 space-y-2">
           <h2 className="text-lg font-semibold tracking-tight text-ink">
             {hk ? "學歷" : "Education"}
@@ -123,6 +139,7 @@ function ResumeToc({
   jobs,
   projects,
   schools,
+  certifications,
 }: {
   hk: boolean;
   name: string;
@@ -130,6 +147,7 @@ function ResumeToc({
   jobs: { position: string; company: string; period: string }[];
   projects: { title: string }[];
   schools: { institution: string }[];
+  certifications: { name: string; period: string }[];
 }) {
   const itemClass = "block py-0.5 text-sm leading-snug text-subdued hover:text-ink";
 
@@ -170,6 +188,16 @@ function ResumeToc({
       <a href="#resume-skills" className="block font-semibold text-ink">
         {hk ? "技能" : "Skills"}
       </a>
+      <div className="space-y-1">
+        <a href="#resume-certifications" className="block font-semibold text-ink">
+          {hk ? "認證" : "Certifications"}
+        </a>
+        {certifications.map((item) => (
+          <a key={item.name} href="#resume-certifications" className={itemClass}>
+            {hk ? `${item.name}，${item.period}` : `${item.name}, ${item.period}`}
+          </a>
+        ))}
+      </div>
       <div className="space-y-1">
         <a href="#resume-education" className="block font-semibold text-ink">
           {hk ? "學歷" : "Education"}
