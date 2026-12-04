@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizedPath, stripLocale, type SiteLocale } from "@/lib/locale";
 
 const siteName = "Bobby Yeung";
 
@@ -19,7 +20,6 @@ export const siteConfig = {
   name: siteName,
   description: siteDescription,
   url: getSiteUrl(),
-  defaultOgImage: "/icons/icon-512.png",
 };
 
 type CreatePageMetadataOptions = {
@@ -31,77 +31,105 @@ type CreatePageMetadataOptions = {
   type?: "website" | "article";
   publishedTime?: string;
   tags?: string[];
+  /** Pair this URL with its other locale. Off for pages that are not translated. */
+  languages?: boolean;
+  noIndex?: boolean;
 };
+
+function localeOf(path: string): SiteLocale {
+  return path === "/hk" || path.startsWith("/hk/") ? "hk" : "en";
+}
+
+export function languageAlternates(path: string): Record<string, string> {
+  const bare = stripLocale(path || "/");
+  const en = localizedPath("en", bare);
+  const hk = localizedPath("hk", bare);
+  return {
+    en,
+    "zh-HK": hk,
+    "x-default": en,
+  };
+}
 
 export function createPageMetadata({
   title,
   description = siteDescription,
   path = "",
-  image = siteConfig.defaultOgImage,
+  image,
   imageAlt = title,
   type = "website",
   publishedTime,
   tags,
+  languages = true,
+  noIndex = false,
 }: CreatePageMetadataOptions): Metadata {
-  const url = new URL(path, siteConfig.url).toString();
+  const canonical = path || "/";
+  const url = new URL(canonical, siteConfig.url).toString();
+  const locale = localeOf(canonical);
 
   return {
     title,
     description,
     alternates: {
-      canonical: path || "/",
+      canonical,
+      ...(languages ? { languages: languageAlternates(canonical) } : {}),
     },
     openGraph: {
       title,
       description,
       url,
       siteName,
-      locale: "en_US",
+      locale: locale === "hk" ? "zh_HK" : "en_US",
+      alternateLocale: locale === "hk" ? ["en_US"] : ["zh_HK"],
       type,
       ...(publishedTime ? { publishedTime } : {}),
       ...(tags?.length ? { tags } : {}),
-      images: [
-        {
-          url: image,
-          alt: imageAlt,
-        },
-      ],
+      ...(image
+        ? {
+            images: [
+              {
+                url: image,
+                alt: imageAlt,
+              },
+            ],
+          }
+        : {}),
     },
     twitter: {
-      card: "summary_large_image",
+      card: image ? "summary_large_image" : "summary",
       title,
       description,
-      images: [image],
+      ...(image ? { images: [image] } : {}),
     },
+    ...(noIndex
+      ? { robots: { index: false, follow: false } }
+      : {}),
   };
 }
 
 export const rootMetadata: Metadata = {
   metadataBase: siteConfig.url,
   title: {
-    default: `${siteName} — Software Developer`,
+    default: siteName,
     template: `%s | ${siteName}`,
   },
   description: siteDescription,
+  alternates: {
+    languages: languageAlternates("/en"),
+  },
   openGraph: {
     type: "website",
     siteName,
     locale: "en_US",
-    title: `${siteName} — Software Developer`,
+    alternateLocale: ["zh_HK"],
+    title: siteName,
     description: siteDescription,
-    url: "/",
-    images: [
-      {
-        url: siteConfig.defaultOgImage,
-        alt: siteName,
-      },
-    ],
+    url: "/en",
   },
   twitter: {
-    card: "summary_large_image",
-    title: `${siteName} — Software Developer`,
+    card: "summary",
+    title: siteName,
     description: siteDescription,
-    images: [siteConfig.defaultOgImage],
   },
   robots: {
     index: true,
@@ -116,12 +144,5 @@ export const rootMetadata: Metadata = {
     capable: true,
     statusBarStyle: "default",
     title: siteName,
-  },
-  icons: {
-    apple: "/icons/apple-touch-icon.png",
-    icon: [
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
-    ],
   },
 };

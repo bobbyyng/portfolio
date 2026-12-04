@@ -5,5 +5,5 @@ export default function BlogLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <BlogLangProvider>{children}</BlogLangProvider>;
+  return <BlogLangProvider forceLang="en">{children}</BlogLangProvider>;
 }

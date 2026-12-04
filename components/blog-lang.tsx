@@ -4,17 +4,13 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
-  useState,
   type ReactNode,
 } from "react";
-import {
-  BLOG_LANG_STORAGE_KEY,
-  DEFAULT_BLOG_LANG,
-  type BlogLang,
-} from "@/lib/blog-lang";
+import { type BlogLang } from "@/lib/blog-lang";
+import { localeFromPath } from "@/lib/locale";
 import { cn } from "@/lib/utils";
+import { usePathname } from "next/navigation";
 
 type BlogLangContextValue = {
   lang: BlogLang;
@@ -23,29 +19,20 @@ type BlogLangContextValue = {
 
 const BlogLangContext = createContext<BlogLangContextValue | null>(null);
 
-export function BlogLangProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<BlogLang>(DEFAULT_BLOG_LANG);
+function langFromPath(pathname: string): BlogLang {
+  return localeFromPath(pathname) === "hk" ? "zh" : "en";
+}
 
-  useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(BLOG_LANG_STORAGE_KEY);
-      if (stored === "en" || stored === "zh") {
-        setLangState(stored);
-      }
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
-
-  const setLang = useCallback((next: BlogLang) => {
-    setLangState(next);
-    try {
-      window.localStorage.setItem(BLOG_LANG_STORAGE_KEY, next);
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
-
+export function BlogLangProvider({
+  children,
+  forceLang,
+}: {
+  children: ReactNode;
+  forceLang?: BlogLang;
+}) {
+  const pathname = usePathname();
+  const lang = forceLang ?? langFromPath(pathname);
+  const setLang = useCallback(() => {}, []);
   const value = useMemo(() => ({ lang, setLang }), [lang, setLang]);
 
   return (
@@ -54,10 +41,11 @@ export function BlogLangProvider({ children }: { children: ReactNode }) {
 }
 
 export function useBlogLang(): BlogLangContextValue {
+  const pathname = usePathname();
   const ctx = useContext(BlogLangContext);
   if (!ctx) {
     return {
-      lang: DEFAULT_BLOG_LANG,
+      lang: langFromPath(pathname),
       setLang: () => {},
     };
   }

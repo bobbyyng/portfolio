@@ -26,7 +26,8 @@ export interface ProjectTagCount {
 const projectsDirectory = path.join(process.cwd(), "content/projects");
 
 export function titleToSlug(title: string): string {
-  return title
+  const englishTitle = title.split("|")[0] ?? title;
+  return englishTitle
     .toLowerCase()
     .replace(/['']/g, "")
     .replace(/[^a-z0-9]+/g, "-")

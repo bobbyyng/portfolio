@@ -68,7 +68,28 @@ export function pickBilingual(
   const fromProse = splitBilingualProse(trimmed);
   if (fromProse) return fromProse[lang];
 
+  const fromMixed = splitMixedScript(trimmed);
+  if (fromMixed) return fromMixed[lang];
+
   return trimmed;
+}
+
+/**
+ * English prose followed by Chinese without a clean separator,
+ * e.g. "English sentence. Java 中文說明。"
+ */
+function splitMixedScript(text: string): BilingualString | null {
+  const cjkAt = text.search(/[\u3400-\u9fff\uF900-\uFAFF]/u);
+  if (cjkAt <= 0) return null;
+  if (!/[A-Za-z]/.test(text.slice(0, cjkAt))) return null;
+
+  let en = text.slice(0, cjkAt).trim();
+  const zh = text.slice(cjkAt).trim();
+  if (!/[.!?…:]$/.test(en)) {
+    en = en.replace(/\s+\S+$/, "").trim();
+  }
+  if (en.length < 12 || zh.length < 4) return null;
+  return { en, zh };
 }
 
 export function pickBilingualTitle(title: string, lang: BlogLang): string {

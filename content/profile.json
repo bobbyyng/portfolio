@@ -16,6 +16,12 @@
   ],
   "workExperience": [
     {
+      "company": "FWD Group",
+      "position": "Gen AI Developer",
+      "period": "July 2026 – Present",
+      "description": []
+    },
+    {
       "company": "Vioo Company Limited",
       "position": "Software Developer",
       "period": "2020 - 2026 March",
@@ -33,10 +39,16 @@
       ]
     }
   ],
+  "certifications": [
+    {
+      "name": "AWS Certified Solutions Architect – Associate",
+      "period": "2026"
+    }
+  ],
   "education": [
     {
       "institution": "Hong Kong Polytechnic University",
-      "degree": "BSc (HONS) Financial Technology",
+      "degree": "BSc (Hons) Financial Technology",
       "period": "2020 - 2022"
     },
     {
@@ -97,34 +109,56 @@
     }
   ],
   "skills": {
-    "Backend": [
-      "TypeScript",
-      "PHP",
-      "Python"
+    "AI": [
+      "OpenAI SDK",
+      "Mastra",
+      "Vercel AI SDK",
+      "LangChain",
+      "Qdrant",
+      "Pinecone",
+      "Strands",
+      "AWS Bedrock",
+      "RAG"
     ],
-    "Framework": [
-      "NestJS",
+    "Infrastructure & DevOps": [
+      "SST",
+      "Terraform",
+      "Docker",
+      "GitHub Actions",
+      "AWS",
+      "Vercel",
+      "Turborepo"
+    ],
+    "Backend": [
+      "Python",
+      "TypeScript",
+      "Node.js",
       "Hono",
+      "NestJS",
+      "OpenAPI",
+      "PHP",
       "Laravel",
       "Yii2",
-      "Wordpress"
+      "WordPress"
     ],
-    "AI": [
-      "RAG",
-      "LangChain",
-      "LangGraph"
-    ],
-    "Cloud & DevOps": [
-      "AWS",
-      "Docker",
-      "SST",
-      "Terraform"
-    ],
-    "Database": [
+    "Data": [
       "PostgreSQL",
-      "MySQL",
+      "DynamoDB",
       "Redis",
+      "WebSockets",
+      "MySQL",
       "MongoDB"
+    ],
+    "Auth & security": [
+      "Better Auth",
+      "OAuth 2.0 / OIDC",
+      "JWT",
+      "HttpOnly cookies",
+      "CORS",
+      "RBAC"
+    ],
+    "Code agent": [
+      "OpenCode"
     ]
   },
   "languages": [

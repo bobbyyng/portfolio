@@ -5,6 +5,7 @@ import { MermaidDiagram } from "@/components/mermaid-diagram";
 import {
   BilingualHeading,
   BilingualMarkdownHeading,
+  BilingualMarkdownText,
   BilingualParagraph,
   BilingualSolutionList,
   DataTable,
@@ -85,36 +86,39 @@ export function createMDXComponents(components: MDXComponents = {}): MDXComponen
         return <>{children}</>;
       }
       return (
-        <p className="mb-5 text-zinc-700 dark:text-zinc-300 leading-8">
+        <BilingualMarkdownText as="p" className="mb-5 leading-7 text-body">
           {children}
-        </p>
+        </BilingualMarkdownText>
       );
     },
     a: ({ href, children }) => (
       <Link
         href={href || "#"}
-        className="text-blue-600 dark:text-blue-400 hover:underline"
+        className="font-semibold text-ink underline decoration-ink/25 underline-offset-4 hover:decoration-ink/50"
       >
         {children}
       </Link>
     ),
     ul: ({ children }) => (
-      <ul className="list-disc list-outside pl-5 mb-6 space-y-2.5 marker:text-zinc-400 text-zinc-700 dark:text-zinc-300">
+      <ul className="mb-6 ml-4 list-disc space-y-1 text-body marker:text-subdued">
         {children}
       </ul>
     ),
     ol: ({ children }) => (
-      <ol className="list-decimal list-outside pl-5 mb-6 space-y-2.5 marker:text-zinc-400 text-zinc-700 dark:text-zinc-300">
+      <ol className="mb-6 ml-4 list-decimal space-y-1 text-body marker:text-subdued">
         {children}
       </ol>
     ),
     li: ({ children }) => (
-      <li className="leading-relaxed [&_p]:inline [&_p]:m-0 [&_p]:leading-relaxed">
+      <BilingualMarkdownText
+        as="li"
+        className="leading-relaxed [&_p]:inline [&_p]:m-0 [&_p]:leading-relaxed"
+      >
         {children}
-      </li>
+      </BilingualMarkdownText>
     ),
     code: ({ children }) => (
-      <code className="bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded text-sm font-mono text-zinc-800 dark:text-zinc-200">
+      <code className="rounded-md bg-alpha px-1 py-0.5 font-mono text-[13px] text-ink">
         {children}
       </code>
     ),
@@ -127,13 +131,13 @@ export function createMDXComponents(components: MDXComponents = {}): MDXComponen
         }
       }
       return (
-        <pre className="bg-zinc-100 dark:bg-zinc-800 p-4 rounded-lg overflow-x-auto mb-4">
+        <pre className="mb-4 overflow-x-auto rounded-xl border border-stroke bg-alpha/50 p-4 font-mono text-sm text-ink">
           {children}
         </pre>
       );
     },
     blockquote: ({ children }) => (
-      <blockquote className="border-l-4 border-zinc-300 dark:border-zinc-600 pl-4 italic my-4 text-zinc-600 dark:text-zinc-400">
+      <blockquote className="my-4 border-l border-stroke pl-4 text-subdued">
         {children}
       </blockquote>
     ),
@@ -161,7 +165,7 @@ export function createMDXComponents(components: MDXComponents = {}): MDXComponen
     BilingualSolutionList,
     BilingualHeading,
     hr: () => (
-      <hr className="my-8 border-zinc-200 dark:border-zinc-700" />
+      <hr className="my-8 border-stroke" />
     ),
     ...components,
   };

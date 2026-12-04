@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { getBlogPostBySlug, getAllBlogSlugs, extractHeadings } from "@/lib/blog";
-import { createPageMetadata } from "@/lib/site";
-import { TableOfContents } from "@/components/table-of-contents";
+import { pickBilingual } from "@/lib/blog-lang";
+import { localeFromPath, localizedPath, type SiteLocale } from "@/lib/locale";
+import { createPageMetadata, siteConfig } from "@/lib/site";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { createMDXComponents } from "@/components/mdx-components";
-import { BlogLangToggle } from "@/components/blog-lang";
-import { BlogPostTitle } from "@/components/blog-post-title";
-import { Calendar, ArrowLeft, Clock } from "lucide-react";
+import { PageFrame } from "@/components/page-frame";
+import { SiteRail } from "@/components/site-rail";
+import { ArticleAside } from "@/components/article-aside";
 import remarkGfm from "remark-gfm";
-import { Reveal } from "@/components/motion";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -21,45 +21,42 @@ export async function generateStaticParams() {
   return slugs.map((slug) => ({ slug }));
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
+function tagsForLocale(tags: string[] | undefined, locale: SiteLocale): string[] | undefined {
+  if (!tags?.length) return undefined;
+  const lang = locale === "hk" ? "zh" : "en";
+  const picked = tags
+    .map((tag) => pickBilingual(tag, lang) ?? tag)
+    .filter((tag) => locale === "hk" || !/^[\u3400-\u9fff]/.test(tag));
+  return picked.length ? picked : undefined;
+}
+
+export async function generateBlogMetadata(
+  slug: string,
+  locale: SiteLocale
+): Promise<Metadata> {
   const post = getBlogPostBySlug(slug);
+  if (!post) return {};
 
-  if (!post) {
-    return {};
-  }
-
+  const lang = locale === "hk" ? "zh" : "en";
   const { title, summary, date, tags, coverImage } = post.metadata;
+  const localizedTitle = pickBilingual(title, lang) ?? title;
+  const localizedSummary = pickBilingual(summary ?? title, lang) ?? localizedTitle;
 
   return createPageMetadata({
-    title,
-    description: summary ?? title,
-    path: `/blog/${slug}`,
+    title: localizedTitle,
+    description: localizedSummary,
+    path: localizedPath(locale, `/blog/${slug}`),
     image: coverImage ?? undefined,
-    imageAlt: title,
+    imageAlt: localizedTitle,
     type: "article",
     publishedTime: date,
-    tags,
+    tags: tagsForLocale(tags, locale),
   });
 }
 
-function formatDate(dateStr: string | undefined): string | null {
-  if (!dateStr) return null;
-  try {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-  } catch {
-    return dateStr;
-  }
-}
-
-function estimateReadingTime(content: string): number {
-  const words = content.trim().split(/\s+/).length;
-  return Math.max(1, Math.ceil(words / 200));
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  return generateBlogMetadata(slug, "en");
 }
 
 export default async function BlogPostPage({ params }: PageProps) {
@@ -70,98 +67,56 @@ export default async function BlogPostPage({ params }: PageProps) {
     notFound();
   }
 
-  const readTime = estimateReadingTime(post.content);
   const headings = extractHeadings(post.content);
+  const pathname = (await headers()).get("x-pathname") ?? `/en/blog/${slug}`;
+  const locale = localeFromPath(pathname);
+  const lang = locale === "hk" ? "zh" : "en";
+  const articleTitle = pickBilingual(post.metadata.title, lang) ?? post.metadata.title;
+  const articleDescription =
+    pickBilingual(post.metadata.summary ?? post.metadata.title, lang) ?? articleTitle;
+  const articleUrl = new URL(localizedPath(locale, `/blog/${slug}`), siteConfig.url).toString();
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: articleTitle,
+    description: articleDescription,
+    inLanguage: locale === "hk" ? "zh-HK" : "en",
+    datePublished: post.metadata.date,
+    mainEntityOfPage: articleUrl,
+    author: { "@type": "Person", name: "Bobby Yeung", url: siteConfig.url.origin },
+  };
 
   return (
-    <div className="min-h-screen">
-      {post.metadata.coverImage && (
-        <div className="relative w-full h-64 sm:h-80 md:h-96">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={post.metadata.coverImage}
-            alt={post.metadata.title}
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[oklch(0.962_0.004_91)] via-transparent to-transparent" />
-        </div>
-      )}
-
-      <div className="py-8 md:py-14 px-4">
-        <div className="max-w-6xl mx-auto flex gap-8 items-start">
-          <Reveal className="flex-1 min-w-0">
-          <article className="relative z-10">
-          <div className="mb-10 flex flex-wrap items-center justify-between gap-3">
-            <Link
-              href="/blog"
-              className="label-mono inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Blog
-            </Link>
-            <BlogLangToggle />
-          </div>
-
-          <header className="mb-10 pb-10 border-b border-foreground/20">
-            <BlogPostTitle title={post.metadata.title} />
-
-            {post.metadata.summary && (
-              <p className="text-lg text-muted-foreground mb-6 max-w-2xl">
-                {post.metadata.summary}
-              </p>
-            )}
-
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 label-mono text-muted-foreground mb-6">
-              {formatDate(post.metadata.date) && (
-                <span className="flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5" />
-                  {formatDate(post.metadata.date)}
-                </span>
-              )}
-
-              <span className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5" />
-                {readTime} min read
-              </span>
-            </div>
-
-            {post.metadata.tags && post.metadata.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {post.metadata.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="label-mono rounded-full border border-border bg-background/60 px-3 py-1 text-xs text-muted-foreground"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            )}
-          </header>
-
-          <div className="prose prose-zinc max-w-none">
-            <MDXRemote
-              source={post.content}
-              components={createMDXComponents()}
-              options={{
-                // Default true strips JSX attribute expressions (<Table data={[...]} />) — keep them for MDX components
-                blockJS: false,
-                mdxOptions: {
-                  remarkPlugins: [remarkGfm],
-                },
-              }}
+    <PageFrame
+      rail={
+        <SiteRail
+          secondary={
+            <ArticleAside
+              title={post.metadata.title}
+              category={post.metadata.tags?.[0]}
+              summary={post.metadata.summary}
+              headings={headings}
             />
-          </div>
-        </article>
-          </Reveal>
-
-          {headings.length > 0 && (
-            <aside className="hidden xl:block w-56 shrink-0 sticky top-24">
-              <TableOfContents headings={headings} />
-            </aside>
-          )}
-        </div>
-      </div>
-    </div>
+          }
+        />
+      }
+    >
+      <article>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        />
+        <MDXRemote
+          source={post.content}
+          components={createMDXComponents()}
+          options={{
+            blockJS: false,
+            mdxOptions: {
+              remarkPlugins: [remarkGfm],
+            },
+          }}
+        />
+      </article>
+    </PageFrame>
   );
 }

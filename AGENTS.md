@@ -1,5 +1,30 @@
 # AGENTS.md
 
+## Git workflow
+
+Long-lived branches are only `dev` and `main`.
+
+- `dev` is the integration branch. All feature work lands here.
+- `main` is the release branch. It changes only when the user asks to release.
+
+### Feature work
+
+1. Start from the latest `dev` (`git fetch` and branch off `origin/dev`). Do not branch from `main` or from another feature branch.
+2. Use a short-lived branch named for the change (for example `bobby/blog-mastra-notes`).
+3. When the work is finished and the user asks to open a pull request, target `dev`.
+4. After the PR is merged, delete the feature branch. Do not leave extra long-lived branches.
+
+Do not merge or push to `main` as part of finishing a feature.
+
+### Release
+
+Only when the user explicitly asks to release:
+
+- Merge `dev` into `main`, or cherry-pick the specific commits they name onto `main`.
+- Open that as a pull request into `main` unless they ask to push `main` directly.
+
+If they do not say "release", leave `main` unchanged.
+
 ## Cursor Cloud specific instructions
 
 ### Overview
@@ -26,3 +51,21 @@ See `README.md` for full documentation.
 - **ESLint**: The codebase has a few pre-existing lint warnings/errors (unused vars, `no-explicit-any`). These are in the existing code, not introduced by agents.
 - **No database**: All data is file-based (JSON + MDX in `content/`). No database setup required.
 - **Discord webhook**: Hardcoded in `lib/send-discord-msg.tsx`. Optional; failures are caught silently.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

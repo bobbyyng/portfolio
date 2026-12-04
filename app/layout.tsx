@@ -1,21 +1,14 @@
 import type { Viewport } from "next";
-import localFont from "next/font/local";
-import { Geist, Geist_Mono, Great_Vibes } from "next/font/google";
+import { headers } from "next/headers";
+import { Geist_Mono, Manrope } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
-import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
-import { ScrollToTop } from "@/components/scroll-to-top";
-import { rootMetadata } from "@/lib/site";
+import { localeFromPath } from "@/lib/locale";
+import { rootMetadata, siteConfig } from "@/lib/site";
+import profile from "@/content/profile.json";
 
-const brSegma = localFont({
-  src: "./fonts/BRSegma-Regular.otf",
-  variable: "--font-brsegma",
-  display: "swap",
-});
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const manrope = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
 });
 
@@ -24,37 +17,52 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const greatVibes = Great_Vibes({
-  variable: "--font-script",
-  weight: "400",
-  subsets: ["latin"],
-});
-
 export const metadata = rootMetadata;
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f2ee" },
-    { media: "(prefers-color-scheme: dark)", color: "#f4f2ee" },
-  ],
-  colorScheme: "light",
+  themeColor: "#121212",
+  colorScheme: "dark",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const pathname = (await headers()).get("x-pathname") ?? "/en";
+  const lang = localeFromPath(pathname) === "hk" ? "zh-HK" : "en";
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        name: "Bobby Yeung",
+        url: siteConfig.url.origin,
+        jobTitle: "Software Developer",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Hong Kong",
+        },
+        email: profile.contact.email,
+        sameAs: [profile.contact.github, profile.contact.linkedin],
+      },
+      {
+        "@type": "WebSite",
+        name: "Bobby Yeung",
+        url: siteConfig.url.origin,
+        inLanguage: ["en", "zh-HK"],
+      },
+    ],
+  };
+
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body
-        suppressHydrationWarning
-        className={`${brSegma.variable} ${geistSans.variable} ${geistMono.variable} ${greatVibes.variable} antialiased`}
-      >
-        <Header />
-        <main>{children}</main>
-        <Footer />
-        <ScrollToTop />
+    <html lang={lang} className={`dark ${manrope.variable} ${geistMono.variable}`} suppressHydrationWarning>
+      <body suppressHydrationWarning className="antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        {children}
         <Analytics />
       </body>
     </html>
