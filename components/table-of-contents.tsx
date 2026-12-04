@@ -15,11 +15,19 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
 
-  // Keep the active item visible when the list itself overflows
+  // Scroll only the contents list. scrollIntoView also scrolls the page.
   useEffect(() => {
-    if (!activeId || !navRef.current) return;
-    const link = navRef.current.querySelector(`a[href="#${activeId}"]`);
-    link?.scrollIntoView({ block: "nearest" });
+    const nav = navRef.current;
+    if (!activeId || !nav) return;
+    const link = nav.querySelector<HTMLElement>(`a[href="#${CSS.escape(activeId)}"]`);
+    if (!link) return;
+    const linkTop = link.offsetTop;
+    const linkBottom = linkTop + link.offsetHeight;
+    if (linkTop < nav.scrollTop) {
+      nav.scrollTop = linkTop;
+    } else if (linkBottom > nav.scrollTop + nav.clientHeight) {
+      nav.scrollTop = linkBottom - nav.clientHeight;
+    }
   }, [activeId]);
 
   useEffect(() => {
@@ -74,7 +82,7 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
                 href={`#${heading.id}`}
                 className={cn(
                   "block py-0.5 text-subdued transition-colors hover:text-ink",
-                  isActive && "font-semibold text-ink"
+                  isActive && "text-ink"
                 )}
               >
                 {label}

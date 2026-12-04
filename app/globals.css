@@ -82,6 +82,7 @@
     @apply bg-canvas text-base leading-normal text-body antialiased;
     text-rendering: optimizeLegibility;
     overflow-x: clip;
+    overflow-anchor: none;
   }
   ::selection {
     background: var(--content-accent);

@@ -36,7 +36,7 @@ export function HomeRail({
 
   return (
     <div className="lg:contents">
-      <div className="min-w-0 space-y-5 lg:sticky lg:top-0 lg:h-dvh lg:p-5">
+      <div className="min-w-0 space-y-5 [overflow-anchor:none] lg:sticky lg:top-0 lg:h-dvh lg:p-5">
         <div className="space-y-1">
           <Link href={localizedPath(locale, "/")} className="block font-semibold text-ink">
             {copy.name}
@@ -58,7 +58,7 @@ export function HomeRail({
           </Link>
         </div>
       </div>
-      <div className="mt-8 flex min-w-0 flex-col gap-4 lg:sticky lg:top-0 lg:mt-0 lg:h-dvh lg:overflow-y-auto lg:p-5">
+      <div className="mt-8 flex min-w-0 flex-col gap-4 [overflow-anchor:none] lg:sticky lg:top-0 lg:mt-0 lg:h-dvh lg:overflow-y-auto lg:overscroll-contain lg:p-5">
         {secondary ? (
           <>
             <Link
