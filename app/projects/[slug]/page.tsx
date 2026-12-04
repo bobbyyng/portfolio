@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Calendar } from "lucide-react";
 import {
   getProjectBySlug,
   getAllProjectSlugs,
@@ -14,8 +12,9 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import { createMDXComponents } from "@/components/mdx-components";
 import remarkGfm from "remark-gfm";
 import { ProjectCarousel } from "@/components/project-carousel";
-import { Reveal } from "@/components/motion";
 import { CopyButton } from "@/components/copy-button";
+import { PageFrame } from "@/components/page-frame";
+import { SectionRail } from "@/components/site-chrome";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -85,76 +84,38 @@ export default async function ProjectPage({ params }: PageProps) {
     .join("\n\n");
 
   return (
-    <div className="min-h-screen py-16 lg:py-20 px-4">
-      <div className="max-w-6xl mx-auto flex gap-8 items-start">
-      <Reveal className="flex-1 min-w-0">
-      <article>
-        <div className="flex items-center justify-between mb-8">
-          <Link
-            href="/projects"
-            className="label-mono inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            All projects
-          </Link>
-          <CopyButton markdown={fullMarkdown} title={project.metadata.title} />
-        </div>
-        <header className="mb-10 pb-10 border-b border-border">
-          {(project.metadata.startDate || project.metadata.endDate) && (
-            <p className="label-mono flex items-center gap-2 text-muted-foreground mb-4">
-              <Calendar className="h-3.5 w-3.5" />
-              {[project.metadata.startDate, project.metadata.endDate]
-                .filter(Boolean)
-                .join(" — ")}
-            </p>
-          )}
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground mb-5 leading-[1.05]">
-            {project.metadata.title}
-          </h1>
-          {description && (
-            <p className="text-lg md:text-xl text-muted-foreground leading-relaxed mb-7 max-w-2xl">
-              {description}
-            </p>
-          )}
-          {project.metadata.tags && project.metadata.tags.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {project.metadata.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="label-mono rounded-full border border-border bg-background/60 px-3 py-1 text-xs text-muted-foreground"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          )}
-        </header>
-
-        {/* Project Images Carousel */}
-        {images.length > 0 && (
-          <ProjectCarousel images={images} title={project.metadata.title} />
-        )}
-
-        <div className="max-w-[72ch]">
-          <MDXRemote
-            source={project.content}
-            components={createMDXComponents()}
-            options={{
-              blockJS: false,
-              mdxOptions: { remarkPlugins: [remarkGfm] },
-            }}
-          />
-        </div>
+    <PageFrame
+      rail={
+        <SectionRail backHref="/projects" title={title} description={description ?? undefined}>
+          {dateRange ? <p className="text-sm text-subdued">{dateRange}</p> : null}
+          <CopyButton markdown={fullMarkdown} title={title} />
+          {headings.length > 0 ? <TableOfContents headings={headings} /> : null}
+        </SectionRail>
+      }
+    >
+      <article className="space-y-6">
+        {tags && tags.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5">
+            {tags.map((tag) => (
+              <span key={tag} className="bg-alpha px-1.5 py-px text-[12px] font-semibold text-body/80">
+                {tag}
+              </span>
+            ))}
+          </div>
+        ) : null}
+        {images.length > 0 ? (
+          <ProjectCarousel images={images} title={title} />
+        ) : null}
+        <MDXRemote
+          source={project.content}
+          components={createMDXComponents()}
+          options={{
+            blockJS: false,
+            mdxOptions: { remarkPlugins: [remarkGfm] },
+          }}
+        />
       </article>
-      </Reveal>
-
-      {headings.length > 0 && (
-        <aside className="hidden xl:block w-56 shrink-0 sticky top-24">
-          <TableOfContents headings={headings} />
-        </aside>
-      )}
-      </div>
-    </div>
+    </PageFrame>
   );
 }
 

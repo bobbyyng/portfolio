@@ -28,7 +28,7 @@ export function SearchInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-full border border-border bg-background/60 py-2.5 pl-11 pr-10 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-all focus:border-foreground/40 focus:shadow-sm [&::-webkit-search-cancel-button]:hidden"
+        className="w-full rounded-md border border-stroke bg-transparent py-2 pl-10 pr-10 text-sm text-ink placeholder:text-subdued outline-none [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
         <button

@@ -2,10 +2,8 @@
 
 import { useMemo, useState, useCallback, useTransition } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { ArrowRight, ArrowUpDown } from "lucide-react";
-import { RevealGroup, RevealItem } from "@/components/motion";
+import { ArrowUpDown } from "lucide-react";
 import {
   SearchInput,
   TagPills,
@@ -28,101 +26,22 @@ type SortOrder = "default" | "newest" | "oldest" | "az";
 
 export type ProjectTagOption = TagOption;
 
-const COVER_GRADIENTS = [
-  "from-slate-800 to-slate-700",
-  "from-zinc-800 to-zinc-700",
-  "from-stone-800 to-stone-700",
-  "from-neutral-800 to-neutral-700",
-  "from-gray-800 to-gray-700",
-];
-
-function CoverPlaceholder({ title }: { title: string }) {
-  const initial = title.trim()[0]?.toUpperCase() ?? "P";
-  const gradientIndex =
-    title.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0) %
-    COVER_GRADIENTS.length;
-  const gradient = COVER_GRADIENTS[gradientIndex];
+function ProjectRow({ project }: { project: ProjectListItem }) {
+  const tag = project.tags[0];
   return (
-    <div
-      className={cn(
-        "w-full h-full bg-linear-to-br flex items-center justify-center",
-        gradient
-      )}
-    >
-      <span className="label-mono text-2xl font-bold text-white/20 select-none">
-        {initial}
-      </span>
-    </div>
-  );
-}
-
-function ProjectCard({
-  project,
-  index,
-}: {
-  project: ProjectListItem;
-  index: number;
-}) {
-  return (
-    <Link
-      href={`/projects/${project.slug}`}
-      className="group grid grid-cols-12 gap-6 py-6 border-b border-border items-start transition-colors hover:bg-foreground/3 px-2 -mx-2"
-    >
-      {/* index number */}
-      <span className="label-mono text-muted-foreground hidden sm:block sm:col-span-1 pt-1">
-        {String(index + 1).padStart(2, "0")}
-      </span>
-
-      {/* text content */}
-      <div className="col-span-12 sm:col-span-7 flex flex-col gap-2">
-        {project.dateRange && (
-          <span className="label-mono text-xs text-muted-foreground">
-            {project.dateRange}
+    <li>
+      <Link
+        href={`/projects/${project.slug}`}
+        className="block rounded-md px-1.5 py-0.5 font-semibold text-ink hover:bg-alpha"
+      >
+        <span>{project.title}</span>
+        {tag ? (
+          <span className="ml-2 inline-block bg-alpha px-1.5 py-px text-[12px] font-semibold text-body/80">
+            {tag}
           </span>
-        )}
-        <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground group-hover:underline underline-offset-4 decoration-2">
-          {project.title}
-        </h2>
-        {project.description && (
-          <p className="text-muted-foreground line-clamp-2 text-sm leading-relaxed">
-            {project.description}
-          </p>
-        )}
-        <div className="flex flex-wrap gap-2 mt-1">
-          {project.tags.slice(0, 6).map((tag) => (
-            <span
-              key={tag}
-              className="label-mono rounded-full border border-border bg-background/60 px-3 py-1 text-xs text-muted-foreground"
-            >
-              {tag}
-            </span>
-          ))}
-          {project.tags.length > 6 && (
-            <span className="label-mono px-1 py-1 text-xs text-muted-foreground/70">
-              +{project.tags.length - 6}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* cover image */}
-      <div className="col-span-12 sm:col-span-4 flex flex-col items-end gap-3">
-        <div className="w-full aspect-video rounded-md overflow-hidden border border-border">
-          {project.cover ? (
-            <Image
-              src={project.cover}
-              alt={project.title}
-              width={480}
-              height={270}
-              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-            />
-          ) : (
-            <CoverPlaceholder title={project.title} />
-          )}
-        </div>
-        <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-1 transition-all shrink-0" />
-      </div>
-    </Link>
+        ) : null}
+      </Link>
+    </li>
   );
 }
 
@@ -284,32 +203,20 @@ export function ProjectsFilter({
         <SortControl value={sortOrder} onChange={handleSortChange} />
       </div>
 
-      <div className="flex items-center justify-between border-t border-foreground/20 pt-6">
-        <p className="label-mono text-xs text-muted-foreground">
-          Showing{" "}
-          <span className="text-foreground font-medium">{filtered.length}</span>{" "}
-          of{" "}
-          <span className="text-foreground font-medium">{projects.length}</span>{" "}
-          projects
-        </p>
-      </div>
+      <p className="text-sm text-subdued">
+        {filtered.length} of {projects.length}
+      </p>
 
       {filtered.length === 0 ? (
-        <div className="py-12 text-center">
-          <p className="text-muted-foreground">
-            {hasActiveFilters
-              ? "No projects match the current filters."
-              : "No projects found."}
-          </p>
-        </div>
+        <p className="text-subdued">
+          {hasActiveFilters ? "No projects match." : "No projects yet."}
+        </p>
       ) : (
-        <RevealGroup key={filterKey} className="mt-0">
-          {filtered.map((project, index) => (
-            <RevealItem key={project.slug}>
-              <ProjectCard project={project} index={index} />
-            </RevealItem>
+        <ul key={filterKey} className="ml-4 list-disc">
+          {filtered.map((project) => (
+            <ProjectRow key={project.slug} project={project} />
           ))}
-        </RevealGroup>
+        </ul>
       )}
     </div>
   );

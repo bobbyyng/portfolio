@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Menu } from "lucide-react";
 import type { Heading } from "@/lib/blog";
 import { useBlogLang } from "@/components/blog-lang";
 import { cn } from "@/lib/utils";
@@ -52,13 +51,10 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
   return (
     <nav
       ref={navRef}
-      className="w-56 max-h-[calc(100vh-8rem)] overflow-y-auto overscroll-contain pr-2 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border"
-      aria-label="On this page"
+      className="max-h-[40vh] overflow-y-auto overscroll-contain pr-2 text-sm"
+      aria-label="Table of contents"
     >
-      <div className="flex items-center gap-2 text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-4">
-        <Menu className="w-4 h-4" />
-        <span>On this page</span>
-      </div>
+      <p className="mb-2 text-sm text-subdued">Contents</p>
       <ul className="space-y-1 text-sm">
         {headings.map((heading) => {
           const isActive = activeId === heading.id;
@@ -70,16 +66,15 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
             <li
               key={heading.id}
               className={cn(
-                "relative border-l-2 border-transparent pl-3",
-                heading.level === 3 && "pl-5",
-                isActive && "border-l-zinc-900 dark:border-l-zinc-100"
+                "relative pl-0",
+                heading.level === 3 && "pl-3"
               )}
             >
               <Link
                 href={`#${heading.id}`}
                 className={cn(
-                  "block py-1 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors",
-                  isActive && "font-medium text-zinc-900 dark:text-zinc-100"
+                  "block py-0.5 text-subdued transition-colors hover:text-ink",
+                  isActive && "font-semibold text-ink"
                 )}
               >
                 {label}

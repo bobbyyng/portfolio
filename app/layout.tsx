@@ -1,21 +1,11 @@
 import type { Viewport } from "next";
-import localFont from "next/font/local";
-import { Geist, Geist_Mono, Great_Vibes } from "next/font/google";
+import { Geist_Mono, Manrope } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
-import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
-import { ScrollToTop } from "@/components/scroll-to-top";
 import { rootMetadata } from "@/lib/site";
 
-const brSegma = localFont({
-  src: "./fonts/BRSegma-Regular.otf",
-  variable: "--font-brsegma",
-  display: "swap",
-});
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const manrope = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
 });
 
@@ -24,21 +14,14 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const greatVibes = Great_Vibes({
-  variable: "--font-script",
-  weight: "400",
-  subsets: ["latin"],
-});
-
 export const metadata = rootMetadata;
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f2ee" },
-    { media: "(prefers-color-scheme: dark)", color: "#f4f2ee" },
-  ],
-  colorScheme: "light",
+  themeColor: "#121212",
+  colorScheme: "dark",
 };
+
+const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t==="light"){document.documentElement.classList.remove("dark");}else{document.documentElement.classList.add("dark");}}catch(e){document.documentElement.classList.add("dark");}})();`;
 
 export default function RootLayout({
   children,
@@ -46,15 +29,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body
-        suppressHydrationWarning
-        className={`${brSegma.variable} ${geistSans.variable} ${geistMono.variable} ${greatVibes.variable} antialiased`}
-      >
-        <Header />
-        <main>{children}</main>
-        <Footer />
-        <ScrollToTop />
+    <html lang="en" className={`dark ${manrope.variable} ${geistMono.variable}`} suppressHydrationWarning>
+      <body suppressHydrationWarning className="antialiased">
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {children}
         <Analytics />
       </body>
     </html>

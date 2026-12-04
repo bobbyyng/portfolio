@@ -207,10 +207,10 @@ export type BilingualSolutionItem = {
 };
 
 const headingClassName: Record<1 | 2 | 3 | 4, string> = {
-  1: "text-2xl md:text-3xl font-semibold tracking-tight mt-14 first:mt-0 mb-5 text-black dark:text-zinc-50 scroll-mt-24",
-  2: "text-2xl font-semibold tracking-tight mt-10 mb-4 text-black dark:text-zinc-50 scroll-mt-24",
-  3: "text-xl font-semibold tracking-tight mt-8 mb-3 text-black dark:text-zinc-50 scroll-mt-24",
-  4: "text-lg font-semibold mt-4 mb-2 text-zinc-900 dark:text-zinc-100 scroll-mt-24",
+  1: "text-lg font-semibold tracking-tight mt-8 first:mt-0 mb-3 text-ink scroll-mt-24",
+  2: "text-lg font-semibold tracking-tight mt-8 mb-3 text-ink scroll-mt-24",
+  3: "font-semibold tracking-tight mt-6 mb-2 text-ink scroll-mt-24",
+  4: "font-semibold mt-4 mb-2 text-ink scroll-mt-24",
 };
 
 export function BilingualHeading(props: {

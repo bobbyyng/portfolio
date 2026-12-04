@@ -10,6 +10,8 @@ import { chatMDXComponents } from "@/lib/chat-mdx-components";
 import { Badge } from "@/components/ui/badge";
 import { ContactCard } from "@/components/tool/contact-card";
 import { OpportunityCard } from "@/components/tool/opportunity-card";
+import { PageFrame } from "@/components/page-frame";
+import { SectionRail } from "@/components/site-chrome";
 
 const WELCOME_MESSAGE =
   "Hello! I am your agent for Bobby Yeung's CV portfolio. Ask me anything about his skills, projects, or professional history—I'm here to help!";
@@ -122,7 +124,16 @@ export default function Page() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-64px-80px)] container mx-auto">
+    <PageFrame
+      rail={
+        <SectionRail
+          backHref="/"
+          title="Chat"
+          description="Ask about skills, projects, or how to get in touch."
+        />
+      }
+    >
+    <div className="flex h-[calc(100dvh-8rem)] flex-col">
       {/* Messages Container */}
       <div
         ref={messagesContainerRef}
@@ -298,7 +309,7 @@ export default function Page() {
             }}
             placeholder="Ask anything... (Press Ctrl/Cmd+Enter to send)"
             disabled={status === "submitted" || status === "streaming"}
-            className="flex-1 rounded-lg text-xs px-4 py-3 resize-none overflow-y-auto"
+            className="flex-1 resize-none overflow-y-auto rounded-md border border-stroke bg-card px-4 py-3 text-xs text-ink"
             style={{
               fontSize: "0.875rem",
               minHeight: "2.25rem",
@@ -323,5 +334,6 @@ export default function Page() {
         </p>
       </div>
     </div>
+    </PageFrame>
   );
 }
