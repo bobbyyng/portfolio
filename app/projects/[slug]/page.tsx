@@ -13,7 +13,6 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import { createMDXComponents } from "@/components/mdx-components";
 import remarkGfm from "remark-gfm";
 import { ProjectCarousel } from "@/components/project-carousel";
-import { CopyButton } from "@/components/copy-button";
 import { PageFrame } from "@/components/page-frame";
 import { SiteRail } from "@/components/site-rail";
 import { ArticleAside } from "@/components/article-aside";
@@ -78,34 +77,19 @@ export default async function ProjectPage({ params }: PageProps) {
 
   const headings = extractHeadings(project.content);
   const description = getProjectDescription(project);
-
-  const { title, startDate, endDate, tags } = project.metadata;
-  const dateRange = [startDate, endDate].filter(Boolean).join(" — ");
-  const fullMarkdown = [
-    dateRange && `*${dateRange}*`,
-    `# ${title}`,
-    description,
-    tags && tags.length > 0 && tags.map((t: string) => `\`${t}\``).join(" "),
-    "",
-    project.content,
-  ]
-    .filter(Boolean)
-    .join("\n\n");
+  const { title, tags } = project.metadata;
 
   return (
     <PageFrame
       rail={
         <SiteRail
           secondary={
-            <div className="space-y-3">
-              <ArticleAside
-                title={title}
-                category={tags?.[0]}
-                summary={description ?? undefined}
-                headings={headings}
-              />
-              <CopyButton markdown={fullMarkdown} title={title} />
-            </div>
+            <ArticleAside
+              title={title}
+              category={tags?.[0]}
+              summary={description ?? undefined}
+              headings={headings}
+            />
           }
         />
       }
