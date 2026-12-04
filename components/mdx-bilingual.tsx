@@ -1,6 +1,6 @@
 "use client";
 
-import { isValidElement, type ReactNode } from "react";
+import { Children, isValidElement, type ReactNode } from "react";
 import Image from "next/image";
 import { useBlogLang } from "@/components/blog-lang";
 import {
@@ -249,6 +249,18 @@ function extractTextFromChildren(children: React.ReactNode): string {
   return "";
 }
 
+function isNestedList(node: ReactNode): boolean {
+  if (!isValidElement(node)) return false;
+  const type = node.type;
+  if (type === "ul" || type === "ol") return true;
+  if (typeof type === "function") {
+    const name = (type as { displayName?: string; name?: string }).displayName
+      ?? (type as { name?: string }).name;
+    return name === "Ul" || name === "Ol" || name === "ul" || name === "ol";
+  }
+  return false;
+}
+
 export function BilingualMarkdownText({
   as,
   className,
@@ -259,14 +271,22 @@ export function BilingualMarkdownText({
   children: ReactNode;
 }) {
   const { lang } = useBlogLang();
-  const raw = extractTextFromChildren(children).trim();
+  const nodes = Children.toArray(children);
+  const inline = nodes.filter((node) => !isNestedList(node));
+  const lists = nodes.filter((node) => isNestedList(node));
+  const raw = extractTextFromChildren(inline).trim();
   const split = splitBilingualLabel(raw);
   const text = split ? (lang === "zh" ? split.zh : split.en) : null;
   const Tag = as;
   if (!text) {
     return <Tag className={className}>{children}</Tag>;
   }
-  return <Tag className={className}>{text}</Tag>;
+  return (
+    <Tag className={className}>
+      {text}
+      {lists}
+    </Tag>
+  );
 }
 
 export function BilingualMarkdownHeading({
