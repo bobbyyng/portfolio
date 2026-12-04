@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { SiteDock } from "@/components/site-chrome";
+import { getAllBlogPosts } from "@/lib/blog";
+import { getAllProjects } from "@/lib/projects";
 
 export function PageFrame({
   rail,
@@ -20,7 +22,10 @@ export function PageFrame({
           </div>
         </div>
       </div>
-      <SiteDock />
+      <SiteDock
+        noteCount={getAllBlogPosts().length}
+        projectCount={getAllProjects().length}
+      />
     </>
   );
 }

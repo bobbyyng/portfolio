@@ -139,11 +139,21 @@ function dockLabel(pathname: string) {
   return labels.site;
 }
 
-export function SiteDock() {
+export function SiteDock({
+  noteCount,
+  projectCount,
+}: {
+  noteCount?: number;
+  projectCount?: number;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const locale = localeFromPath(pathname);
   const plainPath = stripLocale(pathname);
+  const labels =
+    locale === "hk"
+      ? { language: "語言", social: "社交連結" }
+      : { language: "Language", social: "Social" };
 
   useEffect(() => {
     setOpen(false);
@@ -157,39 +167,50 @@ export function SiteDock() {
   return (
     <div className="fixed bottom-4 left-4 z-40 flex flex-col items-start gap-2">
       {open ? (
-        <div className="w-44 rounded-2xl bg-[#2a2a2a] p-3 text-sm font-semibold text-white shadow-md lg:hidden">
-          <div className="mb-3 flex items-center gap-3">
-            <Link href={localizedPath("en", plainPath)} className={locale === "en" ? "text-white" : "text-white/50"}>
-              EN
-            </Link>
-            <Link href={localizedPath("hk", plainPath)} className={locale === "hk" ? "text-white" : "text-white/50"}>
-              香港
-            </Link>
-          </div>
-          <ul className="flex flex-col gap-1">
+        <div className="w-56 rounded-2xl bg-[#2a2a2a] p-4 text-white shadow-md lg:hidden">
+          <ul className="flex flex-col gap-1 text-base font-semibold">
             {NAV.map((link) => (
               <li key={link.path}>
                 <Link
                   href={localizedPath(locale, link.path)}
-                  className={active(link.path) ? "text-white" : "text-white/50"}
+                  className={active(link.path) ? "text-white" : "text-white/45"}
                 >
                   {locale === "hk" ? link.hk : link.en}
+                  {link.path === "/blog" && noteCount != null ? (
+                    <sup className="ml-1 text-xs font-normal text-white/45">{noteCount}</sup>
+                  ) : null}
+                  {link.path === "/projects" && projectCount != null ? (
+                    <sup className="ml-1 text-xs font-normal text-white/45">{projectCount}</sup>
+                  ) : null}
                 </Link>
               </li>
             ))}
           </ul>
-          <ul className="mt-3 flex flex-col gap-1">
-            <li>
-              <a href={profile.contact.github} target="_blank" rel="noopener noreferrer" className="text-white/50">
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href={profile.contact.linkedin} target="_blank" rel="noopener noreferrer" className="text-white/50">
-                LinkedIn
-              </a>
-            </li>
-          </ul>
+          <p className="mt-4 text-xs text-white/45">{labels.language}</p>
+          <div className="mt-1 flex items-center gap-3 text-sm font-semibold">
+            <Link
+              href={localizedPath("en", plainPath)}
+              className={locale === "en" ? "text-white" : "text-white/45"}
+            >
+              English
+            </Link>
+            <Link
+              href={localizedPath("hk", plainPath)}
+              className={locale === "hk" ? "text-white" : "text-white/45"}
+            >
+              繁體中文
+            </Link>
+          </div>
+          <p className="mt-4 text-xs text-white/45">{labels.social}</p>
+          <p className="mt-1 text-sm font-semibold text-white/80">
+            <a href={profile.contact.github} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+              GitHub
+            </a>
+            <span className="text-white/35"> / </span>
+            <a href={profile.contact.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+              LinkedIn
+            </a>
+          </p>
         </div>
       ) : null}
       <button
