@@ -12,37 +12,36 @@ cover: /projects/covers/project_6_cover.png?v=1
 
 # Project Background · 項目背景
 
-Our company relied on Gitlab for source code hosting, but after Gitlab’s official service was banned in Hong Kong, the vendor recommended switching to a local hosting provider. · 公司用 GitLab 放程式碼。官方服務在香港受限後，我們決定自託管，而不是再付託管費。 However, we wanted to avoid recurring hosting costs, so the decision was made to roll out a fully self-hosted Gitlab solution. I was given full technical ownership of this migration.
+Our company relied on Gitlab for source code hosting, but after Gitlab’s official service was banned in Hong Kong, the vendor recommended switching to a local hosting provider. However, we wanted to avoid recurring hosting costs, so the decision was made to roll out a fully self-hosted Gitlab solution. I was given full technical ownership of this migration. · 公司用 GitLab 放程式碼。官方服務在香港受限後，供應商建議改用本地託管。我們不想再付持續的託管費，所以決定自己架一套 GitLab。這次遷移的技術由我負責。
 
 # My Responsibilities · 我的職責
 
-- Conducted detailed research and designed a robust, production-grade self-hosted Gitlab infrastructure using Docker, including both the Gitlab server and CI Runner.
-- Led the setup and configuration of the Gitlab Runner to enable seamless, automated CI/CD pipelines for the team.
-- Developed custom CI/CD workflows tailored to our company’s requirements, encompassing code build, automated testing, and deployment.
-- Engineered a comprehensive backup strategy, leveraging Amazon EC2 both as the primary Gitlab server and for resilient backup storage.
-- Continuously monitored and maintained the Gitlab environment to ensure high reliability and system uptime.
-- Authored thorough documentation for installation, configuration, and ongoing maintenance, ensuring operational continuity and smooth handover within the team.
+- Conducted detailed research and designed a robust, production-grade self-hosted Gitlab infrastructure using Docker, including both the Gitlab server and CI Runner. · 研究和設計可上線的自託管 GitLab，用 Docker 跑伺服器和 CI Runner。
+- Led the setup and configuration of the Gitlab Runner to enable seamless, automated CI/CD pipelines for the team. · 架設和設定 GitLab Runner，讓團隊可以自動跑 CI／CD。
+- Developed custom CI/CD workflows tailored to our company’s requirements, encompassing code build, automated testing, and deployment. · 按公司需要寫 CI／CD，涵蓋建置、自動測試和部署。
+- Engineered a comprehensive backup strategy, leveraging Amazon EC2 both as the primary Gitlab server and for resilient backup storage. · 設計備份：EC2 既是 GitLab 主機，也用來放備份。
+- Continuously monitored and maintained the Gitlab environment to ensure high reliability and system uptime. · 持續監察和維護，讓 GitLab 保持可用。
+- Authored thorough documentation for installation, configuration, and ongoing maintenance, ensuring operational continuity and smooth handover within the team. · 寫了安裝、設定和維護文件，方便團隊交接。
 
 # Key Contributions · 主要貢獻
 
-- **Docker-Based Gitlab Deployment**
-  - Integrated official Gitlab Docker containers, implemented persistent storage and an external backup plan for enterprise-grade resilience.
-  - Designed custom firewall rules and port forwarding strategies to address the unstable and restrictive local (HK) network environment.
+- **Docker-Based Gitlab Deployment · 用 Docker 部署 GitLab**
+  - Integrated official Gitlab Docker containers, implemented persistent storage and an external backup plan for enterprise-grade resilience. · 用官方 GitLab Docker 映像，做了持久儲存和外部備份。
+  - Designed custom firewall rules and port forwarding strategies to address the unstable and restrictive local (HK) network environment. · 按香港本地不穩、限制較多的網絡，設計防火牆和端口轉發。
 
-- **CI Runner Provisioning and Automated Workflow Design**
-  - Deployed and configured Gitlab Runner clusters to support scalable, multi-project CI pipelines.
-  - Collaborated with engineering stakeholders to architect and optimize pipeline YAMLs, enabling reliable, automated, and consistent DevOps processes across projects.
+- **CI Runner Provisioning and Automated Workflow Design · CI Runner 與自動化流程**
+  - Deployed and configured Gitlab Runner clusters to support scalable, multi-project CI pipelines. · 部署和設定 GitLab Runner，支援多個項目的 CI。
+  - Collaborated with engineering stakeholders to architect and optimize pipeline YAMLs, enabling reliable, automated, and consistent DevOps processes across projects. · 跟工程同事設計和整理 pipeline YAML，讓各項目的建置和部署一致。
 
-- **Backup Strategy and Disaster Recovery Workflows**
-  - Implemented scheduled automated backups of Gitlab repositories, metadata, and build artifacts.
-  - Leveraged AWS S3/EC2 storage for daily/weekly backup automation, ensuring robust disaster recovery capabilities.
-  - Prepared fully-documented procedures for backup execution and rapid restoration, safeguarding critical IP.
+- **Backup Strategy and Disaster Recovery Workflows · 備份與還原**
+  - Implemented scheduled automated backups of Gitlab repositories, metadata, and build artifacts. · 排程備份倉庫、元資料和建置產物。
+  - Leveraged AWS S3/EC2 storage for daily/weekly backup automation, ensuring robust disaster recovery capabilities. · 用 S3 和 EC2 做每日或每週備份，以便出事時還原。
+  - Prepared fully-documented procedures for backup execution and rapid restoration, safeguarding critical IP. · 寫清楚怎樣備份和怎樣盡快還原，保護程式碼。
 
 ## Technical Skills Demonstrated · 用到的技術
 
-- Advanced Docker orchestration for scalable, fully-customized Gitlab environments
-- Expert configuration and operational management of Gitlab Runners, delivering CI/CD automation at team and org scale
-- EC2 infrastructure provisioning and automation, including integration with S3/EC2 for comprehensive backup and DR solutions
-- Authoring of maintainable pipeline YAMLs, custom backup scripts, and monitoring automation to ensure service reliability
-- End-to-end system documentation and knowledge sharing to guarantee sustainable team operations
-
+- Advanced Docker orchestration for scalable, fully-customized Gitlab environments · 用 Docker 編排可按需要調整的 GitLab 環境
+- Expert configuration and operational management of Gitlab Runners, delivering CI/CD automation at team and org scale · 設定和運維 GitLab Runner，讓團隊的 CI／CD 自動跑
+- EC2 infrastructure provisioning and automation, including integration with S3/EC2 for comprehensive backup and DR solutions · 在 EC2 上架設，並用 S3／EC2 做備份和災難還原
+- Authoring of maintainable pipeline YAMLs, custom backup scripts, and monitoring automation to ensure service reliability · 撰寫可維護的 pipeline、備份腳本和監察
+- End-to-end system documentation and knowledge sharing to guarantee sustainable team operations · 寫完整文件，讓團隊可以自己接手

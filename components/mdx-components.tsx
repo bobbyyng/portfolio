@@ -99,16 +99,20 @@ export function createMDXComponents(components: MDXComponents = {}): MDXComponen
         {children}
       </Link>
     ),
-    ul: ({ children }) => (
-      <ul className="mb-6 ml-4 list-disc space-y-1 text-body marker:text-subdued">
-        {children}
-      </ul>
-    ),
-    ol: ({ children }) => (
-      <ol className="mb-6 ml-4 list-decimal space-y-1 text-body marker:text-subdued">
-        {children}
-      </ol>
-    ),
+    ul: function Ul({ children }) {
+      return (
+        <ul className="mb-6 ml-4 list-disc space-y-1 text-body marker:text-subdued">
+          {children}
+        </ul>
+      );
+    },
+    ol: function Ol({ children }) {
+      return (
+        <ol className="mb-6 ml-4 list-decimal space-y-1 text-body marker:text-subdued">
+          {children}
+        </ol>
+      );
+    },
     li: ({ children }) => (
       <BilingualMarkdownText
         as="li"

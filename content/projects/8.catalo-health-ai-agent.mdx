@@ -10,47 +10,50 @@ cover: /projects/covers/project_8_cover.png?v=1
 
 # Project Background · 項目背景
 
-A Hong Kong-based health and wellness brand specializing in nutritional supplements partnered with our team to develop an AI Health Agent — an intelligent chat system integrated into their e-commerce platform and customer portal. · 香港一間營養補充品品牌要一個接上電商和客戶平台的 AI 健康助手。 The core user flow enables customers to complete health questionnaires or update health reports, which feed into the Qwen AI model to generate structured "health objects" (health summaries, recommended exercises, required nutrients). These insights then drive personalized product recommendations from the brand's catalog, with seamless add-to-cart integration to their e-commerce system.
+A Hong Kong-based health and wellness brand specializing in nutritional supplements partnered with our team to develop an AI Health Agent — an intelligent chat system integrated into their e-commerce platform and customer portal. The core user flow enables customers to complete health questionnaires or update health reports, which feed into the Qwen AI model to generate structured "health objects" (health summaries, recommended exercises, required nutrients). These insights then drive personalized product recommendations from the brand's catalog, with seamless add-to-cart integration to their e-commerce system. · 香港一間營養補充品品牌要一個接上電商和客戶平台的 AI 健康助手。顧客填問卷或更新健康報告後，Qwen 會整理成健康摘要、建議運動和所需營養，再從品牌目錄推薦產品，並可以直接加入購物車。
 
-A secondary flow supports general health advice chats. The system includes an AI Chat Widget for users and an Admin Panel for knowledge base management. 
+A secondary flow supports general health advice chats. The system includes an AI Chat Widget for users and an Admin Panel for knowledge base management. · 另一條流程是一般健康諮詢。系統有給用戶的聊天小工具，以及給管理員管理知識庫的後台。
 
-As the backend engineer, I architected the monorepo using SST + Hono + AWS (CloudFront → Lambda → S3/EC2 with Docker) + Qdrant + LangChain + Qwen, with Better Auth for secure authentication.
+As the backend engineer, I architected the monorepo using SST + Hono + AWS (CloudFront → Lambda → S3/EC2 with Docker) + Qdrant + LangChain + Qwen, with Better Auth for secure authentication. · 我負責後端架構：SST、Hono、AWS（CloudFront 到 Lambda，再到 S3 和跑 Docker 的 EC2）、Qdrant、LangChain 和 Qwen，登入用 Better Auth。
 
 # My Responsibilities · 我的職責
 
-- Designed a SST monorepo backend architecture, modularizing chat APIs, questionnaire/report services, knowledge base, and admin endpoints deployed via AWS Lambda and Dockerized EC2.
-- Implemented Hono-based HTTP APIs handling chat widget interactions, questionnaire submissions, health report updates, and e-commerce cart integration.
-- Integrated Qwen model via LangChain to process questionnaire/health report data into structured health objects (summaries, exercise/nutrition recommendations, matched products).
-- Built product recommendation logic mapping AI-generated nutrient needs to the brand's inventory, enabling direct add-to-cart actions linked to their e-commerce platform.
-- Developed general chat APIs for health advice queries, with scope controls to avoid unrelated topics and fallback to customer support.
-- Implemented Better Auth for user and admin authentication (username/password login), including session management and role-based access.
-- Created knowledge base APIs supporting PDF/Word/image/CSV uploads, parsing, vectorization to Qdrant, and admin operations (download/replace/delete).
-- Configured AWS infrastructure with CloudFront as entry point, Lambda for serverless APIs, S3 for storage, and EC2/Docker for persistent tasks.
+- Designed a SST monorepo backend architecture, modularizing chat APIs, questionnaire/report services, knowledge base, and admin endpoints deployed via AWS Lambda and Dockerized EC2. · 用 SST monorepo 拆出聊天、問卷／報告、知識庫和管理 API，部署在 Lambda 和跑 Docker 的 EC2。
+- Implemented Hono-based HTTP APIs handling chat widget interactions, questionnaire submissions, health report updates, and e-commerce cart integration. · 用 Hono 做 API，處理聊天、提交問卷、更新健康報告，以及加入購物車。
+- Integrated Qwen model via LangChain to process questionnaire/health report data into structured health objects (summaries, exercise/nutrition recommendations, matched products). · 用 LangChain 接 Qwen，把問卷和報告整理成摘要、運動和營養建議，以及對應產品。
+- Built product recommendation logic mapping AI-generated nutrient needs to the brand's inventory, enabling direct add-to-cart actions linked to their e-commerce platform. · 把 AI 判斷的營養需要對上品牌庫存，並可以加入他們電商的購物車。
+- Developed general chat APIs for health advice queries, with scope controls to avoid unrelated topics and fallback to customer support. · 做了一般健康諮詢 API，範圍外的問題會擋掉，並轉去客戶服務。
+- Implemented Better Auth for user and admin authentication (username/password login), including session management and role-based access. · 用 Better Auth 做用戶和管理員登入，包括 session 和角色。
+- Created knowledge base APIs supporting PDF/Word/image/CSV uploads, parsing, vectorization to Qdrant, and admin operations (download/replace/delete). · 做了知識庫 API：上傳 PDF、Word、圖片和 CSV，解析後寫入 Qdrant，管理員可以下載、替換和刪除。
+- Configured AWS infrastructure with CloudFront as entry point, Lambda for serverless APIs, S3 for storage, and EC2/Docker for persistent tasks. · 入口是 CloudFront，API 在 Lambda，檔案在 S3，需要常駐的工作放在 EC2 的 Docker。
 
 # Key Contributions · 主要貢獻
 
-**Questionnaire & Health Object Flow**
-- Engineered end-to-end flow: questionnaire → health report update → Qwen/LangChain processing → structured health objects → nutrient-based product matching → e-commerce add-to-cart.
-- Structured health data modeling ensures repeatable updates and AI personalization for exercise, nutrition, and product recommendations.
+**Questionnaire & Health Object Flow · 問卷與健康物件**
 
-**AI Chat Widget & Advice Mode**
-- Backend for embeddable widget supporting questionnaire mode and free-form health chats, powered by Qwen for natural responses within brand guidelines.
-- Implemented conversation scoping (recommendations, waiting lists, student info, enquiries, promotions) with support/customer support fallbacks.
+- Engineered end-to-end flow: questionnaire → health report update → Qwen/LangChain processing → structured health objects → nutrient-based product matching → e-commerce add-to-cart. · 打通整條流程：問卷、更新健康報告、Qwen／LangChain 處理、整理成健康物件、按營養對產品，再到加入購物車。
+- Structured health data modeling ensures repeatable updates and AI personalization for exercise, nutrition, and product recommendations. · 健康資料有固定結構，之後可以重複更新，運動、營養和產品推薦也按同一個人來做。
 
-**Knowledge Base & RAG Pipeline**
-- Built document ingestion pipeline transforming uploads into Qdrant vectors for retrieval-augmented generation (RAG), enhancing AI accuracy.
-- Enabled admin prompt settings and multilingual (English/Traditional Chinese) handling for consistent, domain-specific outputs.
+**AI Chat Widget & Advice Mode · 聊天小工具與諮詢**
 
-**Infrastructure & Security**
-- Deployed via CloudFront → Lambda → S3/EC2 (Docker) topology for performance and scalability, managed through SST IaC.
-- Secured all flows with Better Auth, ensuring protected access to health data and admin functions.
+- Backend for embeddable widget supporting questionnaire mode and free-form health chats, powered by Qwen for natural responses within brand guidelines. · 小工具的後端支援問卷模式和自由提問，回答由 Qwen 生成，並守住品牌範圍。
+- Implemented conversation scoping (recommendations, waiting lists, student info, enquiries, promotions) with support/customer support fallbacks. · 對話範圍包括推薦、候補、學生資料、查詢和推廣，超出範圍就轉去客戶服務。
+
+**Knowledge Base & RAG Pipeline · 知識庫與 RAG**
+
+- Built document ingestion pipeline transforming uploads into Qdrant vectors for retrieval-augmented generation (RAG), enhancing AI accuracy. · 把上傳的文件轉成 Qdrant 向量，讓回答先檢索再生成。
+- Enabled admin prompt settings and multilingual (English/Traditional Chinese) handling for consistent, domain-specific outputs. · 管理員可以改 prompt，並處理英文和繁體中文，讓回答貼近這個品牌。
+
+**Infrastructure & Security · 基建與安全**
+
+- Deployed via CloudFront → Lambda → S3/EC2 (Docker) topology for performance and scalability, managed through SST IaC. · 用 CloudFront、Lambda、S3 和 EC2（Docker）部署，基建由 SST 管理。
+- Secured all flows with Better Auth, ensuring protected access to health data and admin functions. · 所有流程都經 Better Auth，健康資料和管理功能不會公開。
 
 ## Technical Skills Demonstrated · 用到的技術
 
-- Backend/API Development: SST monorepo, Hono REST APIs, questionnaire/report/e-commerce integration.
-- AI/ML Integration: Qwen model orchestration, LangChain pipelines, RAG with health object generation.
-- Vector DB: Qdrant indexing/retrieval for knowledge-enhanced recommendations.
-- Cloud Infrastructure: AWS CloudFront/Lambda/S3/EC2/Docker, SST IaC deployments.
-- Authentication: Better Auth for secure user/admin flows.
-- Domain Expertise: Health data modeling, personalized recommendation engines, e-commerce backend sync.
-
+- Backend/API Development: SST monorepo, Hono REST APIs, questionnaire/report/e-commerce integration. · 後端／API：SST monorepo、Hono，以及問卷、報告和電商對接。
+- AI/ML Integration: Qwen model orchestration, LangChain pipelines, RAG with health object generation. · AI：編排 Qwen、LangChain 流程，以及用 RAG 產生健康物件。
+- Vector DB: Qdrant indexing/retrieval for knowledge-enhanced recommendations. · 向量庫：用 Qdrant 做索引和檢索，讓推薦有知識庫根據。
+- Cloud Infrastructure: AWS CloudFront/Lambda/S3/EC2/Docker, SST IaC deployments. · 雲端：CloudFront、Lambda、S3、EC2、Docker，以及 SST。
+- Authentication: Better Auth for secure user/admin flows. · 登入：用 Better Auth 分開用戶和管理員。
+- Domain Expertise: Health data modeling, personalized recommendation engines, e-commerce backend sync. · 業務：健康資料模型、個人化推薦，以及跟電商後台同步。
