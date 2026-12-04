@@ -50,6 +50,7 @@ export function ProjectCarousel({ images, title }: ProjectCarouselProps) {
                   src={image}
                   alt={`${title} - Image ${index + 1}`}
                   fill
+                  sizes="(max-width: 768px) 100vw, 720px"
                   className="object-contain"
                   priority={index === 0}
                 />

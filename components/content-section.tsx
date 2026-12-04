@@ -127,7 +127,7 @@ function SelectedProjects() {
         {profile.selectedProjects?.map((project, index) => {
           const projectNum = project.slug?.match(/^(\d+)\./)?.[1];
           const coverSrc = projectNum
-            ? `/projects/covers/project_${projectNum}_cover.png`
+            ? `/projects/covers/project_${projectNum}_cover.webp`
             : null;
           return (
           <RevealItem key={index} className="py-7 first:pt-0 space-y-4">
