@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import profile from "@/content/profile.json";
@@ -42,7 +42,7 @@ export function HomeRail({
           </Link>
           <p className="font-medium text-subdued">{copy.title}</p>
         </div>
-        <div className="flex items-center gap-3 text-sm font-semibold">
+        <div className="hidden items-center gap-3 text-sm font-semibold lg:flex">
           <Link
             href={localizedPath("en", plainPath)}
             className={locale === "en" ? "text-ink" : "text-subdued hover:text-ink"}
@@ -57,7 +57,9 @@ export function HomeRail({
           </Link>
         </div>
       </div>
-      <div className="mt-8 flex min-w-0 flex-col gap-4 [overflow-anchor:none] lg:sticky lg:top-0 lg:mt-0 lg:h-dvh lg:overflow-y-auto lg:overscroll-contain lg:p-5">
+      <div
+        className={`${secondary ? "flex" : "hidden lg:flex"} mt-8 min-w-0 flex-col gap-4 [overflow-anchor:none] lg:sticky lg:top-0 lg:mt-0 lg:h-dvh lg:overflow-y-auto lg:overscroll-contain lg:p-5`}
+      >
         {secondary ? (
           <>
             <Link
@@ -137,15 +139,66 @@ function dockLabel(pathname: string) {
 
 export function SiteDock() {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const locale = localeFromPath(pathname);
+  const plainPath = stripLocale(pathname);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  const active = (path: string) => {
+    if (path === "/") return plainPath === "/";
+    return plainPath === path || plainPath.startsWith(`${path}/`);
+  };
 
   return (
-    <div className="fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 rounded-full bg-[#2a2a2a] py-1 pl-1 pr-3 text-sm font-semibold text-white shadow-md">
-      <img
-        src="/icon.png"
-        alt=""
-        className="size-7 rounded-full object-cover"
-      />
-      <span>bobby / {dockLabel(pathname)}</span>
+    <div className="fixed bottom-4 left-4 z-40 flex flex-col items-start gap-2">
+      {open ? (
+        <div className="w-44 rounded-2xl bg-[#2a2a2a] p-3 text-sm font-semibold text-white shadow-md lg:hidden">
+          <div className="mb-3 flex items-center gap-3">
+            <Link href={localizedPath("en", plainPath)} className={locale === "en" ? "text-white" : "text-white/50"}>
+              EN
+            </Link>
+            <Link href={localizedPath("hk", plainPath)} className={locale === "hk" ? "text-white" : "text-white/50"}>
+              香港
+            </Link>
+          </div>
+          <ul className="flex flex-col gap-1">
+            {NAV.map((link) => (
+              <li key={link.path}>
+                <Link
+                  href={localizedPath(locale, link.path)}
+                  className={active(link.path) ? "text-white" : "text-white/50"}
+                >
+                  {locale === "hk" ? link.hk : link.en}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <ul className="mt-3 flex flex-col gap-1">
+            <li>
+              <a href={profile.contact.github} target="_blank" rel="noopener noreferrer" className="text-white/50">
+                GitHub
+              </a>
+            </li>
+            <li>
+              <a href={profile.contact.linkedin} target="_blank" rel="noopener noreferrer" className="text-white/50">
+                LinkedIn
+              </a>
+            </li>
+          </ul>
+        </div>
+      ) : null}
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#2a2a2a] py-1 pl-1 pr-3 text-sm font-semibold text-white shadow-md lg:pointer-events-none lg:cursor-default"
+      >
+        <img src="/icon.png" alt="" className="size-7 rounded-full object-cover" />
+        <span>bobby / {dockLabel(pathname)}</span>
+      </button>
     </div>
   );
 }
