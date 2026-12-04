@@ -19,7 +19,6 @@ export const siteConfig = {
   name: siteName,
   description: siteDescription,
   url: getSiteUrl(),
-  defaultOgImage: "/icons/icon-512.png",
 };
 
 type CreatePageMetadataOptions = {
@@ -37,7 +36,7 @@ export function createPageMetadata({
   title,
   description = siteDescription,
   path = "",
-  image = siteConfig.defaultOgImage,
+  image,
   imageAlt = title,
   type = "website",
   publishedTime,
@@ -60,18 +59,22 @@ export function createPageMetadata({
       type,
       ...(publishedTime ? { publishedTime } : {}),
       ...(tags?.length ? { tags } : {}),
-      images: [
-        {
-          url: image,
-          alt: imageAlt,
-        },
-      ],
+      ...(image
+        ? {
+            images: [
+              {
+                url: image,
+                alt: imageAlt,
+              },
+            ],
+          }
+        : {}),
     },
     twitter: {
-      card: "summary_large_image",
+      card: image ? "summary_large_image" : "summary",
       title,
       description,
-      images: [image],
+      ...(image ? { images: [image] } : {}),
     },
   };
 }
@@ -90,18 +93,11 @@ export const rootMetadata: Metadata = {
     title: `${siteName} — Software Developer`,
     description: siteDescription,
     url: "/",
-    images: [
-      {
-        url: siteConfig.defaultOgImage,
-        alt: siteName,
-      },
-    ],
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: `${siteName} — Software Developer`,
     description: siteDescription,
-    images: [siteConfig.defaultOgImage],
   },
   robots: {
     index: true,
@@ -116,12 +112,5 @@ export const rootMetadata: Metadata = {
     capable: true,
     statusBarStyle: "default",
     title: siteName,
-  },
-  icons: {
-    apple: "/icons/apple-touch-icon.png",
-    icon: [
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
-    ],
   },
 };
