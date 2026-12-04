@@ -98,15 +98,13 @@
   ],
   "skills": {
     "Backend": [
+      "Python",
+      "TypeScript",
       "Node.js",
       "Hono",
       "NestJS",
       "OpenAPI",
-      "TypeScript",
       "PHP",
-      "Python"
-    ],
-    "Framework": [
       "Laravel",
       "Yii2",
       "WordPress"

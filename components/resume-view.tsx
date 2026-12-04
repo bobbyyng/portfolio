@@ -4,6 +4,8 @@ import profileEn from "@/content/profile.json";
 import profileHk from "@/content/profile.hk.json";
 import type { SiteLocale } from "@/lib/locale";
 
+const HIDDEN_SKILLS = new Set(["PHP", "Laravel", "Yii2", "WordPress"]);
+
 function slugId(prefix: string, index: number) {
   return `${prefix}-${index}`;
 }
@@ -72,14 +74,31 @@ export function ResumeView({ locale }: { locale: SiteLocale }) {
           <h2 className="text-lg font-semibold tracking-tight text-ink">
             {hk ? "技能" : "Skills"}
           </h2>
-          {Object.entries(profileEn.skills).map(([group, skills]) => (
-            <p key={group}>
-              <span className="font-semibold text-ink">
-                {skillGroups?.[group as keyof typeof skillGroups] ?? group}.{" "}
-              </span>
-              {skills.join(", ")}
-            </p>
-          ))}
+          {Object.entries(profileEn.skills).map(([group, skills]) => {
+            const hidden = group === "Backend" ? skills.filter((skill) => HIDDEN_SKILLS.has(skill)) : [];
+            const visible = skills.filter((skill) => !hidden.includes(skill));
+            return (
+              <p key={group}>
+                <span className="font-semibold text-ink">
+                  {skillGroups?.[group as keyof typeof skillGroups] ?? group}.{" "}
+                </span>
+                {visible.join(", ")}
+                {hidden.length > 0 ? (
+                  <>
+                    {", "}
+                    <span tabIndex={0} className="group/more inline cursor-help outline-none">
+                      <span className="text-subdued group-hover/more:hidden group-focus-within/more:hidden">
+                        ...
+                      </span>
+                      <span className="hidden group-hover/more:inline group-focus-within/more:inline">
+                        {hidden.join(", ")}
+                      </span>
+                    </span>
+                  </>
+                ) : null}
+              </p>
+            );
+          })}
         </section>
 
         <section id="resume-education" className="scroll-mt-8 space-y-2">
