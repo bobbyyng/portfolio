@@ -19,7 +19,6 @@ export default function BlogPage() {
     slug: post.slug,
     title: post.metadata.title,
     tags: post.metadata.tags ?? [],
-    date: post.metadata.date,
   }));
 
   return (
