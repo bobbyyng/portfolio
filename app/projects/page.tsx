@@ -1,11 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import {
-  getAllProjects,
-  getProjectTagsByFrequency,
-  getProjectDescription,
-  type Project,
-} from "@/lib/projects";
+import { getAllProjects } from "@/lib/projects";
 import { ProjectsFilter } from "@/components/projects-filter";
 import { PageFrame } from "@/components/page-frame";
 import { SiteRail } from "@/components/site-rail";
@@ -18,47 +12,18 @@ export const metadata: Metadata = createPageMetadata({
   path: "/en/projects",
 });
 
-function formatDateRange(project: Project): string | null {
-  if (project.metadata.startDate) {
-    const endDate = project.metadata.endDate || "Present";
-    return `${project.metadata.startDate} - ${endDate}`;
-  }
-
-  if (typeof project.metadata.date === "string") {
-    return project.metadata.date;
-  }
-
-  if (typeof project.metadata.period === "string") {
-    return project.metadata.period;
-  }
-
-  return null;
-}
-
 export default function ProjectsPage() {
   const projects = getAllProjects();
-  const tagOptions = getProjectTagsByFrequency();
 
   const projectsData = projects.map((project) => ({
     slug: project.slug,
     title: project.metadata.title,
-    description: getProjectDescription(project),
     tags: project.metadata.tags ?? [],
-    dateRange: formatDateRange(project),
-    startDate: project.metadata.startDate ?? null,
-    sorting: project.metadata.sorting ?? 0,
-    cover: typeof project.metadata.cover === "string" ? project.metadata.cover : null,
   }));
 
   return (
     <PageFrame rail={<SiteRail />}>
-      {projects.length === 0 ? (
-        <p className="text-subdued">No projects yet.</p>
-      ) : (
-        <Suspense>
-          <ProjectsFilter projects={projectsData} tagOptions={tagOptions} />
-        </Suspense>
-      )}
+      <ProjectsFilter projects={projectsData} />
     </PageFrame>
   );
 }
