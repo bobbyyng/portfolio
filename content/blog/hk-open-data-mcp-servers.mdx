@@ -1,0 +1,95 @@
+---
+title: Two Hong Kong Open-Data MCP Servers | 兩個香港開放數據 MCP 伺服器
+date: 2026-12-04
+tags: MCP, Hong Kong, Weather, Price Watch, 香港, 天氣, 物價
+summary: Streamable HTTP MCP servers for Hong Kong Observatory weather and Consumer Council price watch data. | 用 Streamable HTTP 把香港天文台天氣與消委會網上價格資訊開放數據接到 MCP。
+---
+
+<BilingualParagraph
+  en="I built two small MCP servers so an AI client can ask about Hong Kong in plain language, instead of me pasting JSON from open-data sites. One talks to the Hong Kong Observatory. The other talks to the Consumer Council Online Price Watch dataset. Both speak Streamable HTTP, run on Node.js, and stay local until I point Cursor at them."
+  zh="我做了兩個小型 MCP 伺服器，讓 AI 客戶端用日常語句查香港的資料，而不用我自己去開放數據網站貼 JSON。一個接香港天文台，一個接消委會網上價格資訊。兩者都用 Streamable HTTP，跑在 Node.js 上，在我把 Cursor 指過去之前只留在本機。"
+/>
+
+<BilingualHeading level={2} en="Why two servers" zh="為何拆成兩個" />
+
+<BilingualParagraph
+  en="Weather and supermarket prices do not share a schema, a refresh rate, or a user question. A typhoon warning and a tin of milk are both “Hong Kong open data”, but the tools, prompts, and caches should not live in one process. Splitting them keeps each server small enough to read in an afternoon, and I can restart one without touching the other."
+  zh="天氣和超市價錢沒有共同的資料形狀、更新頻率或問法。八號風球和一罐牛奶都算香港開放數據，但工具、提示詞和快取不該塞在同一個行程。拆開之後，每個伺服器一個下午讀得完，重啟其中一個也不會碰到另一個。"
+/>
+
+<BilingualHeading level={2} en="HK Weather MCP" zh="香港天氣 MCP" />
+
+<BilingualParagraph
+  en="hk-weather-mcp exposes Hong Kong Observatory open data: current conditions, the local forecast, the 9-day forecast, warnings, tides, sunrise and sunset, rainfall, and the lunar date. Display language is en, tc, or sc. The server listens on http://127.0.0.1:3000/mcp, with a /health check beside it."
+  zh="hk-weather-mcp 接香港天文台開放數據：現時天氣、本港預報、九天天氣預報、警告、潮汐、日出日落、雨量，以及農曆日期。顯示語言可以是 en、tc 或 sc。伺服器聽 http://127.0.0.1:3000/mcp，旁邊有一個 /health。"
+/>
+
+<BilingualSolutionList
+  items={[
+    {
+      enLabel: "Forecast and warnings",
+      en: "Current weather, local forecast, 9-day forecast, warning summary, and special weather tips.",
+      zhLabel: "預報與警告",
+      zh: "現時天氣、本港預報、九天天氣預報、警告摘要，以及特別天氣提示。",
+    },
+    {
+      enLabel: "Tides and sky",
+      en: "Hourly tides, high and low water, sunrise, sunset, moonrise, and moonset.",
+      zhLabel: "潮汐與天象",
+      zh: "每小時潮高、高低潮、日出、日落、月出與月落。",
+    },
+    {
+      enLabel: "Prompts",
+      en: "daily_weather_briefing, weekend_outlook, and warning_check package the usual questions so a client does not invent the tool order.",
+      zhLabel: "提示詞",
+      zh: "daily_weather_briefing、weekend_outlook 與 warning_check 把常見問題包好，客戶端不必自己排工具順序。",
+    },
+  ]}
+/>
+
+<BilingualParagraph
+  en="Source: https://github.com/bobbyyng/hk-weather-mcp"
+  zh="原始碼：https://github.com/bobbyyng/hk-weather-mcp"
+/>
+
+<BilingualHeading level={2} en="HK Pricewatch MCP" zh="香港物價 MCP" />
+
+<BilingualParagraph
+  en="hk-pricewatch-mcp reads the Consumer Council Online Price Watch open dataset. Tools search products, compare supermarket prices, list categories, and find current offers. Search matches English, Traditional Chinese, and Simplified Chinese even when the display language is only one of them. The dataset sits in memory for one hour."
+  zh="hk-pricewatch-mcp 讀消委會網上價格資訊的開放數據。工具可以搜尋貨品、比較超市價錢、列出分類，以及找出現時優惠。搜尋會同時對上英文、繁體中文和簡體中文，就算畫面上只顯示其中一種語言。數據集放在記憶體裏，一小時更新一次。"
+/>
+
+<BilingualSolutionList
+  items={[
+    {
+      enLabel: "Search and compare",
+      en: "search_products, get_product, and compare_prices cover a name, a product code, or one item across supermarket chains.",
+      zhLabel: "搜尋與比較",
+      zh: "search_products、get_product 與 compare_prices 覆蓋名稱、貨品編號，或同一件貨在不同超市的價錢。",
+    },
+    {
+      enLabel: "Deals",
+      en: "get_cheapest, get_offers, get_price_range, and find_alternatives answer “what is cheap in this aisle” without a spreadsheet.",
+      zhLabel: "優惠",
+      zh: "get_cheapest、get_offers、get_price_range 與 find_alternatives 回答「這一欄甚麼最平」，不必再開試算表。",
+    },
+    {
+      enLabel: "Workspace",
+      en: "The MCP app and the price-watch API client live in a pnpm workspace, so the HTTP server stays thin.",
+      zhLabel: "工作區",
+      zh: "MCP 應用與價格 API 客戶端放在 pnpm workspace，HTTP 伺服器保持很薄。",
+    },
+  ]}
+/>
+
+<BilingualParagraph
+  en="Source: https://github.com/bobbyyng/hk-pricewatch-mcp. The data file is the Consumer Council open dataset. The project is not affiliated with the Council or any government department."
+  zh="原始碼：https://github.com/bobbyyng/hk-pricewatch-mcp。數據檔來自消委會開放數據。這個專案與消委會或任何政府部門沒有從屬關係。"
+/>
+
+<BilingualHeading level={2} en="How I connect them" zh="怎樣接上" />
+
+<BilingualParagraph
+  en="Both servers use the same shape: pnpm install, pnpm start, then a Cursor MCP entry with a url of http://127.0.0.1:3000/mcp. They cannot share that port at the same time, so I change PORT when I want both. Node.js 20 or newer is enough."
+  zh="兩個伺服器的接法一樣：pnpm install、pnpm start，然後在 Cursor 的 MCP 設定裏填 http://127.0.0.1:3000/mcp。它們不能同時佔用這個埠，所以要一起開時我會改 PORT。Node.js 20 或更新版本就夠。"
+/>
