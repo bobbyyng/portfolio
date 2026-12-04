@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { PageFrame } from "@/components/page-frame";
 import { SiteRail } from "@/components/site-rail";
 import { getAllBlogPosts } from "@/lib/blog";
-import { splitBilingualLabel } from "@/lib/blog-lang";
+import { pickBilingualTitle, splitBilingualLabel } from "@/lib/blog-lang";
 import { localizedPath, type SiteLocale } from "@/lib/locale";
 import { getAllProjects } from "@/lib/projects";
 import profileEn from "@/content/profile.json";
@@ -89,7 +89,7 @@ export function HomeView({ locale }: { locale: SiteLocale }) {
                 href={localizedPath(locale, `/projects/${project.slug}`)}
                 className="block rounded-md px-1.5 py-0.5 font-semibold text-ink hover:bg-alpha"
               >
-                {project.metadata.title}
+                {pickBilingualTitle(project.metadata.title, locale === "hk" ? "zh" : "en")}
               </Link>
             </li>
           ))}

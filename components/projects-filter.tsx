@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useBlogLang } from "@/components/blog-lang";
 import { pickBilingualTitle } from "@/lib/blog-lang";
 import { localeFromPath, localizedPath } from "@/lib/locale";
 
@@ -14,15 +13,15 @@ export interface ProjectListItem {
 
 function ProjectRow({ project }: { project: ProjectListItem }) {
   const pathname = usePathname();
-  const { lang } = useBlogLang();
+  const hk = localeFromPath(pathname) === "hk";
 
   return (
     <li>
       <Link
-        href={localizedPath(localeFromPath(pathname), `/projects/${project.slug}`)}
+        href={localizedPath(hk ? "hk" : "en", `/projects/${project.slug}`)}
         className="block rounded-md px-1.5 py-0.5 font-semibold text-ink hover:bg-alpha"
       >
-        {pickBilingualTitle(project.title, lang)}
+        {pickBilingualTitle(project.title, hk ? "zh" : "en")}
       </Link>
     </li>
   );
