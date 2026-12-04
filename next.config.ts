@@ -2,6 +2,22 @@ import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      { source: "/", destination: "/en", permanent: false },
+      { source: "/resume", destination: "/en/resume", permanent: false },
+      { source: "/blog", destination: "/en/blog", permanent: false },
+      { source: "/blog/:slug", destination: "/en/blog/:slug", permanent: false },
+      { source: "/projects", destination: "/en/projects", permanent: false },
+      { source: "/projects/:slug", destination: "/en/projects/:slug", permanent: false },
+    ];
+  },
+  async rewrites() {
+    return [
+      { source: "/en", destination: "/" },
+      { source: "/en/:path*", destination: "/:path*" },
+    ];
+  },
   pageExtensions: ["ts", "tsx", "js", "jsx", "md", "mdx"],
   images: {
     localPatterns: [

@@ -3,10 +3,10 @@ import { PageFrame } from "@/components/page-frame";
 import { SiteRail } from "@/components/site-rail";
 
 const links = [
-  { href: "/", label: "Home" },
-  { href: "/resume", label: "Resume" },
-  { href: "/blog", label: "Notes" },
-  { href: "/projects", label: "Projects" },
+  { href: "/en", label: "Home" },
+  { href: "/en/resume", label: "Resume" },
+  { href: "/en/blog", label: "Notes" },
+  { href: "/en/projects", label: "Projects" },
 ];
 
 export function NotFoundContent() {

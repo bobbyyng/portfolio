@@ -15,7 +15,7 @@ export const metadata: Metadata = createPageMetadata({
   title: "Projects",
   description:
     "Selected work across AI/RAG agents, admission systems, e-commerce platforms, digital signage, and cloud infrastructure.",
-  path: "/projects",
+  path: "/en/projects",
 });
 
 function formatDateRange(project: Project): string | null {

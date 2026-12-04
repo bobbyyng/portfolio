@@ -8,25 +8,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
-      url: baseUrl,
+      url: `${baseUrl}/en`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 1,
     },
     {
-      url: `${baseUrl}/resume`,
+      url: `${baseUrl}/en/resume`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/projects`,
+      url: `${baseUrl}/en/projects`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/blog`,
+      url: `${baseUrl}/en/blog`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
@@ -59,7 +59,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const projectRoutes: MetadataRoute.Sitemap = getAllProjects().map(
     (project) => ({
-      url: `${baseUrl}/projects/${project.slug}`,
+      url: `${baseUrl}/en/projects/${project.slug}`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.7,
@@ -67,7 +67,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   );
 
   const blogRoutes: MetadataRoute.Sitemap = getAllBlogPosts().map((post) => ({
-    url: `${baseUrl}/blog/${post.slug}`,
+    url: `${baseUrl}/en/blog/${post.slug}`,
     lastModified: post.metadata.date
       ? new Date(post.metadata.date)
       : new Date(),

@@ -10,7 +10,7 @@ export const metadata: Metadata = createPageMetadata({
   title: "Blog",
   description:
     "Study notes, learning journal, and technical insights on Java, AI/RAG, databases, and software engineering.",
-  path: "/blog",
+  path: "/en/blog",
 });
 
 function estimateReadingTime(content: string): number {

@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   ...createPageMetadata({
     title: "Bobby Yeung",
     description: profile.summaryShort,
-    path: "/",
+    path: "/en",
   }),
   title: { absolute: "Bobby Yeung" },
 };

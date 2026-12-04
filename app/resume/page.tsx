@@ -6,7 +6,7 @@ import profile from "@/content/profile.json";
 export const metadata: Metadata = createPageMetadata({
   title: "Resume",
   description: profile.summary,
-  path: "/resume",
+  path: "/en/resume",
 });
 
 export default function ResumePage() {

@@ -45,7 +45,7 @@ export function HomeRail({
         </div>
         <div className="flex items-center gap-3 text-sm font-semibold">
           <Link
-            href={plainPath}
+            href={localizedPath("en", plainPath)}
             className={locale === "en" ? "text-ink" : "text-subdued hover:text-ink"}
           >
             EN
