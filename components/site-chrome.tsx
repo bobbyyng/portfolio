@@ -181,8 +181,8 @@ export function SiteDock({
   return (
     <div ref={rootRef} className="fixed bottom-4 left-4 z-40 flex flex-col items-start gap-2">
       {open ? (
-        <div className="w-56 rounded-2xl bg-[#2a2a2a] p-4 text-white shadow-md lg:hidden">
-          <ul className="flex flex-col gap-1 text-base font-semibold">
+        <div className="w-72 rounded-2xl bg-[#2a2a2a] p-6 text-white shadow-md lg:hidden">
+          <ul className="flex flex-col gap-2 text-2xl font-semibold leading-snug">
             {NAV.map((link) => (
               <li key={link.path}>
                 <Link
@@ -191,17 +191,17 @@ export function SiteDock({
                 >
                   {locale === "hk" ? link.hk : link.en}
                   {link.path === "/blog" && noteCount != null ? (
-                    <sup className="ml-1 text-xs font-normal text-white/45">{noteCount}</sup>
+                    <sup className="ml-1 text-sm font-normal text-white/45">{noteCount}</sup>
                   ) : null}
                   {link.path === "/projects" && projectCount != null ? (
-                    <sup className="ml-1 text-xs font-normal text-white/45">{projectCount}</sup>
+                    <sup className="ml-1 text-sm font-normal text-white/45">{projectCount}</sup>
                   ) : null}
                 </Link>
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-xs text-white/45">{labels.language}</p>
-          <div className="mt-1 flex items-center gap-3 text-sm font-semibold">
+          <p className="mt-6 text-sm text-white/45">{labels.language}</p>
+          <div className="mt-2 flex items-center gap-4 text-lg font-semibold">
             <Link
               href={localizedPath("en", plainPath)}
               className={locale === "en" ? "text-white" : "text-white/45"}
@@ -215,8 +215,8 @@ export function SiteDock({
               繁體中文
             </Link>
           </div>
-          <p className="mt-4 text-xs text-white/45">{labels.social}</p>
-          <p className="mt-1 text-sm font-semibold text-white/80">
+          <p className="mt-6 text-sm text-white/45">{labels.social}</p>
+          <p className="mt-2 text-lg font-semibold text-white/80">
             <a href={profile.contact.github} target="_blank" rel="noopener noreferrer" className="hover:text-white">
               GitHub
             </a>
@@ -231,9 +231,9 @@ export function SiteDock({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#2a2a2a] py-1 pl-1 pr-3 text-sm font-semibold text-white shadow-md lg:pointer-events-none lg:cursor-default"
+        className="inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-[#2a2a2a] py-1.5 pl-1.5 pr-4 text-base font-semibold text-white shadow-md lg:pointer-events-none lg:cursor-default lg:gap-2 lg:py-1 lg:pl-1 lg:pr-3 lg:text-sm"
       >
-        <img src="/icon.png" alt="" className="size-7 rounded-full object-cover" />
+        <img src="/icon.png" alt="" className="size-9 rounded-full object-cover lg:size-7" />
         <span>bobby / {dockLabel(pathname)}</span>
       </button>
     </div>
