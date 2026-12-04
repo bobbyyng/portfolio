@@ -14,7 +14,7 @@ import remarkGfm from "remark-gfm";
 import { ProjectCarousel } from "@/components/project-carousel";
 import { CopyButton } from "@/components/copy-button";
 import { PageFrame } from "@/components/page-frame";
-import { SectionRail } from "@/components/site-chrome";
+import { HomeRail } from "@/components/site-chrome";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -84,25 +84,28 @@ export default async function ProjectPage({ params }: PageProps) {
     .join("\n\n");
 
   return (
-    <PageFrame
-      rail={
-        <SectionRail backHref="/projects" title={title} description={description ?? undefined}>
-          {dateRange ? <p className="text-sm text-subdued">{dateRange}</p> : null}
-          <CopyButton markdown={fullMarkdown} title={title} />
-          {headings.length > 0 ? <TableOfContents headings={headings} /> : null}
-        </SectionRail>
-      }
-    >
+    <PageFrame rail={<HomeRail />}>
       <article className="space-y-6">
-        {tags && tags.length > 0 ? (
-          <div className="flex flex-wrap gap-1.5">
-            {tags.map((tag) => (
-              <span key={tag} className="bg-alpha px-1.5 py-px text-[12px] font-semibold text-body/80">
-                {tag}
-              </span>
-            ))}
+        <header className="space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="text-lg font-semibold leading-tight tracking-tight text-ink">
+              {title}
+            </h1>
+            <CopyButton markdown={fullMarkdown} title={title} />
           </div>
-        ) : null}
+          {dateRange ? <p className="text-sm text-subdued">{dateRange}</p> : null}
+          {description ? <p>{description}</p> : null}
+          {tags && tags.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5">
+              {tags.map((tag) => (
+                <span key={tag} className="bg-alpha px-1.5 py-px text-[12px] font-semibold text-body/80">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          ) : null}
+        </header>
+        {headings.length > 0 ? <TableOfContents headings={headings} /> : null}
         {images.length > 0 ? (
           <ProjectCarousel images={images} title={title} />
         ) : null}

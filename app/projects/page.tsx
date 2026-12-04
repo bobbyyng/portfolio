@@ -8,7 +8,7 @@ import {
 } from "@/lib/projects";
 import { ProjectsFilter } from "@/components/projects-filter";
 import { PageFrame } from "@/components/page-frame";
-import { SectionRail } from "@/components/site-chrome";
+import { HomeRail } from "@/components/site-chrome";
 import { createPageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = createPageMetadata({
@@ -51,15 +51,7 @@ export default function ProjectsPage() {
   }));
 
   return (
-    <PageFrame
-      rail={
-        <SectionRail
-          backHref="/"
-          title="Projects"
-          description="Selected work across agents, platforms, and infrastructure."
-        />
-      }
-    >
+    <PageFrame rail={<HomeRail />}>
       {projects.length === 0 ? (
         <p className="text-subdued">No projects yet.</p>
       ) : (
