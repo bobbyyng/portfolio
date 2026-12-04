@@ -1,5 +1,5 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { PageFrame } from "@/components/page-frame";
 import { SiteRail } from "@/components/site-rail";
 import { getAllBlogPosts } from "@/lib/blog";
@@ -45,7 +45,15 @@ export function HomeView({ locale }: { locale: SiteLocale }) {
         >
           <h2>{notesLabel}</h2>
           <sup className="text-subdued">{getAllBlogPosts().length}</sup>
-          <ChevronRight className="size-3 transition-transform duration-200 group-hover:translate-x-1" />
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="size-3 fill-none stroke-current stroke-2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m9 18 6-6-6-6" />
+          </svg>
         </Link>
         <ul className="ml-4 list-disc space-y-0.5">
           {notes.map((post) => {
@@ -80,7 +88,15 @@ export function HomeView({ locale }: { locale: SiteLocale }) {
         >
           <h2>{projectsLabel}</h2>
           <sup className="text-subdued">{getAllProjects().length}</sup>
-          <ChevronRight className="size-3 transition-transform duration-200 group-hover:translate-x-1" />
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="size-3 fill-none stroke-current stroke-2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m9 18 6-6-6-6" />
+          </svg>
         </Link>
         <ul className="ml-4 list-disc space-y-0.5">
           {projects.map((project) => (
@@ -108,8 +124,7 @@ export function HomeView({ locale }: { locale: SiteLocale }) {
                   transform: `rotate(${(index - 1.5) * 4}deg) translateY(${index * 2}px)`,
                 }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt="" className="h-full w-full object-cover" />
+                <Image src={src} alt="" fill sizes="144px" className="object-cover" />
               </span>
             ))}
           </Link>
