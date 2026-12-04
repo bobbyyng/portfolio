@@ -82,7 +82,7 @@ export function createPageMetadata({
 export const rootMetadata: Metadata = {
   metadataBase: siteConfig.url,
   title: {
-    default: `${siteName} — Software Developer`,
+    default: siteName,
     template: `%s | ${siteName}`,
   },
   description: siteDescription,
@@ -90,13 +90,13 @@ export const rootMetadata: Metadata = {
     type: "website",
     siteName,
     locale: "en_US",
-    title: `${siteName} — Software Developer`,
+    title: siteName,
     description: siteDescription,
     url: "/",
   },
   twitter: {
     card: "summary",
-    title: `${siteName} — Software Developer`,
+    title: siteName,
     description: siteDescription,
   },
   robots: {
