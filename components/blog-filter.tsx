@@ -12,6 +12,26 @@ interface BlogPostData {
   tags: string[];
 }
 
+const AI_TAGS = new Set([
+  "ai",
+  "ai agent",
+  "ai agents",
+  "rag",
+  "llm",
+  "enterprise ai",
+  "hybrid rag",
+  "graph rag",
+  "agentic rag",
+  "mastra",
+  "檢索增強生成",
+]);
+
+function groupKey(tags: string[], fallback: string) {
+  const first = tags[0]?.trim();
+  if (first && AI_TAGS.has(first.toLowerCase())) return "AI";
+  return first || fallback;
+}
+
 function PostRow({ post }: { post: BlogPostData }) {
   const { lang } = useBlogLang();
   const pathname = usePathname();
@@ -39,7 +59,7 @@ export function BlogFilter({ posts }: { posts: BlogPostData[] }) {
 
   const groups = new Map<string, BlogPostData[]>();
   for (const post of posts) {
-    const key = post.tags[0] ?? (hk ? "筆記" : "Notes");
+    const key = groupKey(post.tags, hk ? "筆記" : "Notes");
     const list = groups.get(key) ?? [];
     list.push(post);
     groups.set(key, list);
