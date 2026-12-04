@@ -98,33 +98,57 @@
   ],
   "skills": {
     "Backend": [
+      "Node.js",
+      "Hono",
+      "NestJS",
+      "OpenAPI",
       "TypeScript",
       "PHP",
       "Python"
     ],
     "Framework": [
-      "NestJS",
-      "Hono",
       "Laravel",
       "Yii2",
-      "Wordpress"
+      "WordPress"
+    ],
+    "Data": [
+      "PostgreSQL",
+      "DynamoDB",
+      "Redis",
+      "WebSockets",
+      "MySQL",
+      "MongoDB"
+    ],
+    "Auth & security": [
+      "Better Auth",
+      "OAuth 2.0 / OIDC",
+      "JWT",
+      "HttpOnly cookies",
+      "CORS",
+      "RBAC"
     ],
     "AI": [
-      "RAG",
+      "Mastra",
+      "Vercel AI SDK",
       "LangChain",
+      "Pinecone",
+      "Strands",
+      "AWS Bedrock",
+      "OpenAI SDK",
+      "RAG",
       "LangGraph"
     ],
-    "Cloud & DevOps": [
-      "AWS",
-      "Docker",
+    "Infrastructure & DevOps": [
       "SST",
-      "Terraform"
+      "Terraform",
+      "Docker",
+      "GitHub Actions",
+      "AWS",
+      "Vercel",
+      "Turborepo"
     ],
-    "Database": [
-      "PostgreSQL",
-      "MySQL",
-      "Redis",
-      "MongoDB"
+    "Code agent": [
+      "OpenCode"
     ]
   },
   "languages": [

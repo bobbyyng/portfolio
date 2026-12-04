@@ -50,8 +50,10 @@
   "skillGroups": {
     "Backend": "後端",
     "Framework": "框架",
+    "Data": "資料",
+    "Auth & security": "認證與安全",
     "AI": "AI",
-    "Cloud & DevOps": "雲端與 DevOps",
-    "Database": "資料庫"
+    "Infrastructure & DevOps": "基礎設施與 DevOps",
+    "Code agent": "Code agent"
   }
 }
