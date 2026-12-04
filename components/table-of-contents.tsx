@@ -59,23 +59,24 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
   return (
     <nav
       ref={navRef}
-      className="max-h-[40vh] overflow-y-auto overscroll-contain pr-2 text-sm"
+      className="text-sm"
       aria-label="Table of contents"
     >
-      <p className="mb-2 text-sm text-subdued">Contents</p>
-      <ul className="space-y-1 text-sm">
-        {headings.map((heading) => {
+      <p className="mb-2 text-sm text-subdued">Table of Contents</p>
+      <ol className="space-y-1 text-sm">
+        {headings.map((heading, index) => {
           const isActive = activeId === heading.id;
           const label =
             lang === "zh"
               ? heading.textZh || heading.textEn || heading.text
               : heading.textEn || heading.text;
+          const number = headings.slice(0, index + 1).filter((item) => item.level === 2).length;
           return (
             <li
               key={heading.id}
               className={cn(
                 "relative pl-0",
-                heading.level === 3 && "pl-3"
+                heading.level === 3 && "pl-4"
               )}
             >
               <Link
@@ -85,12 +86,13 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
                   isActive && "text-ink"
                 )}
               >
+                {heading.level === 2 ? `${number}. ` : null}
                 {label}
               </Link>
             </li>
           );
         })}
-      </ul>
+      </ol>
     </nav>
   );
 }
