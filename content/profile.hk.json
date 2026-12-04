@@ -48,11 +48,11 @@
     }
   ],
   "skillGroups": {
+    "AI": "AI",
+    "Infrastructure & DevOps": "基礎設施與 DevOps",
     "Backend": "後端",
     "Data": "資料",
     "Auth & security": "認證與安全",
-    "AI": "AI",
-    "Infrastructure & DevOps": "基礎設施與 DevOps",
     "Code agent": "Code agent"
   }
 }

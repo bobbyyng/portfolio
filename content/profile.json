@@ -97,6 +97,26 @@
     }
   ],
   "skills": {
+    "AI": [
+      "Mastra",
+      "Vercel AI SDK",
+      "LangChain",
+      "Pinecone",
+      "Strands",
+      "AWS Bedrock",
+      "OpenAI SDK",
+      "RAG",
+      "LangGraph"
+    ],
+    "Infrastructure & DevOps": [
+      "SST",
+      "Terraform",
+      "Docker",
+      "GitHub Actions",
+      "AWS",
+      "Vercel",
+      "Turborepo"
+    ],
     "Backend": [
       "Python",
       "TypeScript",
@@ -124,26 +144,6 @@
       "HttpOnly cookies",
       "CORS",
       "RBAC"
-    ],
-    "AI": [
-      "Mastra",
-      "Vercel AI SDK",
-      "LangChain",
-      "Pinecone",
-      "Strands",
-      "AWS Bedrock",
-      "OpenAI SDK",
-      "RAG",
-      "LangGraph"
-    ],
-    "Infrastructure & DevOps": [
-      "SST",
-      "Terraform",
-      "Docker",
-      "GitHub Actions",
-      "AWS",
-      "Vercel",
-      "Turborepo"
     ],
     "Code agent": [
       "OpenCode"
