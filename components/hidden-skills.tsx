@@ -12,7 +12,7 @@ export function HiddenSkills({ items }: { items: string[] }) {
       onMouseLeave={() => setOpen(false)}
       onFocus={() => setOpen(true)}
       onBlur={() => setOpen(false)}
-      className="relative inline-block cursor-default outline-none"
+      className="relative inline-block cursor-pointer outline-none"
     >
       <span className="text-subdued">...</span>
       <span
