@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import profile from "@/content/profile.json";
@@ -147,6 +147,7 @@ export function SiteDock({
   projectCount?: number;
 }) {
   const pathname = usePathname();
+  const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const locale = localeFromPath(pathname);
   const plainPath = stripLocale(pathname);
@@ -159,13 +160,26 @@ export function SiteDock({
     setOpen(false);
   }, [pathname]);
 
+  useEffect(() => {
+    if (!open) return;
+
+    function onPointerDown(event: PointerEvent) {
+      const root = rootRef.current;
+      if (!root || !(event.target instanceof Node) || root.contains(event.target)) return;
+      setOpen(false);
+    }
+
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [open]);
+
   const active = (path: string) => {
     if (path === "/") return plainPath === "/";
     return plainPath === path || plainPath.startsWith(`${path}/`);
   };
 
   return (
-    <div className="fixed bottom-4 left-4 z-40 flex flex-col items-start gap-2">
+    <div ref={rootRef} className="fixed bottom-4 left-4 z-40 flex flex-col items-start gap-2">
       {open ? (
         <div className="w-56 rounded-2xl bg-[#2a2a2a] p-4 text-white shadow-md lg:hidden">
           <ul className="flex flex-col gap-1 text-base font-semibold">
