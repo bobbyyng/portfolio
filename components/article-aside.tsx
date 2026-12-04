@@ -23,9 +23,16 @@ export function ArticleAside({
   return (
     <div className="space-y-3">
       <BlogPostTitle title={title} />
-      {category ? <p className="text-sm text-subdued">{category}</p> : null}
+      {category ? (
+        <span className="inline-flex items-center rounded-md bg-alpha px-1.5 py-px text-[12px] font-semibold text-body">
+          {category}
+        </span>
+      ) : null}
       {summaryText ? (
-        <p className="text-sm leading-snug text-subdued">{summaryText}</p>
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-ink">{lang === "zh" ? "前言" : "Preface"}</p>
+          <p className="text-sm leading-snug text-subdued">{summaryText}</p>
+        </div>
       ) : null}
       <TableOfContents headings={headings} />
     </div>
