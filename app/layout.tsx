@@ -1,9 +1,8 @@
 import type { Viewport } from "next";
-import { headers } from "next/headers";
 import { Geist_Mono, Manrope } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
-import { localeFromPath } from "@/lib/locale";
+import { HtmlLang } from "@/components/html-lang";
 import { rootMetadata, siteConfig } from "@/lib/site";
 import profile from "@/content/profile.json";
 
@@ -24,13 +23,11 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const pathname = (await headers()).get("x-pathname") ?? "/en";
-  const lang = localeFromPath(pathname) === "hk" ? "zh-HK" : "en";
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -56,8 +53,9 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang={lang} className={`dark ${manrope.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`dark ${manrope.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <body suppressHydrationWarning className="antialiased">
+        <HtmlLang />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
