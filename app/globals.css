@@ -85,8 +85,8 @@
     overflow-anchor: none;
   }
   ::selection {
-    background: var(--content-accent);
-    color: var(--content-ink-on-accent);
+    background: #86ced1;
+    color: #0f0f10;
   }
   :focus-visible {
     outline: 2px solid var(--content-ink);
