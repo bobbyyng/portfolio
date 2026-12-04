@@ -23,6 +23,7 @@ const AI_TAGS = new Set([
   "graph rag",
   "agentic rag",
   "mastra",
+  "mcp",
   "檢索增強生成",
 ]);
 
