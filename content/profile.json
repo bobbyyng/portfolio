@@ -98,15 +98,15 @@
   ],
   "skills": {
     "AI": [
+      "OpenAI SDK",
       "Mastra",
       "Vercel AI SDK",
       "LangChain",
+      "Qdrant",
       "Pinecone",
       "Strands",
       "AWS Bedrock",
-      "OpenAI SDK",
-      "RAG",
-      "LangGraph"
+      "RAG"
     ],
     "Infrastructure & DevOps": [
       "SST",
