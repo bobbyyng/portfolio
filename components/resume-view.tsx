@@ -1,5 +1,5 @@
 import { PageFrame } from "@/components/page-frame";
-import { HomeRail } from "@/components/site-chrome";
+import { SiteRail } from "@/components/site-rail";
 import profileEn from "@/content/profile.json";
 import profileHk from "@/content/profile.hk.json";
 import type { SiteLocale } from "@/lib/locale";
@@ -10,7 +10,7 @@ export function ResumeView({ locale }: { locale: SiteLocale }) {
   const skillGroups = hk ? profileHk.skillGroups : null;
 
   return (
-    <PageFrame rail={<HomeRail />}>
+    <PageFrame rail={<SiteRail />}>
       <article className="space-y-10">
         <header className="space-y-3">
           <h2 className="text-lg font-semibold tracking-tight text-ink">

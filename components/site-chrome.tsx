@@ -14,7 +14,13 @@ const NAV = [
   { path: "/projects", en: "Projects", hk: "項目" },
 ] as const;
 
-export function HomeRail() {
+export function HomeRail({
+  noteCount,
+  projectCount,
+}: {
+  noteCount?: number;
+  projectCount?: number;
+}) {
   const pathname = usePathname();
   const locale = localeFromPath(pathname);
   const copy = locale === "hk" ? profileHk : profile;
@@ -61,6 +67,12 @@ export function HomeRail() {
                   }`}
                 >
                   {locale === "hk" ? link.hk : link.en}
+                  {link.path === "/blog" && noteCount != null ? (
+                    <sup className="ml-1 text-subdued">{noteCount}</sup>
+                  ) : null}
+                  {link.path === "/projects" && projectCount != null ? (
+                    <sup className="ml-1 text-subdued">{projectCount}</sup>
+                  ) : null}
                 </Link>
               </li>
             ))}

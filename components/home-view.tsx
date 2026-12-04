@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { PageFrame } from "@/components/page-frame";
-import { HomeRail } from "@/components/site-chrome";
+import { SiteRail } from "@/components/site-rail";
 import { getAllBlogPosts } from "@/lib/blog";
 import { splitBilingualLabel } from "@/lib/blog-lang";
 import { localizedPath, type SiteLocale } from "@/lib/locale";
@@ -23,7 +23,7 @@ export function HomeView({ locale }: { locale: SiteLocale }) {
   const projectsLabel = locale === "hk" ? "項目" : "Projects";
 
   return (
-    <PageFrame rail={<HomeRail />}>
+    <PageFrame rail={<SiteRail />}>
       <div className="space-y-3">
         <p>{profile.summaryShort}</p>
         <p>

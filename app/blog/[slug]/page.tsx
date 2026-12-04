@@ -8,7 +8,7 @@ import { createMDXComponents } from "@/components/mdx-components";
 import { BlogLangToggle } from "@/components/blog-lang";
 import { BlogPostTitle } from "@/components/blog-post-title";
 import { PageFrame } from "@/components/page-frame";
-import { HomeRail } from "@/components/site-chrome";
+import { SiteRail } from "@/components/site-rail";
 import remarkGfm from "remark-gfm";
 
 interface PageProps {
@@ -73,7 +73,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   const headings = extractHeadings(post.content);
 
   return (
-    <PageFrame rail={<HomeRail />}>
+    <PageFrame rail={<SiteRail />}>
       <article className="space-y-6">
         <header className="space-y-3">
           <div className="flex items-start justify-between gap-3">

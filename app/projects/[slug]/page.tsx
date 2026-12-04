@@ -14,7 +14,7 @@ import remarkGfm from "remark-gfm";
 import { ProjectCarousel } from "@/components/project-carousel";
 import { CopyButton } from "@/components/copy-button";
 import { PageFrame } from "@/components/page-frame";
-import { HomeRail } from "@/components/site-chrome";
+import { SiteRail } from "@/components/site-rail";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -84,7 +84,7 @@ export default async function ProjectPage({ params }: PageProps) {
     .join("\n\n");
 
   return (
-    <PageFrame rail={<HomeRail />}>
+    <PageFrame rail={<SiteRail />}>
       <article className="space-y-6">
         <header className="space-y-3">
           <div className="flex items-start justify-between gap-3">

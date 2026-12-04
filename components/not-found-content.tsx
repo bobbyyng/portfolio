@@ -1,8 +1,6 @@
-"use client";
-
 import Link from "next/link";
 import { PageFrame } from "@/components/page-frame";
-import { HomeRail } from "@/components/site-chrome";
+import { SiteRail } from "@/components/site-rail";
 
 const links = [
   { href: "/", label: "Home" },
@@ -13,7 +11,7 @@ const links = [
 
 export function NotFoundContent() {
   return (
-    <PageFrame rail={<HomeRail />}>
+    <PageFrame rail={<SiteRail />}>
       <h1 className="text-lg font-semibold tracking-tight text-ink">Not found</h1>
       <ul className="ml-4 list-disc">
         {links.map((link) => (
