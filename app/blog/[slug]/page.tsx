@@ -8,7 +8,7 @@ import { createMDXComponents } from "@/components/mdx-components";
 import { BlogLangToggle } from "@/components/blog-lang";
 import { BlogPostTitle } from "@/components/blog-post-title";
 import { PageFrame } from "@/components/page-frame";
-import { SectionRail } from "@/components/site-chrome";
+import { HomeRail } from "@/components/site-chrome";
 import remarkGfm from "remark-gfm";
 
 interface PageProps {
@@ -73,19 +73,19 @@ export default async function BlogPostPage({ params }: PageProps) {
   const headings = extractHeadings(post.content);
 
   return (
-    <PageFrame
-      rail={
-        <SectionRail backHref="/blog" description={post.metadata.summary}>
-          <BlogPostTitle title={post.metadata.title} />
+    <PageFrame rail={<HomeRail />}>
+      <article className="space-y-6">
+        <header className="space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <BlogPostTitle title={post.metadata.title} />
+            <BlogLangToggle />
+          </div>
           <p className="text-sm text-subdued">
             {[formatDate(post.metadata.date), `${readTime} min`].filter(Boolean).join(" · ")}
           </p>
-          <BlogLangToggle />
-          {headings.length > 0 ? <TableOfContents headings={headings} /> : null}
-        </SectionRail>
-      }
-    >
-      <article>
+          {post.metadata.summary ? <p>{post.metadata.summary}</p> : null}
+        </header>
+        {headings.length > 0 ? <TableOfContents headings={headings} /> : null}
         {post.metadata.tags && post.metadata.tags.length > 0 ? (
           <div className="mb-6 flex flex-wrap gap-1.5">
             {post.metadata.tags.map((tag) => (

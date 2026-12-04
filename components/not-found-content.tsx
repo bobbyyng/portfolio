@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { PageFrame } from "@/components/page-frame";
-import { SectionRail } from "@/components/site-chrome";
+import { HomeRail } from "@/components/site-chrome";
 
 const links = [
   { href: "/", label: "Home" },
@@ -13,15 +13,8 @@ const links = [
 
 export function NotFoundContent() {
   return (
-    <PageFrame
-      rail={
-        <SectionRail
-          backHref="/"
-          title="Not found"
-          description="This page is not on the site."
-        />
-      }
-    >
+    <PageFrame rail={<HomeRail />}>
+      <h1 className="text-lg font-semibold tracking-tight text-ink">Not found</h1>
       <ul className="ml-4 list-disc">
         {links.map((link) => (
           <li key={link.href}>

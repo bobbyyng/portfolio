@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { getAllBlogPosts, getBlogTagsByFrequency } from "@/lib/blog";
 import { BlogFilter } from "@/components/blog-filter";
 import { PageFrame } from "@/components/page-frame";
-import { SectionRail } from "@/components/site-chrome";
+import { HomeRail } from "@/components/site-chrome";
 import { createPageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = createPageMetadata({
@@ -33,15 +33,7 @@ export default function BlogPage() {
   }));
 
   return (
-    <PageFrame
-      rail={
-        <SectionRail
-          backHref="/"
-          title="Notes"
-          description="Study notes and technical write-ups."
-        />
-      }
-    >
+    <PageFrame rail={<HomeRail />}>
       <Suspense>
         <BlogFilter posts={postsData} tagOptions={tagOptions} />
       </Suspense>

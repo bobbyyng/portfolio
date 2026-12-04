@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/page-frame";
-import { SectionRail } from "@/components/site-chrome";
+import { HomeRail } from "@/components/site-chrome";
 import { createPageMetadata } from "@/lib/site";
 import profile from "@/content/profile.json";
 
@@ -12,15 +12,7 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function ResumePage() {
   return (
-    <PageFrame
-      rail={
-        <SectionRail
-          backHref="/"
-          title="Resume"
-          description={`${profile.title} · ${profile.location}`}
-        />
-      }
-    >
+    <PageFrame rail={<HomeRail />}>
       <article className="space-y-10">
         <header className="space-y-3">
           <h2 className="text-lg font-semibold tracking-tight text-ink">{profile.name}</h2>

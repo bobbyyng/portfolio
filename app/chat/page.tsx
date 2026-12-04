@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { ContactCard } from "@/components/tool/contact-card";
 import { OpportunityCard } from "@/components/tool/opportunity-card";
 import { PageFrame } from "@/components/page-frame";
-import { SectionRail } from "@/components/site-chrome";
+import { HomeRail } from "@/components/site-chrome";
 
 const WELCOME_MESSAGE =
   "Hello! I am your agent for Bobby Yeung's CV portfolio. Ask me anything about his skills, projects, or professional history—I'm here to help!";
@@ -125,13 +125,7 @@ export default function Page() {
 
   return (
     <PageFrame
-      rail={
-        <SectionRail
-          backHref="/"
-          title="Chat"
-          description="Ask about skills, projects, or how to get in touch."
-        />
-      }
+      rail={<HomeRail />}
     >
     <div className="flex h-[calc(100dvh-8rem)] flex-col">
       {/* Messages Container */}
