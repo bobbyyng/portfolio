@@ -59,7 +59,7 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
   return (
     <nav
       ref={navRef}
-      className="text-sm"
+      className="hidden text-sm lg:block"
       aria-label="Table of contents"
     >
       <p className="mb-2 text-sm text-subdued">Table of Contents</p>
