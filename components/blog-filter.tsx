@@ -10,6 +10,19 @@ interface BlogPostData {
   slug: string;
   title: string;
   tags: string[];
+  date?: string;
+}
+
+function formatCreated(dateStr: string | undefined, hk: boolean) {
+  if (!dateStr) return null;
+  const [year, month, day] = dateStr.split("-").map(Number);
+  if (!year || !month || !day) return dateStr;
+  if (hk) return `${year}年${month}月${day}日`;
+  return new Date(year, month - 1, day).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 const AI_TAGS = new Set([
@@ -33,10 +46,11 @@ function groupKey(tags: string[], fallback: string) {
   return first || fallback;
 }
 
-function PostRow({ post }: { post: BlogPostData }) {
+function PostRow({ post, hk }: { post: BlogPostData; hk: boolean }) {
   const { lang } = useBlogLang();
   const pathname = usePathname();
   const title = pickBilingualTitle(post.title, lang);
+  const created = formatCreated(post.date, hk);
 
   return (
     <li>
@@ -44,7 +58,10 @@ function PostRow({ post }: { post: BlogPostData }) {
         href={localizedPath(localeFromPath(pathname), `/blog/${post.slug}`)}
         className="block rounded-md px-1.5 py-0.5 font-semibold text-ink hover:bg-alpha"
       >
-        {title}
+        <span>{title}</span>
+        {created ? (
+          <span className="ml-2 text-[12px] font-normal text-subdued">{created}</span>
+        ) : null}
       </Link>
     </li>
   );
@@ -77,7 +94,7 @@ export function BlogFilter({ posts }: { posts: BlogPostData[] }) {
           </h2>
           <ul className="ml-4 list-disc">
             {items.map((post) => (
-              <PostRow key={post.slug} post={post} />
+              <PostRow key={post.slug} post={post} hk={hk} />
             ))}
           </ul>
         </section>
