@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Plus } from "lucide-react";
@@ -17,9 +18,11 @@ const NAV = [
 export function HomeRail({
   noteCount,
   projectCount,
+  secondary,
 }: {
   noteCount?: number;
   projectCount?: number;
+  secondary?: ReactNode;
 }) {
   const pathname = usePathname();
   const locale = localeFromPath(pathname);
@@ -55,51 +58,55 @@ export function HomeRail({
           </Link>
         </div>
       </div>
-      <div className="mt-8 flex min-w-0 flex-col gap-8 lg:sticky lg:top-0 lg:mt-0 lg:h-dvh lg:p-5">
-        <nav>
-          <ul className="flex flex-col gap-px">
-            {NAV.map((link) => (
-              <li key={link.path}>
-                <Link
-                  href={localizedPath(locale, link.path)}
-                  className={`font-semibold transition-colors hover:text-ink ${
-                    active(link.path) ? "text-ink" : "text-subdued"
-                  }`}
+      <div className="mt-8 flex min-w-0 flex-col gap-8 lg:sticky lg:top-0 lg:mt-0 lg:h-dvh lg:overflow-y-auto lg:p-5">
+        {secondary ?? (
+          <>
+            <nav>
+              <ul className="flex flex-col gap-px">
+                {NAV.map((link) => (
+                  <li key={link.path}>
+                    <Link
+                      href={localizedPath(locale, link.path)}
+                      className={`font-semibold transition-colors hover:text-ink ${
+                        active(link.path) ? "text-ink" : "text-subdued"
+                      }`}
+                    >
+                      {locale === "hk" ? link.hk : link.en}
+                      {link.path === "/blog" && noteCount != null ? (
+                        <sup className="ml-1 text-subdued">{noteCount}</sup>
+                      ) : null}
+                      {link.path === "/projects" && projectCount != null ? (
+                        <sup className="ml-1 text-subdued">{projectCount}</sup>
+                      ) : null}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <ul className="flex flex-col gap-px">
+              <li>
+                <a
+                  href={profile.contact.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-subdued transition-colors hover:text-ink"
                 >
-                  {locale === "hk" ? link.hk : link.en}
-                  {link.path === "/blog" && noteCount != null ? (
-                    <sup className="ml-1 text-subdued">{noteCount}</sup>
-                  ) : null}
-                  {link.path === "/projects" && projectCount != null ? (
-                    <sup className="ml-1 text-subdued">{projectCount}</sup>
-                  ) : null}
-                </Link>
+                  GitHub
+                </a>
               </li>
-            ))}
-          </ul>
-        </nav>
-        <ul className="flex flex-col gap-px">
-          <li>
-            <a
-              href={profile.contact.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-subdued transition-colors hover:text-ink"
-            >
-              GitHub
-            </a>
-          </li>
-          <li>
-            <a
-              href={profile.contact.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-subdued transition-colors hover:text-ink"
-            >
-              LinkedIn
-            </a>
-          </li>
-        </ul>
+              <li>
+                <a
+                  href={profile.contact.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-subdued transition-colors hover:text-ink"
+                >
+                  LinkedIn
+                </a>
+              </li>
+            </ul>
+          </>
+        )}
       </div>
     </div>
   );
