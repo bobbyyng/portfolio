@@ -48,9 +48,12 @@ export function ResumeView({ locale }: { locale: SiteLocale }) {
           {profile.workExperience.map((work, index) => (
             <div key={work.company} id={slugId("resume-job", index)} className="scroll-mt-8 space-y-2">
               <h3 className="font-semibold text-ink">
-                {work.position}, {work.company}
+                {hk
+                  ? `${work.position}，${work.company}`
+                  : `${work.position}, ${work.company}`}
               </h3>
               <p className="text-sm text-subdued">{work.period}</p>
+              {"summary" in work && work.summary ? <p>{work.summary}</p> : null}
               <ul className="ml-4 list-disc space-y-1">
                 {work.description.map((item) => (
                   <li key={item}>{item}</li>
@@ -65,9 +68,21 @@ export function ResumeView({ locale }: { locale: SiteLocale }) {
             {hk ? "精選項目" : "Selected work"}
           </h2>
           {profile.selectedProjects.map((project, index) => (
-            <div key={project.title} id={slugId("resume-project", index)} className="scroll-mt-8 space-y-1">
+            <div key={project.title} id={slugId("resume-project", index)} className="scroll-mt-8 space-y-2">
               <h3 className="font-semibold text-ink">{project.title}</h3>
-              <p>{project.description}</p>
+              {"period" in project && project.period ? (
+                <p className="text-sm text-subdued">{project.period}</p>
+              ) : null}
+              {"summary" in project && project.summary ? <p>{project.summary}</p> : null}
+              {Array.isArray(project.description) ? (
+                <ul className="ml-4 list-disc space-y-1">
+                  {project.description.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p>{project.description}</p>
+              )}
             </div>
           ))}
         </section>
@@ -145,7 +160,7 @@ function ResumeToc({
   name: string;
   role: string;
   jobs: { position: string; company: string; period: string }[];
-  projects: { title: string }[];
+  projects: { title: string; period?: string }[];
   schools: { institution: string }[];
   certifications: { name: string; period: string }[];
 }) {
@@ -181,7 +196,11 @@ function ResumeToc({
         </a>
         {projects.map((project, index) => (
           <a key={project.title} href={`#${slugId("resume-project", index)}`} className={itemClass}>
-            {project.title}
+            {project.period
+              ? hk
+                ? `${project.title}，${project.period}`
+                : `${project.title}, ${project.period}`
+              : project.title}
           </a>
         ))}
       </div>

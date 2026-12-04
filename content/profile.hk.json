@@ -3,21 +3,22 @@
   "chineseName": "楊泳文",
   "title": "軟件工程師",
   "location": "香港",
-  "summary": "軟件工程師，約五年經驗，為教育與電商的 B2B／B2C 客戶開發高可用、可擴展的 RESTful 服務和內部平台。熟悉 AI／RAG agent、入學系統、數碼標牌與電商平台，涵蓋複雜業務規則、RBAC、租戶級資料隔離和第三方整合。擅長 TypeScript／PHP、MySQL／PostgreSQL、AWS、Docker 與 Terraform，並負責雲端部署、CI／CD，與產品經理及產品團隊一起交付穩定、高效的系統。",
+  "summary": "擁有約 5 年經驗的後端 software engineer，為教育與電商客戶交付 API 與內部平台——入學系統、多分店數碼標牌，以及接上電商的 AI／RAG agent。工作落在業務規則、RBAC、多分校資料隔離、知識庫與 AWS 部署。已取得 AWS Certified Solutions Architect – Associate 認證。",
   "summaryShort": "喜歡把實際問題做成能上線的軟件。Web、AI、systems、cloud。一邊學習，一邊交付。",
   "workExperience": [
     {
       "company": "Vioo Company Limited",
       "position": "軟件工程師",
       "period": "2020 － 2026年3月",
+      "summary": "負責多個並行客戶產品的後端，從 API 與資料模型到權限、第三方整合與雲端部署。",
       "description": [
-        "設計並落地與電商整合的 AI RAG agent，完成知識庫匯入（PDF／Word／圖片／CSV）和向量搜尋，以 SST／Terraform 部署到 AWS，提供個人化健康分析和產品推薦。",
-        "用 NestJS 和 MySQL 開發多分店數碼標牌 CMS，實作多層 RBAC，並把內容即時同步到 IoT 顯示屏，刷新延遲約 10 秒。",
-        "維護 3 個以上入學系統，嚴格分隔多分校資料，提供庫存預測、流動支付、預約和數碼評估的 RESTful API 與自動化。",
-        "開發處理多種優惠的 WooCommerce 折扣引擎，確保計算正確，並透過重構改善 WordPress 效能。",
-        "以 Docker 搭建自託管 GitLab，設計 CI／CD 流程，並在 AWS EC2 建立自動備份。",
-        "用 TypeScript／PHP、NestJS／Hono、MySQL／PostgreSQL、Docker 和雲端基建替換舊系統，提升可靠性和營運效率。",
-        "與客戶及跨職能團隊收集需求、做影響分析，並在保持程式品質的前提下完成上線。"
+        "以 Hono、LangChain 與 Qdrant 建構健康分析 RAG agent：匯入 PDF／Word／圖片／CSV，向量搜尋後產出健康摘要與產品推薦，並接到電商購物車。以 SST／Terraform 部署到 AWS。",
+        "用 NestJS 與 MySQL 做多分店數碼標牌 CMS。多層 RBAC（超級／區域／企業／門店）、審計記錄，內容約 10 秒同步到 IoT 顯示屏，並為同步查詢加索引。",
+        "維護 3 個以上入學系統，以嚴格的多分校資料隔離承接舊業務規則。API 涵蓋庫存預測、流動支付、預約、數碼評估與電子證書。",
+        "為 WooCommerce 實作多種優惠並存的折扣引擎，先保證計算正確，再重構熱點以降低請求成本。",
+        "以 Docker 自託管 GitLab，設計 CI／CD，並在 AWS EC2 做自動備份。",
+        "用 TypeScript、NestJS／Hono、MySQL／PostgreSQL 與 Docker 替換舊服務，把部署與權限收成可重複的雲端流程。",
+        "與客戶及產品團隊對需求、做影響分析，再把 API 交到可上線的狀態。"
       ]
     }
   ],
@@ -42,15 +43,35 @@
   "selectedProjects": [
     {
       "title": "個人化健康分析 AI RAG Agent",
-      "description": "開發與電商及客戶平台整合的 AI RAG agent：問卷／報告整理成健康分析，再推薦產品並加入購物車。知識庫支援 PDF、Word、圖片和 CSV，並以向量搜尋和安全登入保護資料。以基礎設施即程式碼部署到 AWS。"
+      "period": "2025年中至2025年底",
+      "summary": "以上傳文件與電商目錄為依據的健康分析與推薦服務。",
+      "description": [
+        "問卷與報告整理成結構化健康摘要，再映射到可加入購物車的商品。",
+        "知識庫支援 PDF、Word、圖片與 CSV，以 Qdrant 做向量搜尋。",
+        "後端為 Hono、LangChain 與 PostgreSQL；使用者與管理員的登入分開。",
+        "以 SST／Terraform 部署到 AWS（CloudFront、Lambda、S3、EC2）。"
+      ]
     },
     {
       "title": "數碼標牌管理平台",
-      "description": "為多分店數碼標牌 CMS 設計後端。實作多層 RBAC（超級／區域／企業／門店管理員）、租戶式資料存取、審計記錄，以及約 10 秒的低延遲內容刷新，並優化 MySQL 結構和索引。"
+      "period": "2024年底",
+      "summary": "多分店標牌的後端：誰能改內容，改完多久出現在螢幕上。",
+      "description": [
+        "多層 RBAC：超級、區域、企業與門店管理員，並寫審計記錄。",
+        "租戶式資料存取，門店之間看不到對方的內容。",
+        "內容約 10 秒刷新到 IoT LCD，並針對同步查詢優化 MySQL schema 與索引。",
+        "API 以 NestJS 提供，並用 OpenAPI 描述。"
+      ]
     },
     {
       "title": "教育中心入學系統",
-      "description": "以嚴格的多分校資料隔離取代舊入學系統。自動化庫存預測、流動支付、預約、數碼評估、電子證書和家長分析，並在遷移舊業務邏輯時保持穩定。"
+      "period": "2023 年至 2025 年",
+      "summary": "用嚴格的多分校隔離，換掉舊入學系統。",
+      "description": [
+        "庫存預測、流動支付、預約、數碼評估、電子證書與家長分析都走 API。",
+        "遷移時保留舊業務規則，避免上線後算錯或串校。",
+        "技術棧為 PHP、Yii2 與 MySQL。"
+      ]
     }
   ],
   "skillGroups": {
