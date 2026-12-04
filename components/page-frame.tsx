@@ -10,8 +10,8 @@ export function PageFrame({
 }) {
   return (
     <>
-      <div className="md:grid md:grid-cols-2 md:items-start">
-        <aside className="p-5 md:sticky md:top-0 md:h-dvh md:overflow-y-auto">
+      <div className="md:grid md:grid-cols-2 md:items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)]">
+        <aside className="min-w-0 p-5 md:sticky md:top-0 md:h-dvh md:overflow-y-auto lg:contents">
           {rail}
         </aside>
         <div className="min-w-0 px-5 pb-28 md:pt-5">

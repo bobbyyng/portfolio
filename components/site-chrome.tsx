@@ -63,8 +63,8 @@ export function HomeRail() {
       : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
-      <div className="space-y-5">
+    <div className="lg:contents">
+      <div className="min-w-0 space-y-5 lg:sticky lg:top-0 lg:h-dvh lg:p-5">
         <div className="space-y-1">
           <Link href="/" className="block font-semibold text-ink">
             {profile.name}
@@ -73,16 +73,16 @@ export function HomeRail() {
         </div>
         <ThemeControls />
       </div>
-      <div className="mt-8 flex flex-col gap-8 lg:mt-0">
+      <div className="mt-8 flex min-w-0 flex-col gap-8 lg:sticky lg:top-0 lg:mt-0 lg:h-dvh lg:p-5">
         <nav>
           <ul className="flex flex-col gap-px">
             {NAV.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className={`transition-colors hover:text-ink ${
-                    active(link.href) ? "font-semibold text-ink" : "text-subdued"
-                  }`}
+                className={`font-semibold transition-colors hover:text-ink ${
+                  active(link.href) ? "text-ink" : "text-subdued"
+                }`}
                 >
                   {link.label}
                 </Link>
