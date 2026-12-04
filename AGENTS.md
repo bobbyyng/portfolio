@@ -1,5 +1,30 @@
 # AGENTS.md
 
+## Git workflow
+
+Long-lived branches are only `dev` and `main`.
+
+- `dev` is the integration branch. All feature work lands here.
+- `main` is the release branch. It changes only when the user asks to release.
+
+### Feature work
+
+1. Start from the latest `dev` (`git fetch` and branch off `origin/dev`). Do not branch from `main` or from another feature branch.
+2. Use a short-lived branch named for the change (for example `bobby/blog-mastra-notes`).
+3. When the work is finished and the user asks to open a pull request, target `dev`.
+4. After the PR is merged, delete the feature branch. Do not leave extra long-lived branches.
+
+Do not merge or push to `main` as part of finishing a feature.
+
+### Release
+
+Only when the user explicitly asks to release:
+
+- Merge `dev` into `main`, or cherry-pick the specific commits they name onto `main`.
+- Open that as a pull request into `main` unless they ask to push `main` directly.
+
+If they do not say "release", leave `main` unchanged.
+
 ## Cursor Cloud specific instructions
 
 ### Overview
