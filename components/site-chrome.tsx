@@ -18,10 +18,12 @@ export function HomeRail({
   noteCount,
   projectCount,
   secondary,
+  hideSecondaryOnMobile = false,
 }: {
   noteCount?: number;
   projectCount?: number;
   secondary?: ReactNode;
+  hideSecondaryOnMobile?: boolean;
 }) {
   const pathname = usePathname();
   const locale = localeFromPath(pathname);
@@ -58,7 +60,7 @@ export function HomeRail({
         </div>
       </div>
       <div
-        className={`${secondary ? "flex" : "hidden lg:flex"} mt-8 min-w-0 flex-col gap-4 [overflow-anchor:none] lg:sticky lg:top-0 lg:mt-0 lg:h-dvh lg:overflow-y-auto lg:overscroll-contain lg:p-5`}
+        className={`${secondary && !hideSecondaryOnMobile ? "flex" : "hidden lg:flex"} mt-8 min-w-0 flex-col gap-4 [overflow-anchor:none] lg:sticky lg:top-0 lg:mt-0 lg:h-dvh lg:overflow-y-auto lg:overscroll-contain lg:p-5`}
       >
         {secondary ? (
           <>

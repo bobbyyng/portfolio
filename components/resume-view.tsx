@@ -32,6 +32,7 @@ export function ResumeView({ locale }: { locale: SiteLocale }) {
               certifications={profileEn.certifications}
             />
           }
+          hideSecondaryOnMobile
         />
       }
     >
