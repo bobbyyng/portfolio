@@ -1,0 +1,57 @@
+{
+  "name": "Bobby Yeung",
+  "chineseName": "楊泳文",
+  "title": "軟件工程師",
+  "location": "香港",
+  "summary": "軟件工程師，約五年經驗，為教育與電商的 B2B／B2C 客戶開發高可用、可擴展的 RESTful 服務和內部平台。熟悉 AI／RAG agent、入學系統、數碼標牌與電商平台，涵蓋複雜業務規則、RBAC、租戶級資料隔離和第三方整合。擅長 TypeScript／PHP、MySQL／PostgreSQL、AWS、Docker 與 Terraform，並負責雲端部署、CI／CD，與產品經理及產品團隊一起交付穩定、高效的系統。",
+  "summaryShort": "軟件工程師，約五年經驗，為教育與電商的 B2B／B2C 客戶開發 AI／RAG agent、可擴展的 RESTful 服務和內部平台。",
+  "workExperience": [
+    {
+      "company": "Vioo Company Limited",
+      "position": "軟件工程師",
+      "period": "2020 － 2026年3月",
+      "description": [
+        "設計並落地與電商整合的 AI RAG agent，完成知識庫匯入（PDF／Word／圖片／CSV）和向量搜尋，以 SST／Terraform 部署到 AWS，提供個人化健康分析和產品推薦。",
+        "用 NestJS 和 MySQL 開發多分店數碼標牌 CMS，實作多層 RBAC，並把內容即時同步到 IoT 顯示屏，刷新延遲約 10 秒。",
+        "維護 3 個以上入學系統，嚴格分隔多分校資料，提供庫存預測、流動支付、預約和數碼評估的 RESTful API 與自動化。",
+        "開發處理多種優惠的 WooCommerce 折扣引擎，確保計算正確，並透過重構改善 WordPress 效能。",
+        "以 Docker 搭建自託管 GitLab，設計 CI／CD 流程，並在 AWS EC2 建立自動備份。",
+        "用 TypeScript／PHP、NestJS／Hono、MySQL／PostgreSQL、Docker 和雲端基建替換舊系統，提升可靠性和營運效率。",
+        "與客戶及跨職能團隊收集需求、做影響分析，並在保持程式品質的前提下完成上線。"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "香港理工大學",
+      "degree": "金融科技（榮譽）理學士",
+      "period": "2020 － 2022"
+    },
+    {
+      "institution": "香港專業教育學院",
+      "degree": "金融科技高級文憑",
+      "period": "2018 － 2020"
+    }
+  ],
+  "selectedProjects": [
+    {
+      "title": "個人化健康分析 AI RAG Agent",
+      "description": "開發與電商及客戶平台整合的 AI RAG agent：問卷／報告整理成健康分析，再推薦產品並加入購物車。知識庫支援 PDF、Word、圖片和 CSV，並以向量搜尋和安全登入保護資料。以基礎設施即程式碼部署到 AWS。"
+    },
+    {
+      "title": "數碼標牌管理平台",
+      "description": "為多分店數碼標牌 CMS 設計後端。實作多層 RBAC（超級／區域／企業／門店管理員）、租戶式資料存取、審計記錄，以及約 10 秒的低延遲內容刷新，並優化 MySQL 結構和索引。"
+    },
+    {
+      "title": "教育中心入學系統",
+      "description": "以嚴格的多分校資料隔離取代舊入學系統。自動化庫存預測、流動支付、預約、數碼評估、電子證書和家長分析，並在遷移舊業務邏輯時保持穩定。"
+    }
+  ],
+  "skillGroups": {
+    "Backend": "後端",
+    "Framework": "框架",
+    "AI": "AI",
+    "Cloud & DevOps": "雲端與 DevOps",
+    "Database": "資料庫"
+  }
+}

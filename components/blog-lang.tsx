@@ -23,10 +23,20 @@ type BlogLangContextValue = {
 
 const BlogLangContext = createContext<BlogLangContextValue | null>(null);
 
-export function BlogLangProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<BlogLang>(DEFAULT_BLOG_LANG);
+export function BlogLangProvider({
+  children,
+  forceLang,
+}: {
+  children: ReactNode;
+  forceLang?: BlogLang;
+}) {
+  const [lang, setLangState] = useState<BlogLang>(forceLang ?? DEFAULT_BLOG_LANG);
 
   useEffect(() => {
+    if (forceLang) {
+      setLangState(forceLang);
+      return;
+    }
     try {
       const stored = window.localStorage.getItem(BLOG_LANG_STORAGE_KEY);
       if (stored === "en" || stored === "zh") {
@@ -35,7 +45,7 @@ export function BlogLangProvider({ children }: { children: ReactNode }) {
     } catch {
       // ignore storage errors
     }
-  }, []);
+  }, [forceLang]);
 
   const setLang = useCallback((next: BlogLang) => {
     setLangState(next);

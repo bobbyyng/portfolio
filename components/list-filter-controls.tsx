@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
+import { localeFromPath } from "@/lib/locale";
 import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -79,6 +81,8 @@ export function TagPills({
     return merged;
   }, [tags, expanded, selectedTags]);
 
+  const hk = localeFromPath(usePathname()) === "hk";
+
   if (tags.length === 0) return null;
 
   const hiddenCount = expanded ? 0 : tags.length - visibleTags.length;
@@ -86,14 +90,14 @@ export function TagPills({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-4">
-        <p className="label-mono text-xs text-muted-foreground">Filter by tag</p>
+        <p className="label-mono text-xs text-muted-foreground">{hk ? "按標籤篩選" : "Filter by tag"}</p>
         {selectedTags.length > 0 && (
           <button
             type="button"
             onClick={onClear}
             className="label-mono text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
           >
-            Clear ({selectedTags.length})
+            {hk ? `清除（${selectedTags.length}）` : `Clear (${selectedTags.length})`}
           </button>
         )}
       </div>
@@ -125,7 +129,7 @@ export function TagPills({
             onClick={() => setExpanded(true)}
             className="label-mono rounded-full border border-dashed border-border px-3 py-1 text-xs text-muted-foreground hover:border-foreground/40 hover:text-foreground transition-colors cursor-pointer"
           >
-            +{hiddenCount} more
+            {hk ? `+${hiddenCount} 更多` : `+${hiddenCount} more`}
           </button>
         )}
 
@@ -135,7 +139,7 @@ export function TagPills({
             onClick={() => setExpanded(false)}
             className="label-mono text-xs text-muted-foreground hover:text-foreground transition-colors px-2 cursor-pointer"
           >
-            Show less
+            {hk ? "收起" : "Show less"}
           </button>
         )}
       </div>

@@ -10,6 +10,7 @@ import {
   type TagOption,
 } from "@/components/list-filter-controls";
 import { cn } from "@/lib/utils";
+import { localeFromPath, localizedPath } from "@/lib/locale";
 
 export interface ProjectListItem {
   slug: string;
@@ -27,11 +28,12 @@ type SortOrder = "default" | "newest" | "oldest" | "az";
 export type ProjectTagOption = TagOption;
 
 function ProjectRow({ project }: { project: ProjectListItem }) {
+  const pathname = usePathname();
   const tag = project.tags[0];
   return (
     <li>
       <Link
-        href={`/projects/${project.slug}`}
+        href={localizedPath(localeFromPath(pathname), `/projects/${project.slug}`)}
         className="block rounded-md px-1.5 py-0.5 font-semibold text-ink hover:bg-alpha"
       >
         <span>{project.title}</span>
@@ -59,7 +61,10 @@ function SortControl({
   value: SortOrder;
   onChange: (v: SortOrder) => void;
 }) {
-  const current = SORT_OPTIONS.find((o) => o.value === value)!;
+  const hk = localeFromPath(usePathname()) === "hk";
+  const labels: Record<SortOrder, string> = hk
+    ? { default: "預設", newest: "最新", oldest: "最舊", az: "A–Z" }
+    : { default: "Default", newest: "Newest first", oldest: "Oldest first", az: "A – Z" };
   return (
     <div className="flex items-center gap-2">
       <ArrowUpDown className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
@@ -76,7 +81,7 @@ function SortControl({
                 : "border-border bg-background/60 text-muted-foreground hover:border-foreground/40 hover:text-foreground"
             )}
           >
-            {opt.label}
+            {labels[opt.value]}
           </button>
         ))}
       </div>
@@ -192,7 +197,9 @@ export function ProjectsFilter({
         <SearchInput
           value={query}
           onChange={handleQueryChange}
-          placeholder="Search projects by title or tag…"
+          placeholder={
+            localeFromPath(pathname) === "hk" ? "搜尋項目" : "Search projects by title or tag…"
+          }
         />
         <TagPills
           tags={tagOptions}
@@ -204,7 +211,9 @@ export function ProjectsFilter({
       </div>
 
       <p className="text-sm text-subdued">
-        {filtered.length} of {projects.length}
+        {localeFromPath(pathname) === "hk"
+          ? `${filtered.length}／${projects.length}`
+          : `${filtered.length} of ${projects.length}`}
       </p>
 
       {filtered.length === 0 ? (

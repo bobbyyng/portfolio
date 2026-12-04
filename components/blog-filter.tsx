@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { BlogLangToggle, useBlogLang } from "@/components/blog-lang";
 import { pickBilingualTitle } from "@/lib/blog-lang";
+import { localeFromPath, localizedPath } from "@/lib/locale";
 import {
   SearchInput,
   TagPills,
@@ -25,12 +26,13 @@ export type BlogTagOption = TagOption;
 
 function PostRow({ post }: { post: BlogPostData }) {
   const { lang } = useBlogLang();
+  const pathname = usePathname();
   const title = pickBilingualTitle(post.title, lang);
 
   return (
     <li>
       <Link
-        href={`/blog/${post.slug}`}
+        href={localizedPath(localeFromPath(pathname), `/blog/${post.slug}`)}
         className="block rounded-md px-1.5 py-0.5 font-semibold text-ink hover:bg-alpha"
       >
         {title}
@@ -127,9 +129,10 @@ export function BlogFilter({
   const filterKey = `${query}-${selectedTags.join(",")}`;
   const hasActiveFilters = query.trim().length > 0 || selectedTags.length > 0;
 
+  const hk = localeFromPath(pathname) === "hk";
   const groups = new Map<string, BlogPostData[]>();
   for (const post of filtered) {
-    const key = post.tags[0] ?? "Notes";
+    const key = post.tags[0] ?? (hk ? "筆記" : "Notes");
     const list = groups.get(key) ?? [];
     list.push(post);
     groups.set(key, list);
@@ -142,9 +145,9 @@ export function BlogFilter({
           <SearchInput
             value={query}
             onChange={handleQueryChange}
-            placeholder="Search notes"
+            placeholder={hk ? "搜尋筆記" : "Search notes"}
           />
-          <BlogLangToggle className="self-start sm:self-auto" />
+          {hk ? null : <BlogLangToggle className="self-start sm:self-auto" />}
         </div>
         <TagPills
           tags={tagOptions}
@@ -153,13 +156,19 @@ export function BlogFilter({
           onClear={handleClearTags}
         />
         <p className="text-sm text-subdued">
-          {filtered.length} of {posts.length}
+          {hk ? `${filtered.length}／${posts.length}` : `${filtered.length} of ${posts.length}`}
         </p>
       </div>
 
       {filtered.length === 0 ? (
         <p className="text-subdued">
-          {hasActiveFilters ? "No notes match." : "No notes yet."}
+          {hasActiveFilters
+            ? hk
+              ? "沒有符合的筆記。"
+              : "No notes match."
+            : hk
+              ? "還沒有筆記。"
+              : "No notes yet."}
         </p>
       ) : (
         <div key={filterKey} className="flex flex-col gap-6">

@@ -1,89 +1,66 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Moon, Plus, Sun } from "lucide-react";
+import { Plus } from "lucide-react";
 import profile from "@/content/profile.json";
+import profileHk from "@/content/profile.hk.json";
+import { localeFromPath, localizedPath, stripLocale } from "@/lib/locale";
 
 const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/resume", label: "Resume" },
-  { href: "/blog", label: "Notes" },
-  { href: "/projects", label: "Projects" },
-];
-
-function applyTheme(theme: "dark" | "light") {
-  document.documentElement.classList.toggle("dark", theme === "dark");
-  localStorage.setItem("theme", theme);
-}
-
-export function ThemeControls() {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
-
-  useEffect(() => {
-    setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
-  }, []);
-
-  return (
-    <div className="flex items-center gap-1 text-subdued">
-      <button
-        type="button"
-        aria-label="Light theme"
-        onClick={() => {
-          applyTheme("light");
-          setTheme("light");
-        }}
-        className={`rounded-full p-2 transition-colors hover:text-ink ${theme === "light" ? "text-ink" : ""}`}
-      >
-        <Sun className="size-3.5" />
-      </button>
-      <button
-        type="button"
-        aria-label="Dark theme"
-        onClick={() => {
-          applyTheme("dark");
-          setTheme("dark");
-        }}
-        className={`rounded-full p-2 transition-colors hover:text-ink ${theme === "dark" ? "text-ink" : ""}`}
-      >
-        <Moon className="size-3.5" />
-      </button>
-    </div>
-  );
-}
+  { path: "/", en: "Home", hk: "首頁" },
+  { path: "/resume", en: "Resume", hk: "履歷" },
+  { path: "/blog", en: "Notes", hk: "筆記" },
+  { path: "/projects", en: "Projects", hk: "項目" },
+] as const;
 
 export function HomeRail() {
   const pathname = usePathname();
+  const locale = localeFromPath(pathname);
+  const copy = locale === "hk" ? profileHk : profile;
+  const plainPath = stripLocale(pathname);
 
-  const active = (href: string) =>
-    href === "/"
-      ? pathname === "/"
-      : pathname === href || pathname.startsWith(`${href}/`);
+  const active = (path: string) => {
+    if (path === "/") return plainPath === "/";
+    return plainPath === path || plainPath.startsWith(`${path}/`);
+  };
 
   return (
     <div className="lg:contents">
       <div className="min-w-0 space-y-5 lg:sticky lg:top-0 lg:h-dvh lg:p-5">
         <div className="space-y-1">
-          <Link href="/" className="block font-semibold text-ink">
-            {profile.name}
+          <Link href={localizedPath(locale, "/")} className="block font-semibold text-ink">
+            {copy.name}
           </Link>
-          <p className="font-medium text-subdued">{profile.title}</p>
+          <p className="font-medium text-subdued">{copy.title}</p>
         </div>
-        <ThemeControls />
+        <div className="flex items-center gap-3 text-sm font-semibold">
+          <Link
+            href={plainPath}
+            className={locale === "en" ? "text-ink" : "text-subdued hover:text-ink"}
+          >
+            EN
+          </Link>
+          <Link
+            href={localizedPath("hk", plainPath)}
+            className={locale === "hk" ? "text-ink" : "text-subdued hover:text-ink"}
+          >
+            香港
+          </Link>
+        </div>
       </div>
       <div className="mt-8 flex min-w-0 flex-col gap-8 lg:sticky lg:top-0 lg:mt-0 lg:h-dvh lg:p-5">
         <nav>
           <ul className="flex flex-col gap-px">
             {NAV.map((link) => (
-              <li key={link.href}>
+              <li key={link.path}>
                 <Link
-                  href={link.href}
-                className={`font-semibold transition-colors hover:text-ink ${
-                  active(link.href) ? "text-ink" : "text-subdued"
-                }`}
+                  href={localizedPath(locale, link.path)}
+                  className={`font-semibold transition-colors hover:text-ink ${
+                    active(link.path) ? "text-ink" : "text-subdued"
+                  }`}
                 >
-                  {link.label}
+                  {locale === "hk" ? link.hk : link.en}
                 </Link>
               </li>
             ))}
@@ -116,45 +93,18 @@ export function HomeRail() {
   );
 }
 
-export function SectionRail({
-  backHref,
-  title,
-  description,
-  children,
-}: {
-  backHref: string;
-  title?: string;
-  description?: string;
-  children?: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-3">
-      <ThemeControls />
-      <Link
-        href={backHref}
-        className="text-sm text-subdued transition-colors hover:text-ink"
-      >
-        Back
-      </Link>
-      {title ? (
-        <h1 className="text-lg font-semibold leading-tight tracking-tight text-ink">
-          {title}
-        </h1>
-      ) : null}
-      {description ? (
-        <p className="text-sm leading-snug text-subdued">{description}</p>
-      ) : null}
-      {children}
-    </div>
-  );
-}
-
 function dockLabel(pathname: string) {
-  if (pathname === "/") return "home";
-  if (pathname.startsWith("/resume")) return "resume";
-  if (pathname.startsWith("/blog")) return "notes";
-  if (pathname.startsWith("/projects")) return "projects";
-  return "site";
+  const locale = localeFromPath(pathname);
+  const plain = stripLocale(pathname);
+  const labels =
+    locale === "hk"
+      ? { home: "首頁", resume: "履歷", notes: "筆記", projects: "項目", site: "網站" }
+      : { home: "home", resume: "resume", notes: "notes", projects: "projects", site: "site" };
+  if (plain === "/") return labels.home;
+  if (plain.startsWith("/resume")) return labels.resume;
+  if (plain.startsWith("/blog")) return labels.notes;
+  if (plain.startsWith("/projects")) return labels.projects;
+  return labels.site;
 }
 
 export function SiteDock() {
