@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/chat", "/cv/"],
+        disallow: ["/api/", "/cv/"],
       },
       {
         userAgent: "Google-Extended",

@@ -11,7 +11,6 @@ const NAV = [
   { href: "/resume", label: "Resume" },
   { href: "/blog", label: "Notes" },
   { href: "/projects", label: "Projects" },
-  { href: "/chat", label: "Chat" },
 ];
 
 function applyTheme(theme: "dark" | "light") {
@@ -155,7 +154,6 @@ function dockLabel(pathname: string) {
   if (pathname.startsWith("/resume")) return "resume";
   if (pathname.startsWith("/blog")) return "notes";
   if (pathname.startsWith("/projects")) return "projects";
-  if (pathname.startsWith("/chat")) return "chat";
   return "site";
 }
 
@@ -163,14 +161,11 @@ export function SiteDock() {
   const pathname = usePathname();
 
   return (
-    <Link
-      href="/chat"
-      className="fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 rounded-full bg-[#2a2a2a] py-1.5 pl-3 pr-1.5 text-sm font-semibold text-white shadow-md"
-    >
+    <div className="fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 rounded-full bg-[#2a2a2a] py-1.5 pl-3 pr-1.5 text-sm font-semibold text-white shadow-md">
       <span>bobby / {dockLabel(pathname)}</span>
       <span className="inline-flex size-7 items-center justify-center rounded-full bg-white/10">
         <Plus className="size-4" />
       </span>
-    </Link>
+    </div>
   );
 }
