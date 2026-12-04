@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { SiteDock, ThemeControls } from "@/components/site-chrome";
+import { SiteDock } from "@/components/site-chrome";
 
 export function PageFrame({
   rail,
@@ -11,8 +11,7 @@ export function PageFrame({
   return (
     <>
       <div className="md:grid md:grid-cols-2 md:items-start">
-        <aside className="flex flex-col gap-6 p-5 md:sticky md:top-0 md:h-dvh md:overflow-y-auto">
-          <ThemeControls />
+        <aside className="p-5 md:sticky md:top-0 md:h-dvh md:overflow-y-auto">
           {rail}
         </aside>
         <div className="min-w-0 px-5 pb-28 md:pt-5">

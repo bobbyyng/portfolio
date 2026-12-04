@@ -63,51 +63,56 @@ export function HomeRail() {
       : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="space-y-1">
-        <Link href="/" className="block font-semibold text-ink">
-          {profile.name}
-        </Link>
-        <p className="font-medium text-subdued">{profile.title}</p>
+    <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+      <div className="space-y-5">
+        <div className="space-y-1">
+          <Link href="/" className="block font-semibold text-ink">
+            {profile.name}
+          </Link>
+          <p className="font-medium text-subdued">{profile.title}</p>
+        </div>
+        <ThemeControls />
       </div>
-      <nav>
+      <div className="mt-8 flex flex-col gap-8 lg:mt-0">
+        <nav>
+          <ul className="flex flex-col gap-px">
+            {NAV.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className={`transition-colors hover:text-ink ${
+                    active(link.href) ? "font-semibold text-ink" : "text-subdued"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <ul className="flex flex-col gap-px">
-          {NAV.map((link) => (
-            <li key={link.href}>
-              <Link
-                href={link.href}
-                className={`transition-colors hover:text-ink ${
-                  active(link.href) ? "font-semibold text-ink" : "text-subdued"
-                }`}
-              >
-                {link.label}
-              </Link>
-            </li>
-          ))}
+          <li>
+            <a
+              href={profile.contact.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-subdued transition-colors hover:text-ink"
+            >
+              GitHub
+            </a>
+          </li>
+          <li>
+            <a
+              href={profile.contact.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-subdued transition-colors hover:text-ink"
+            >
+              LinkedIn
+            </a>
+          </li>
         </ul>
-      </nav>
-      <ul className="flex flex-col gap-px">
-        <li>
-          <a
-            href={profile.contact.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-subdued transition-colors hover:text-ink"
-          >
-            GitHub
-          </a>
-        </li>
-        <li>
-          <a
-            href={profile.contact.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-subdued transition-colors hover:text-ink"
-          >
-            LinkedIn
-          </a>
-        </li>
-      </ul>
+      </div>
     </div>
   );
 }
@@ -125,6 +130,7 @@ export function SectionRail({
 }) {
   return (
     <div className="space-y-3">
+      <ThemeControls />
       <Link
         href={backHref}
         className="text-sm text-subdued transition-colors hover:text-ink"
