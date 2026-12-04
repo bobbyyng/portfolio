@@ -1,3 +1,4 @@
+import { HiddenSkills } from "@/components/hidden-skills";
 import { PageFrame } from "@/components/page-frame";
 import { SiteRail } from "@/components/site-rail";
 import profileEn from "@/content/profile.json";
@@ -86,14 +87,7 @@ export function ResumeView({ locale }: { locale: SiteLocale }) {
                 {hidden.length > 0 ? (
                   <>
                     {", "}
-                    <span tabIndex={0} className="group/more inline-flex items-baseline outline-none">
-                      <span className="inline-block max-w-8 overflow-hidden text-subdued transition-all duration-300 ease-out group-hover/more:max-w-0 group-hover/more:opacity-0 group-focus-within/more:max-w-0 group-focus-within/more:opacity-0 motion-reduce:transition-none">
-                        ...
-                      </span>
-                      <span className="inline-block max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 ease-out group-hover/more:max-w-64 group-hover/more:opacity-100 group-focus-within/more:max-w-64 group-focus-within/more:opacity-100 motion-reduce:transition-none">
-                        {hidden.join(", ")}
-                      </span>
-                    </span>
+                    <HiddenSkills items={hidden} />
                   </>
                 ) : null}
               </p>
