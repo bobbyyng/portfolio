@@ -12,7 +12,7 @@ export function ResumeView({ locale }: { locale: SiteLocale }) {
   const hk = locale === "hk";
   const profile = hk ? profileHk : profileEn;
   const skillGroups = hk ? profileHk.skillGroups : null;
-  const name = hk ? profileHk.chineseName : profile.name;
+  const name = profile.name;
 
   return (
     <PageFrame
