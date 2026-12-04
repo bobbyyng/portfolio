@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { getAllBlogPosts, getBlogTagsByFrequency } from "@/lib/blog";
+import { getAllBlogPosts } from "@/lib/blog";
 import { BlogFilter } from "@/components/blog-filter";
 import { PageFrame } from "@/components/page-frame";
 import { SiteRail } from "@/components/site-rail";
@@ -13,30 +12,18 @@ export const metadata: Metadata = createPageMetadata({
   path: "/en/blog",
 });
 
-function estimateReadingTime(content: string): number {
-  const words = content.trim().split(/\s+/).length;
-  return Math.max(1, Math.ceil(words / 200));
-}
-
 export default function BlogPage() {
   const posts = getAllBlogPosts();
-  const tagOptions = getBlogTagsByFrequency();
 
   const postsData = posts.map((post) => ({
     slug: post.slug,
     title: post.metadata.title,
-    date: post.metadata.date,
     tags: post.metadata.tags ?? [],
-    summary: post.metadata.summary,
-    coverImage: post.metadata.coverImage,
-    readTime: estimateReadingTime(post.content),
   }));
 
   return (
     <PageFrame rail={<SiteRail />}>
-      <Suspense>
-        <BlogFilter posts={postsData} tagOptions={tagOptions} />
-      </Suspense>
+      <BlogFilter posts={postsData} />
     </PageFrame>
   );
 }
