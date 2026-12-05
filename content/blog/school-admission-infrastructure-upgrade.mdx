@@ -1,0 +1,288 @@
+---
+title: School Admission Infrastructure Upgrade | 補習社入學系統基礎設施改進
+date: 2026-12-05
+tags: AWS, ECS, Fargate, RDS, MySQL, Infrastructure, 基礎設施
+---
+
+> Estimate date: December 2026. Prices are rough estimates based on the AWS Hong Kong region. Verify actual amounts with the AWS Pricing Calculator. · 估算日期：2026 年 12 月。價格為粗略估算，參考 AWS 香港區，實際金額請用 AWS Pricing Calculator 核實。
+
+## One-line Summary · 一句總結
+
+First do two things: **move reports to async processing** and **move the database to RDS**. These two steps are low cost and show results fastest; the budget version is about 92 USD per month. Then upgrade step by step as the number of schools grows, so cost follows income instead of jumping all at once. · 先做兩件事：**報表改為非同步**，以及**數據庫搬到 RDS**。這兩步成本低、見效最快，預算版約每月 92 美元。之後按學校數量逐步升級，成本跟著收入增長，不需要一步到位。
+
+## Current Problems · 現有問題
+
+- The Yii2 admission system, the Laravel student portal, and MySQL all depend on EC2, so one failure can stop enrollment. · Yii2 入學系統、Laravel 學生入口和 MySQL 都依賴 EC2，一台出事就可能令報讀停擺。
+- Report downloads and user requests run on the same machine, so each large download can overload the server and sometimes freeze it. · 報表下載和用戶請求跑在同一台機器上，每次大量下載都可能打爆伺服器，有時會死機。
+- MySQL is self-managed on EC2. Backups run through a daily script, but patching, failover, and scaling are still manual. · MySQL 自行在 EC2 管理。備份靠每日運行的腳本，但補丁、故障轉移和擴展仍然要手動處理。
+- There is no load balancer or auto scaling, so traffic peaks can only be handled by upgrading the machine. · 沒有負載均衡和自動擴展，流量高峰只能靠升級機器應付。
+
+These problems are **architecture problems** (a single point of failure, reports competing for resources, and no scaling mechanism), not problems of the PHP language itself. · 這些問題都是**架構問題**（單點故障、報表搶佔資源、沒有擴展機制），與 PHP 這門語言本身無關。
+
+## Assumptions · 假設
+
+- Yii2 continues as the admission system and MySQL as the database, with no framework or database change. · 繼續使用 Yii2 做入學系統，數據庫繼續用 MySQL，不更換框架或數據庫。
+- The Laravel student portal stays and keeps talking to Yii2 through the REST API. · Laravel 學生入口保留，並繼續經 REST API 跟 Yii2 溝通。
+- Each tutorial school has about 500 students, with enrollment peaks and periodic report downloads. · 每間補習社約 500 名學生，報讀有高峰，並會定期下載報表。
+
+## Mind Map · 思維導圖
+
+```mermaid
+mindmap
+  root((Infrastructure Upgrade 基礎設施升級))
+    Compute 運算
+      ALB load balancer 負載均衡
+      ECS on Fargate
+      Yii2 and Laravel as separate services
+    Database 數據庫
+      RDS MySQL
+      Automated backups 自動備份
+      Read replica 讀取副本 full version
+    Reports 報表
+      Async queue generation 隊列非同步生成
+      Results stored in S3
+      Short-lived download link 短效期下載連結
+    Operations 維運
+      CloudWatch alarms
+      Managed patching 託管補丁
+      Terraform as code
+    Security 安全
+      Encryption 加密
+      Secrets Manager
+      Private S3 不公開
+    Cost 成本
+      Right-size tasks 按需調整任務大小
+      Report worker Spot later 報表 worker 日後用 Spot
+```
+
+## Proposed Architecture (Full Version) · 建議架構（完整版）
+
+```mermaid
+flowchart TB
+    U[Students and staff<br/>學生與職員] --> ALB[Application Load Balancer]
+    ALB --> P1[Laravel student portal<br/>Laravel 學生入口<br/>ECS Fargate]
+    ALB --> Y1[Yii2 admission system<br/>Yii2 入學系統<br/>ECS Fargate]
+    P1 -- REST API --> Y1
+    Y1 --> RDS[(RDS MySQL Multi-AZ)]
+    Y1 --> Q[SQS report queue<br/>SQS 報表隊列]
+    Q --> W[Report worker<br/>報表 Worker<br/>Fargate task]
+    W --> RR[(Read replica<br/>讀取副本)]
+    W --> S3[(S3 reports<br/>S3 報表)]
+    U -. short-lived link 短效期下載連結 .-> S3
+```
+
+- Report generation moves off the request path: a user submits a request, the worker builds the report from the read replica, and the file is downloaded from S3 through a short-lived presigned link. · 報表生成移出請求路徑：用戶提交請求，worker 從讀取副本生成報表，然後經短效期連結（presigned link）從 S3 下載。
+- App containers become stateless behind the load balancer, so tasks can be added or replaced without downtime. · 應用容器變成無狀態並放在負載均衡後面，可以不停機地增加或替換任務。
+- RDS Multi-AZ provides automatic failover and managed backups, replacing hand-run MySQL on EC2. · RDS Multi-AZ 提供自動故障轉移和託管備份，取代在 EC2 上手動運行 MySQL。
+- Terraform manages the environment as code, so environments can be rebuilt and changes can be reviewed. · 用 Terraform 以代碼管理環境，好處是環境可以重建，變更也可以審核。
+
+## Budget Version (single-AZ) · 預算版（單可用區）
+
+The budget version drops the read replica and Multi-AZ, and runs one task per service. The report queue, worker, and S3 stay because they stop reports from freezing the live system, and they cost very little. · 預算版去掉讀取副本和 Multi-AZ，每個服務只跑一個任務。報表隊列、worker 和 S3 保留，因為它們能防止報表令線上系統死機，而且成本很低。
+
+```mermaid
+flowchart TB
+    U[Students and staff<br/>學生與職員] --> ALB[Application Load Balancer]
+    ALB --> P1[Laravel student portal<br/>Laravel 學生入口<br/>Fargate 1 task]
+    ALB --> Y1[Yii2 admission system<br/>Yii2 入學系統<br/>Fargate 1 task]
+    P1 -- REST API --> Y1
+    Y1 --> RDS[(RDS MySQL single-AZ<br/>RDS 單可用區)]
+    Y1 --> Q[SQS report queue<br/>SQS 報表隊列]
+    Q --> W[Report worker<br/>報表 Worker<br/>on-demand]
+    W --> S3[(S3 reports<br/>S3 報表)]
+    U -. short-lived link 短效期下載連結 .-> S3
+```
+
+### Budget Monthly Cost (USD, rough) · 預算版每月成本（美元，粗略）
+
+<Table
+  caption={{ en: "Budget monthly cost comparison (USD, rough)", zh: "預算版每月成本對比（美元，粗略）" }}
+  columns={[
+    { key: "item", header: { en: "Item", zh: "項目" } },
+    { key: "single", header: { en: "Option A: single-AZ RDS", zh: "方案 A：RDS 單可用區" } },
+    { key: "multi", header: { en: "Option B: Multi-AZ RDS", zh: "方案 B：RDS Multi-AZ" } },
+  ]}
+  data={[
+    { item: { en: "Yii2 Fargate task (0.5 vCPU, 1 GB)", zh: "Yii2 Fargate 任務（0.5 vCPU，1 GB）" }, single: { en: "About 18", zh: "約 18" }, multi: { en: "About 18", zh: "約 18" } },
+    { item: { en: "Laravel Fargate task (0.25 vCPU, 0.5 GB)", zh: "Laravel Fargate 任務（0.25 vCPU，0.5 GB）" }, single: { en: "About 9", zh: "約 9" }, multi: { en: "About 9", zh: "約 9" } },
+    { item: { en: "Report worker, on-demand (runs only when needed)", zh: "報表 Worker，按需運行（只在需要時運行）" }, single: { en: "About 3", zh: "約 3" }, multi: { en: "About 3", zh: "約 3" } },
+    { item: { en: "ALB load balancer", zh: "ALB 負載均衡" }, single: { en: "About 22", zh: "約 22" }, multi: { en: "About 22", zh: "約 22" } },
+    { item: { en: "RDS MySQL, small, automated backups", zh: "RDS MySQL 小型、自動備份" }, single: { en: "About 35 (single-AZ)", zh: "約 35（單可用區）" }, multi: { en: "About 70 (Multi-AZ)", zh: "約 70（Multi-AZ）" } },
+    { item: { en: "SQS report queue", zh: "SQS 報表隊列" }, single: { en: "About 1", zh: "約 1" }, multi: { en: "About 1", zh: "約 1" } },
+    { item: { en: "S3 report storage", zh: "S3 報表儲存" }, single: { en: "About 1", zh: "約 1" }, multi: { en: "About 1", zh: "約 1" } },
+    { item: { en: "CloudWatch logs", zh: "CloudWatch 日誌" }, single: { en: "About 3", zh: "約 3" }, multi: { en: "About 3", zh: "約 3" } },
+    { item: { en: "Total", zh: "合計" }, single: { en: "About 92", zh: "約 92" }, multi: { en: "About 127", zh: "約 127" } },
+  ]}
+/>
+
+### Budget Trade-offs · 預算版的取捨
+
+<div className="[&_ul_li]:marker:text-[#86ced1]">
+
+- Single task and single AZ mean deployments or failures cause downtime. Availability is about 99.5%, not 99.9%. · 單任務、單可用區，部署或故障時會停機，可用性約 99.5%，而非 99.9%。
+- With no read replica, heavy queries still hit the primary database, but reports no longer run inside web requests. · 沒有讀取副本，重型查詢仍打到主數據庫，但報表已不在網頁請求中執行。
+- It can serve about 1,500 to 2,500 students (see Student Capacity below). · 可服務約 1,500 至 2,500 名學生（見下方「可服務學生數量」）。
+- The ALB, at about 22 USD, is a fixed cost. While there are few customers, one small server running Nginx for both apps can replace it and save about 20 USD, but you then maintain that server yourself. · ALB 約 22 美元是固定成本。客戶很少時，可以用一部細伺服器行 Nginx 同時服務兩個應用，代替 ALB，能再慳約 20 美元，但要自己維護這部伺服器。
+- Fargate's advantage is operations, not price. For 24/7 apps, a small EC2 of the same capacity is usually cheaper. · Fargate 的優勢在於維運，不在於價錢。24 小時長開的應用，同等容量用小型 EC2 通常更平。
+
+</div>
+
+## Cost and Efficiency · 成本與效率
+
+### Current vs Full Version · 現在與完整版對比
+
+"Full version" means multiple tasks across AZs, with RDS Multi-AZ plus a read replica. · 「完整版」指多個任務跨可用區、RDS Multi-AZ 加讀取副本。
+
+<Table
+  caption={{ en: "Current vs full version", zh: "現在與完整版對比" }}
+  columns={[
+    { key: "item", header: { en: "Item", zh: "項目" } },
+    { key: "current", header: { en: "Current", zh: "現在" } },
+    { key: "full", header: { en: "Full version", zh: "完整版" } },
+  ]}
+  data={[
+    { item: { en: "Compute", zh: "運算" }, current: { en: "1 to 2 EC2 instances running everything", zh: "1 至 2 台 EC2 跑所有服務" }, full: { en: "ECS Fargate tasks behind ALB, no servers to maintain", zh: "ECS Fargate 任務放在 ALB 後，無需維護伺服器" } },
+    { item: { en: "Database", zh: "數據庫" }, current: { en: "MySQL on EC2, daily backup script, manual patching and failover", zh: "EC2 上的 MySQL，每日備份腳本，補丁和故障轉移手動處理" }, full: { en: "RDS Multi-AZ, automated backups", zh: "RDS Multi-AZ，自動備份" } },
+    { item: { en: "Reports", zh: "報表" }, current: { en: "Runs on the app server", zh: "在應用伺服器上執行" }, full: { en: "Async worker, S3 storage", zh: "非同步 worker，S3 存放" } },
+    { item: { en: "Monthly cost", zh: "每月成本" }, current: { en: "About 40 to 70 USD", zh: "約 40 至 70 美元" }, full: { en: "About 250 to 300 USD", zh: "約 250 至 300 美元" } },
+    { item: { en: "Availability", zh: "可用性" }, current: { en: "Single AZ, no failover, reports can freeze the server", zh: "單一可用區，無故障轉移，報表可令伺服器死機" }, full: { en: "Multi-AZ, realistic target about 99.9% to 99.95%", zh: "多可用區，現實目標約 99.9% 至 99.95%" } },
+    { item: { en: "Operations effort", zh: "維運工作量" }, current: { en: "High, manual", zh: "高，手動" }, full: { en: "Lower, managed services", zh: "較低，託管服務" } },
+  ]}
+/>
+
+### Cost Multiple by Option · 三個方案的成本倍數
+
+<Table
+  caption={{ en: "Cost multiple by option", zh: "三個方案的成本倍數" }}
+  columns={[
+    { key: "option", header: { en: "Option", zh: "方案" } },
+    { key: "cost", header: { en: "Monthly cost (USD)", zh: "每月成本（美元）" } },
+    { key: "multiple", header: { en: "Versus current (about 40 to 70 USD)", zh: "相對現在（約 40 至 70 美元）" } },
+  ]}
+  data={[
+    { option: { en: "Budget (RDS single-AZ)", zh: "預算版（RDS 單可用區）" }, cost: { en: "About 92", zh: "約 92" }, multiple: { en: "About 1.3 to 2.3 times", zh: "約 1.3 至 2.3 倍" } },
+    { option: { en: "Budget (RDS Multi-AZ)", zh: "預算版（RDS Multi-AZ）" }, cost: { en: "About 127", zh: "約 127" }, multiple: { en: "About 2 to 3 times", zh: "約 2 至 3 倍" } },
+    { option: { en: "Full version", zh: "完整版" }, cost: { en: "About 250 to 300", zh: "約 250 至 300" }, multiple: { en: "About 4 to 6 times", zh: "約 4 至 6 倍" } },
+  ]}
+/>
+
+99.999% availability allows about 5 minutes of downtime per year. It needs multi-region design and much higher cost, so it is not realistic for this business. · 99.999% 的可用性每年約只能停機 5 分鐘，需要多區域設計和高很多的成本，對這個業務並不現實。
+
+### Scaling by Peak and Time (Full Version Only) · 按高峰與時段縮放（只適用於完整版）
+
+The budget version already runs one task per service, so there is no room to scale down. Scaling applies only to the full version. · 預算版每個服務已經只開 1 個任務，沒有再縮的空間，因此縮放只適用於完整版。
+
+- Keep at least 1 task at all times. Do not shut down at night or on weekends, so families can still enroll at any time. · 最低保持 1 個任務，夜晚和週末也不關機，這樣隨時有家長報名都用得到。
+- Add a load-based rule: add tasks when CPU is above 60%, and remove them when CPU stays below 30% for a while. · 加一條按負載的規則：CPU 超過 60% 就加任務，低於 30% 並持續一段時間就縮回。
+- Before enrollment peaks (new school year, around summer holidays), use a scheduled rule to raise the minimum to 2 tasks in advance. · 報讀旺季（新學年、暑假前後）用定時規則預先把最低任務數調到 2。
+- The report worker scales to 0 when there are no requests. · 報表 worker 沒有請求時縮到 0。
+- The database and ALB keep running, because scaling cannot reduce them. · 數據庫和 ALB 一直保持運行，縮放不到。
+
+This saves only about 5 to 10 USD per month. Its main value is headroom at peak times, without paying more during quiet times. · 這樣每月大約只能慳 5 至 10 美元，主要作用是高峰時有餘裕，平時不用多付錢。
+
+## Pros and Cons After Upgrade · 改進後的優缺點
+
+<ProsCons
+  pros={["No single point of failure: multiple Fargate tasks across AZs plus a Multi-AZ database (full version) · 沒有單點故障：跨可用區的多個 Fargate 任務加 Multi-AZ 數據庫（完整版）", "No more EC2 hosts to maintain; Fargate handles the underlying servers · 不再需要維護 EC2 主機，底層伺服器由 Fargate 處理", "Reports run in a separate worker task, so they no longer freeze the live system · 報表在獨立的 worker 任務執行，不會再令線上系統死機", "Capacity can scale out by adding tasks behind the load balancer · 可以在負載均衡後增加任務來橫向擴展"]}
+  cons={["The full version costs about 4 to 6 times the current setup · 完整版每月成本約為現在的 4 至 6 倍", "More components to maintain: load balancer, queue, worker task, and S3, so Terraform manages them as code · 組件增多：負載均衡、隊列、worker 任務和 S3 都要維護，所以用 Terraform 以代碼管理", "Migration needs careful planning and a maintenance window · 遷移需要周詳計劃和維護時段"]}
+/>
+
+## Staged Migration Plan · 分階段遷移計劃
+
+<Table
+  caption={{ en: "Staged migration plan", zh: "分階段遷移計劃" }}
+  columns={[
+    { key: "stage", header: { en: "Stage", zh: "階段" } },
+    { key: "action", header: { en: "Action", zh: "做法" } },
+    { key: "students", header: { en: "Students served (estimate)", zh: "可服務學生數量（估算）" } },
+    { key: "cost", header: { en: "Monthly cost (estimate)", zh: "每月成本（估算）" } },
+  ]}
+  data={[
+    { stage: { en: "Step 1", zh: "第一步" }, action: { en: "Async reports (SQS, worker, S3), database moved to RDS single-AZ", zh: "報表非同步（SQS、worker、S3），數據庫搬到 RDS 單可用區" }, students: { en: "About 2,500 to 5,000", zh: "約 2,500 至 5,000 名" }, cost: { en: "About 50 to 90 USD", zh: "約 50 至 90 美元" } },
+    { stage: { en: "Step 2", zh: "第二步" }, action: { en: "Containerize Yii2 and Laravel, deploy on Fargate with ALB, 2 tasks per service", zh: "容器化 Yii2 和 Laravel，上 Fargate 與 ALB，每服務 2 個任務" }, students: { en: "About 5,000 to 10,000", zh: "約 5,000 至 10,000 名" }, cost: { en: "About 120 to 130 USD", zh: "約 120 至 130 美元" } },
+    { stage: { en: "Step 3", zh: "第三步" }, action: { en: "RDS Multi-AZ, read replica, load-based auto scaling", zh: "RDS Multi-AZ、讀取副本，按負載自動擴展" }, students: { en: "About 15,000 to 25,000", zh: "約 15,000 至 25,000 名" }, cost: { en: "About 250 to 300 USD", zh: "約 250 至 300 美元" } },
+  ]}
+/>
+
+Each step should wait until the number of students or income can support the extra cost. Step 1 already solves the biggest pain point (server freezes) and gives the best value for money. · 每一步都要等學生數量或收入足以支撐額外成本，才進入下一步。第一步已經解決最大的痛點（死機），亦是性價比最高的一步。
+
+## Student Capacity · 可服務學生數量
+
+The figures below are rough planning estimates based on about 500 students per tutorial school, enrollment peaks, and periodic report downloads. They must be validated with stress testing. A tool such as k6 or Locust can simulate many users submitting forms and downloading reports at peak enrollment, to find when response times and database CPU start to degrade. · 以下是基於每間補習社約 500 名學生、報讀高峰和定期下載報表的假設，屬粗略規劃估算，必須用壓力測試驗證。壓力測試可用 k6 或 Locust，模擬報讀高峰時同時有多人提交表單和下載報表，觀察回應時間與數據庫 CPU 何時惡化。
+
+<Table
+  caption={{ en: "Estimated students served by option", zh: "各方案可服務學生數量估算" }}
+  columns={[
+    { key: "setup", header: { en: "Setup", zh: "方案" } },
+    { key: "students", header: { en: "Students served", zh: "可服務學生數量" } },
+    { key: "limit", header: { en: "Main bottleneck", zh: "主要瓶頸" } },
+  ]}
+  data={[
+    { setup: { en: "Current", zh: "現在" }, students: { en: "About 500 to 1,500", zh: "約 500 至 1,500 名" }, limit: { en: "Report downloads freeze the server", zh: "報表下載令伺服器死機" } },
+    { setup: { en: "Budget (single-AZ, one task per service)", zh: "預算版（單可用區，每服務 1 個任務）" }, students: { en: "About 1,500 to 2,500", zh: "約 1,500 至 2,500 名" }, limit: { en: "Single app task, single AZ", zh: "單一應用任務，單可用區" } },
+    { setup: { en: "Step 1: async reports, RDS only", zh: "第一步：報表非同步，只升級 RDS" }, students: { en: "About 2,500 to 5,000", zh: "約 2,500 至 5,000 名" }, limit: { en: "Single app instance", zh: "單一應用實例" } },
+    { setup: { en: "Full upgrade", zh: "完整改進" }, students: { en: "About 15,000 to 25,000", zh: "約 15,000 至 25,000 名" }, limit: { en: "Database write capacity, to be tuned", zh: "數據庫寫入能力，需再調校" } },
+  ]}
+/>
+
+The count is based on total registered students, but the real bottleneck is the **number of users online at the same time during enrollment peaks**. Stress tests should therefore target peak concurrent users, not just total student numbers. · 學生數量以「註冊學生總數」計算，但真正的瓶頸是**報讀高峰時同時上線的人數**，所以壓力測試應該以高峰同時在線人數作目標，而不是只看總學生數。
+
+## Data and Security · 數據與安全
+
+Student data is personal data. The measures below cost very little but matter a lot: · 學生資料屬個人資料，以下措施成本極低，但很重要：
+
+- Enable encryption for RDS and S3. · RDS 和 S3 開啟加密。
+- Keep the S3 bucket private. Provide reports only through short-lived download links (for example 5 to 15 minutes), and delete reports automatically on a schedule. · S3 bucket 不公開，只透過短效期（例如 5 至 15 分鐘）的下載連結提供報表，報表定期自動刪除。
+- Keep backups for at least 7 days, and **actually test a restore** at least once. With single-AZ plus backups, recovery may take hours when something goes wrong. · 備份保留最少 7 日，並**實際測試還原一次**。單可用區加備份，出事時可能要幾個小時才能還原。
+- Store database passwords and API keys in Secrets Manager, not in code or environment files. · 數據庫密碼和 API 密鑰放在 Secrets Manager，不寫進代碼或環境檔。
+- Use least-privilege IAM roles, so each service can only access the resources it needs. · 用最小權限的 IAM 角色，每個服務只能存取自己需要的資源。
+
+## Monitoring and Alerts · 監控與警報
+
+Set at least these CloudWatch alarms, and send them to email or instant messaging: · 最少設置這幾個 CloudWatch 警報，並接到電郵或即時通訊：
+
+- Application task CPU and memory · 應用任務的 CPU 與記憶體
+- RDS CPU, free storage space, and connection count · RDS CPU、可用儲存空間與連線數
+- SQS queue backlog, the earliest signal that reports are stalling · SQS 隊列積壓，是報表停滯的最早訊號
+- ALB 5xx error count · ALB 的 5xx 錯誤數
+
+Also set a budget alert in AWS Billing to avoid unexpected overspending. Small RDS instances also carry extra costs for gp3 storage and backup storage, so watch those too. · 另外在 AWS Billing 設預算警報，避免意外超支。小型 RDS 亦要留意 gp3 儲存和備份儲存的額外費用。
+
+## Long-term Direction: Whether to Rewrite · 長遠方向：是否改寫
+
+At this stage, a rewrite is **not recommended**. The pain points above are solved by the architecture upgrade, and are independent of the language. If you later want to unify the tech stack or cut compute cost further, you could consider rewriting with a modern stack: · 現階段**不建議**改寫。上面的痛點都由架構改進解決，與語言無關。如果日後想統一技術棧或進一步降低運算成本，可以考慮用現代技術棧改寫：
+
+- Backend: TypeScript or Python, deployed to AWS Lambda. · 後端：TypeScript 或 Python，部署到 AWS Lambda。
+- Frontend: React / Next.js, with the static build deployed to S3 and served through CloudFront. · 前端：React / Next.js，靜態構建部署到 S3，經 CloudFront 提供。
+- Remove Fargate and the ALB, and pay per request instead. · 移除 Fargate 和 ALB，改為按請求收費。
+
+### Lambda Option Cost Estimate · Lambda 方案成本估算
+
+Assumes about 20,000 students in the whole system, about 1 million requests per month, about 512 MB per request, and no NAT Gateway. · 假設全系統約 20,000 名學生，每月約 100 萬次請求，每次約 512 MB，不使用 NAT Gateway。
+
+<Table
+  caption={{ en: "Lambda option, rough monthly cost (USD)", zh: "Lambda 方案每月粗略成本（美元）" }}
+  columns={[
+    { key: "config", header: { en: "Configuration", zh: "配置" } },
+    { key: "cost", header: { en: "Monthly cost (USD, rough)", zh: "每月成本（美元，粗略）" } },
+  ]}
+  data={[
+    { config: { en: "Lambda + RDS single-AZ + RDS Proxy", zh: "Lambda ＋ RDS 單可用區 ＋ RDS Proxy" }, cost: { en: "About 62 to 68", zh: "約 62 至 68" } },
+    { config: { en: "Lambda + RDS Multi-AZ + RDS Proxy", zh: "Lambda ＋ RDS Multi-AZ ＋ RDS Proxy" }, cost: { en: "About 97 to 103", zh: "約 97 至 103" } },
+  ]}
+/>
+
+**RDS Proxy is almost essential for MySQL**, because Lambda opens many database connections, so it is already included in the estimate. RDS itself is about 35 USD and is the main fixed cost. If Lambda needs outbound internet access (for example to send email or call third-party APIs), a NAT Gateway would add about 40 USD or more per month. · **RDS Proxy 對 MySQL 幾乎是必需的**，因為 Lambda 會開啟大量數據庫連線，所以已計入估算。其中 RDS 本身約 35 美元，是主要的固定成本。若 Lambda 需要連到外網（例如發郵件、呼叫第三方 API）而要加 NAT Gateway，每月會再多約 40 美元或以上。
+
+### Trade-offs · 取捨
+
+- Compared with the budget Fargate version (about 92 USD), the saving is about 25 to 30 USD. It is modest, mainly from removing the ALB and Fargate. · 與預算版 Fargate（約 92 美元）相比，節省約 25 至 30 美元，幅度不大，主要來自移除 ALB 和 Fargate。
+- A rewrite is a large project with migration and regression risk. It needs time and testing, and the engineering cost is likely far higher than the cloud cost saved. · 改寫是大項目，有遷移和回歸風險，需要時間和測試，工程成本很可能遠高於省下的雲端費用。
+- Complete the three stages above first. Once the system and business are stable, decide whether a rewrite is worth it. · 建議先完成上面的三個階段，待系統與業務穩定後，再評估是否值得改寫。
+
+## Conclusion · 總結
+
+- Do async reports and RDS first. This is the lowest-cost step with the biggest effect. · 先做報表非同步和 RDS，這是成本最低、效果最大的一步。
+- The full Fargate version costs about 4 to 6 times the current setup. However, servers, patching, and failover are handled by managed services, so maintenance work drops a lot, and reports no longer freeze the system. · 完整版 Fargate 方案成本約為現在的 4 至 6 倍，但伺服器、補丁和故障轉移交由託管服務處理，維護工作大幅減少，報表也不再令系統死機。
+- Upgrades follow student numbers and income step by step, so cost grows with revenue. · 升級按學生數量和收入分階段進行，成本隨收入增長。
+- A rewrite is a long-term option and is not necessary at this stage. · 改寫列為長遠選項，現階段不是必要。
