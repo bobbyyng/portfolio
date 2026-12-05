@@ -2,6 +2,8 @@ import type { MDXComponents } from "mdx/types";
 import { Children, isValidElement, type ReactNode } from "react";
 import Link from "next/link";
 import { MermaidDiagram } from "@/components/mermaid-diagram";
+import { ProsCons } from "@/components/pros-cons";
+import { LinkButton } from "@/components/mdx-link-button";
 import {
   BilingualHeading,
   BilingualMarkdownHeading,
@@ -168,6 +170,8 @@ export function createMDXComponents(components: MDXComponents = {}): MDXComponen
     BilingualParagraph,
     BilingualSolutionList,
     BilingualHeading,
+    ProsCons,
+    LinkButton,
     hr: () => (
       <hr className="my-8 border-stroke" />
     ),

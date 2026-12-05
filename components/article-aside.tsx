@@ -9,11 +9,13 @@ import type { Heading } from "@/lib/blog";
 export function ArticleAside({
   title,
   category,
+  tags,
   summary,
   headings,
 }: {
   title: string;
   category?: string;
+  tags?: string[];
   summary?: string;
   headings: Heading[];
 }) {
@@ -23,7 +25,18 @@ export function ArticleAside({
   return (
     <div className="space-y-3">
       <BlogPostTitle title={title} />
-      {category ? (
+      {tags && tags.length > 0 ? (
+        <div className="flex flex-wrap gap-1.5">
+          {tags.map((tag) => (
+            <span
+              key={tag}
+              className="inline-flex items-center rounded-md bg-alpha px-1.5 py-px text-[12px] font-semibold text-body"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      ) : category ? (
         <span className="inline-flex items-center rounded-md bg-alpha px-1.5 py-px text-[12px] font-semibold text-body">
           {category}
         </span>
