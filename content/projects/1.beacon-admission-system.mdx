@@ -1,7 +1,7 @@
 ---
 
 title: School Admission System | 補習社入學系統
-description: "Tutorial school admission system built with Yii2 and a Laravel student portal for course scheduling, enrollment, invoicing, and API-driven student self-service. · 用 Yii2 做補習社入學系統，並以 Laravel 學生入口經 API 處理排程、報讀和發票。"
+description: "Admission system for a tutorial school: a Yii2 core back office with a Laravel student portal that uses REST APIs for scheduling, enrollment, make-up and transfer, invoicing, and prepaid credits. · 補習社入學系統：以 Yii2 作核心後台，Laravel 學生入口透過 REST API 處理排程、報讀、補堂轉堂、發票和預付點數。"
 tags: PHP, Yii2, Laravel, MySQL, REST API
 startDate: 2021
 endDate: 2022
@@ -27,6 +27,13 @@ flowchart LR
 
 - The core admission system runs **Yii2** on **EC2**, backed by a **MySQL** database also hosted on EC2. · 核心入學系統用 **Yii2** 跑在 **EC2**，數據庫是同樣放在 EC2 上的 **MySQL**。
 - The **Laravel** student portal is also on EC2 and talks to the Yii2 system through its API, so students never access the database directly. · **Laravel** 學生入口同樣在 EC2 上，經 API 跟 Yii2 溝通，學生不會直接接觸數據庫。
+
+<ProsCons
+  pros={["Students only reach the core system through the API, never the database directly · 學生只能經 API 進入核心系統，不會直接接觸數據庫", "The application and database run in the same VPC, so database traffic stays on the internal network · 應用和數據庫同在一個 VPC，數據庫流量留在內網", "Simple and low cost to run for a single client · 架構簡單，對單一客戶來說成本低、易維護"]}
+  cons={["Report downloads can saturate the EC2 instance every time, sometimes freezing the server, so the service does not reach 99.999% availability · 用戶每次下載報表都可能打爆 EC2，有時令伺服器死機，服務未能達到 99.999% 的可用性", "Single point of failure: the portal, core system, and database all depend on EC2 instances, so one failure can stop enrollment · 單點故障：入口、核心和數據庫都依賴 EC2，一台出事就可能令報讀停擺", "MySQL is self-managed on EC2 rather than a managed service. Backups run through a daily script, but patching, failover, and scaling are still manual · 數據庫自行在 EC2 管理而非託管服務。備份靠每日運行的腳本，但補丁、故障轉移和擴展仍要手動處理", "No load balancer or auto scaling, so traffic peaks can only be handled by upgrading the instance · 沒有負載均衡和自動擴展，流量高峰只能靠升級機器應付", "Database and applications share the same network and host scope, so a compromise or heavy load on one affects the other · 數據庫與應用共用同一網絡和主機範圍，一邊受攻擊或高負載會影響另一邊"]}
+/>
+
+<LinkButton path="/blog/school-admission-infrastructure-upgrade" label="View the infrastructure upgrade plan · 查看基礎設施改進方案" />
 
 ## My Responsibilities · 我的職責
 

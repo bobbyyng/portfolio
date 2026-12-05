@@ -87,6 +87,7 @@ export default async function ProjectPage({ params }: PageProps) {
             <ArticleAside
               title={title}
               category={tags?.[0]}
+              tags={tags}
               summary={description ?? undefined}
               headings={headings}
             />

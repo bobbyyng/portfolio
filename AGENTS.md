@@ -16,6 +16,10 @@ Long-lived branches are only `dev` and `main`.
 
 Do not merge or push to `main` as part of finishing a feature.
 
+### Committing
+
+- Do not create git commits automatically after making changes. Leave edits uncommitted and wait until the user explicitly asks you to commit.
+
 ### Release
 
 Only when the user explicitly asks to release:
