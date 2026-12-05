@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { pickBilingual } from "@/lib/blog-lang";
@@ -7,13 +8,15 @@ import { useBlogLang } from "@/components/blog-lang";
 
 interface LinkButtonProps {
   /** Path under the site root, e.g. `/blog/school-admission-infrastructure-upgrade`. */
-  path: string;
+  path?: string;
   /** Bilingual label, `English · 中文`. */
-  label: string;
+  label?: string;
+  children?: ReactNode;
+  [key: string]: unknown;
 }
 
 /** Button linking to another page, keeping the current locale (`/hk` or root). */
-export function LinkButton({ path, label }: LinkButtonProps) {
+export function LinkButton({ path = "#", label = "" }: LinkButtonProps) {
   const { lang } = useBlogLang();
   const pathname = usePathname();
   const isHk = pathname?.startsWith("/hk") ?? lang === "zh";
