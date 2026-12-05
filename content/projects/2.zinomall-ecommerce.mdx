@@ -1,54 +1,67 @@
 ---
-
+ 
 title: E-Commerce Platform | 電商平台
-description: "Custom WooCommerce e-commerce platform with advanced discount engines for complex promotions, plus UI implementation and WordPress performance optimization. · 為複雜優惠做的 WooCommerce 折扣引擎，以及版面實作和 WordPress 效能整理。"
-tags: PHP, Wordpress, MySQL, Woocommerce, JavaScript, E-Commerce
+description: "Maintained and extended a WooCommerce store for a health supplement brand: custom discount logic for complex promotions, UI implementation, a reusable content update module, and performance refactoring. · 維護並擴展保健品牌的 WooCommerce 網店：為複雜優惠做的折扣邏輯、版面實作、可重用的內容更新模組，以及效能整理。"
+tags: PHP, WordPress, MySQL, WooCommerce, JavaScript, E-Commerce
 startDate: 2021
 endDate: 2025
 sorting: 50
 cover: /projects/covers/project_2_cover.webp
-
+ 
 ---
-
-# Project Background · 項目背景
-
-The client operates an online store selling its own health supplements. The site was built before I joined the company. The team chose WordPress with WooCommerce to create a customized e-commerce platform, providing all the standard features expected from an online shop. · 客戶經營自己的保健品網店。網站在我加入之前已經做好，團隊用 WordPress 和 WooCommerce 做了一個有一般網店功能的客製電商。
-
-The biggest challenge in this project was that the client frequently launched a wide variety of discounts and promotions, many of which were not supported by WooCommerce out of the box. As a result, I had to thoroughly investigate the database structure and plugin code in order to implement advanced custom features. This experience greatly improved my coding abilities. For example, I developed solutions for scenarios such as: buying Product X gives a percentage discount on other products, purchasing a certain quantity entitles the customer to receive the cheapest or most expensive item for free, or other similar complex promotions. · 最難的是客戶經常推出 WooCommerce 本身不支援的優惠。我要摸清資料庫和外掛程式，才能做進階功能。例如買產品 X 後其他產品打幾折、買滿數量就送最平或最貴的一件，以及其他類似的複雜促銷。這段經驗把我的程式能力拉高了不少。
-
-# My Responsibilities · 我的職責
-
-- Handle daily client requests and requirements · 處理客戶日常要求和改動
-- Immediately investigate and fix bugs reported by clients · 客戶報了問題就即時查和修
-- Design and implement new features on both the frontend and backend according to client needs · 按客戶需要同時做前端和後端的新功能
-- Offer guidance and support to clients experiencing issues with the system · 客戶用系統遇上問題時，負責解釋和支援
-
-# Key Contributions · 主要貢獻
-
-- **Custom Discount Module · 自訂折扣**
-    - Customized the WooCommerce plugin to fulfill complex discount and promotion requirements from clients, including: · 改 WooCommerce 外掛，以滿足客戶的複雜折扣和促銷，包括：
-      - Buy X, get X% off · 買 X，享 X% 折扣
-      - Shipping adjustments · 運費調整
-      - Welcome discounts · 新客優惠
-      - Referral discounts · 推薦優惠
-    - Ensured correct calculation and accurate application of different types of discounts in the shopping cart, even when multiple discount methods were used together (such as coupon codes, manual discounts, and automatic application). · 購物車裡不同折扣要算對、套用對，即使優惠碼、人手折扣和自動折扣同時使用。
-    - Managed and tested various combinations of discounts to prevent calculation errors. · 管理和測試各種折扣組合，避免計錯。
-    - Focused on improving performance, as WordPress can be slow. Optimized and refactored discount logic to ensure the website remained responsive after updates. · WordPress 容易變慢，所以我整理和重寫折扣邏輯，更新後網站仍然夠快。
-    - Through this experience, I greatly improved my coding skills, code reading abilities, and attention to detail. · 這段經驗提升了我寫程式、讀程式和對細節的要求。
-
-- **UI & Content Management Improvements · 版面與內容管理**
-    - Clients brought in professional designers to create modern, visually appealing layouts tailored to their brand. I meticulously translated these designs into the website using HTML, CSS, and JavaScript, ensuring the site's visual presentation matched the intended look and provided an improved user experience. · 客戶請了設計師按品牌做版面。我用 HTML、CSS 和 JavaScript 把設計落到網站上，外觀要對得上，使用也要更順。
-    - On the backend, I implemented several dynamic content management solutions so that users could update various site content themselves. Notably, I designed and developed a reusable content update module within WordPress to streamline these updates and ensure long-term maintainability for the company. · 後台做了幾套內容管理，讓職員自己改網站內容。其中一個是 WordPress 裡可重用的更新模組，減少重複工作，之後也好維護。
-
-- **Performance Improvement · 效能**
-  - Due to the drawbacks of WordPress, especially when many plugins are installed, the abundance of filters and actions—sometimes added without proper consideration of the overall coding logic—can slow the system down or introduce bugs. I was responsible for reviewing and refactoring the code at different stages to improve both system performance and user experience, ensuring the website remained stable and efficient. · WordPress 裝多了外掛，filter 和 action 一多，又未必顧及整體邏輯，系統就會變慢或出錯。我在不同階段審查和重寫程式，讓網站保持穩定和夠快。
-
+ 
+## Project Overview · 項目概覽
+ 
+The client operates an online store selling its own health supplements. The site was built before I joined the company, and the team had already chosen WordPress with WooCommerce to build a customized e-commerce platform with all the standard shop features. I joined to maintain it and to build new features. · 客戶經營自己的保健品網店。網站在我加入公司之前已經做好，團隊已經選用 WordPress 和 WooCommerce，做了一個有一般網店功能的客製電商。我負責維護，以及開發新功能。
+ 
+The biggest challenge was that the client often launched a wide variety of promotions, many of which WooCommerce does not support out of the box. To build them, I had to study the database structure and the plugin code closely. · 最難的是客戶經常推出 WooCommerce 本身不支援的各種優惠。要做出來，我必須仔細研究資料庫結構和外掛程式。
+ 
+What I did day to day: · 我的日常工作：
+ 
+- Handled the client's daily requests and change requirements. · 處理客戶的日常要求和改動。
+- Investigated and fixed bugs as soon as the client reported them. · 客戶報了問題就即時查和修。
+- Designed and built new features on both the frontend and the backend. · 按客戶需要同時做前端和後端的新功能。
+- Explained issues and supported the client when they ran into problems with the system. · 客戶用系統遇上問題時，負責解釋和支援。
+ 
+## System Overview · 系統概覽
+ 
+This is the setup I inherited, and it was not my choice. The store runs on an AWS EC2 instance, with WordPress and WooCommerce in one Docker container and MySQL in another. · 這是我接手的架構，並不是我的選擇。網店跑在一台 AWS EC2 上，WordPress 和 WooCommerce 放在一個 Docker 容器，MySQL 放在另一個容器。
+ 
+```mermaid
+flowchart LR
+    U["Customers & Staff<br/>顧客與職員"] --> W
+    subgraph E["AWS EC2"]
+        W["WordPress + WooCommerce<br/>Docker container 容器"] --> M[("MySQL<br/>Docker container 容器")]
+    end
+```
+ 
+## Key Contributions · 主要貢獻
+ 
+### Custom Discount Module · 自訂折扣
+ 
+I customized WooCommerce to support the client's complex promotions, including: · 我改造 WooCommerce，支援客戶的複雜優惠，包括：
+ 
+- Buy product X, get a percentage off other products. · 買產品 X，其他產品享百分比折扣。
+- Buy a certain quantity, get the cheapest or the most expensive item free. · 買滿一定數量，送最平或最貴的一件。
+- Shipping adjustments, welcome discounts, and referral discounts. · 運費調整、新客優惠和推薦優惠。
+ 
+The hard part was making the cart calculate correctly when several discount methods are used together, such as coupon codes, manual discounts, and automatic discounts. I tested many combinations to prevent calculation errors. Because WordPress can be slow, I also refactored the discount logic so the site stays responsive after each update. Working on this also improved my code reading and my attention to detail. · 難點是多種折扣同時使用時，購物車也要算對，例如優惠碼、人手折扣和自動折扣。我測試了各種組合，避免計錯。因為 WordPress 容易變慢，我也重寫了折扣邏輯，讓網站在每次更新後仍然夠快。這段經驗也提升了我讀程式和對細節的要求。
+ 
+### UI and Content Management · 版面與內容管理
+ 
+The client brought in professional designers to create layouts for their brand. I turned those designs into the website with HTML, CSS, and JavaScript, so the look matches the design and the site is easier to use. On the backend, I built several content management solutions so staff can update site content themselves, including a reusable content update module in WordPress that cuts down repeated work and keeps things maintainable. · 客戶請了設計師按品牌做版面。我用 HTML、CSS 和 JavaScript 把設計落到網站上，外觀要對得上設計，使用也更順。在後台，我做了幾套內容管理，讓職員自己更新網站內容，其中包括一個 WordPress 裡可重用的內容更新模組，減少重複工作，之後也好維護。
+ 
+### Performance Improvement · 效能改善
+ 
+With many plugins installed, WordPress ends up with a lot of filters and actions. Some were added without thinking about the overall logic, which can slow the system down or introduce bugs. At different stages, I reviewed and refactored the code to keep the site stable and fast. · WordPress 裝了很多外掛後，filter 和 action 會越來越多，有些在加入時沒有顧及整體邏輯，可能令系統變慢或出錯。在不同階段，我審查並重寫程式，讓網站保持穩定和夠快。
+ 
+One example is the discounts that depend on a customer's total purchases of an item. Calculating that total meant querying the full order history, which could take around 30 seconds on large datasets. I added a summary table that stores each customer's total per item, so the discount logic reads one row directly instead of scanning historical orders. The lookup dropped from about 30 seconds to about 1 second. · 其中一個例子，是按顧客購買某項商品總數計算的折扣。計算這個總數要查詢全部歷史訂單，資料量大時約需 30 秒。我新增了一個匯總資料表，儲存每位顧客每項商品的總數，讓折扣邏輯直接讀取一筆紀錄，不用再掃描歷史訂單。查詢時間由約 30 秒降到約 1 秒。
+ 
 ## Technical Skills Demonstrated · 用到的技術
-
-- Backend and frontend development with **WordPress**, **WooCommerce**, and custom PHP · 用 WordPress、WooCommerce 和自訂 PHP 做前後端
-- Advanced **WooCommerce** customizations for complex discount logic · 為複雜折扣改 WooCommerce
-- **MySQL** database analysis, optimization, and troubleshooting · 分析、優化和排查 MySQL
-- UI implementation with **HTML**, **CSS**, and **JavaScript** · 用 HTML、CSS 和 JavaScript 實作版面
-- WordPress plugin customization and integration · 改裝和接入 WordPress 外掛
-- Performance optimization and codebase refactoring · 效能優化和重寫程式
-- Debugging and supporting legacy codebases · 排查和支援舊程式
+ 
+- Customizing **WordPress** and **WooCommerce** with custom **PHP**, including complex discount logic. · 用自訂 **PHP** 改造 **WordPress** 和 **WooCommerce**，包括複雜的折扣邏輯。
+- **MySQL** analysis, troubleshooting, and table design for performance. · **MySQL** 的分析、排查，以及為效能而做的資料表設計。
+- UI implementation with **HTML**, **CSS** and **JavaScript**. · 用 **HTML**、**CSS** 和 **JavaScript** 實作版面。
+- Performance optimization and refactoring of a plugin-heavy codebase. · 對外掛繁多的程式做效能優化和重寫。
+- Debugging and supporting legacy code. · 排查和支援舊程式。
+ 
