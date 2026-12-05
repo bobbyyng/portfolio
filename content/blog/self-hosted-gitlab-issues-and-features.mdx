@@ -1,17 +1,17 @@
 ---
-title: Self-Hosted GitLab: Issues I Faced and Features I Shipped | 自託管 GitLab：我遇到的問題與做出的功能
+title: Self-Hosted GitLab on a Mac Mini: Issues I Faced and Features I Shipped | Mac mini 自託管 GitLab：我遇到的問題與做出的功能
 date: 2026-12-05
-tags: GitLab, Docker, EC2, CI/CD, Runner, Backup, Self-hosting, 自託管, 備份, 基礎設施
+tags: GitLab, Docker, Mac mini, Nginx, CI/CD, Runner, Backup, Self-hosting, 自託管, 備份, 基礎設施
 ---
 
 <BilingualParagraph
-  en="Our company used GitLab.com for source control. After the official service became restricted in Hong Kong, day-to-day git and CI stopped being reliable. The vendor recommended a local hosted package; we did not want another recurring hosting fee. I was assigned full technical ownership of a self-hosted GitLab — Docker on EC2, Runner, pipelines, and backups."
-  zh="公司用 GitLab.com 放程式碼。官方服務在香港受限之後，日常 git 與 CI 不再可靠。供應商建議本地託管套餐；我們不想再付持續託管費。自託管 GitLab 的技術全權指派給我——EC2 上的 Docker、Runner、pipeline，以及備份。"
+  en="Our company used GitLab.com for source control. After the official service became restricted in Hong Kong, push and CI stopped being something we could trust. A paid local hoster was on the table — but my boss and seniors did not want another cloud or hosting bill. The call was clear: self-host on an office Mac mini, and make it work for the team. I took full technical ownership."
+  zh="公司用 GitLab.com 放程式碼。官方服務在香港受限之後，push 與 CI 不再可信。有人提過付費本地託管——但老闆與前輩不想再多一筆雲或託管帳單。方向很清楚：在辦公室 Mac mini 上自託管，並讓團隊用得上。技術全權由我負責。"
 />
 
 <BilingualParagraph
-  en="This post focuses on two things: the issues I hit on that project, and the features I actually shipped."
-  zh="這篇只聚焦兩件事：項目裡我撞到的問題，以及我真正做完的功能。"
+  en="This post is about the issues I hit, and the features I shipped: Docker GitLab on the Mac mini, Nginx in front for public HTTPS access, GitLab Runner and pipeline YAML, plus backup scripts you can actually run and restore from."
+  zh="這篇寫我撞到的問題，以及做出的功能：Mac mini 上用 Docker 跑 GitLab、前面用 Nginx 做公網 HTTPS、GitLab Runner 與 pipeline YAML，外加真正跑得動、還原得回來的備份腳本。"
 />
 
 <BilingualHeading level={2} en="Issues I faced" zh="我遇到的問題" />
@@ -19,46 +19,46 @@ tags: GitLab, Docker, EC2, CI/CD, Runner, Backup, Self-hosting, 自託管, 備�
 <BilingualSolutionList
   items={[
     {
-      enLabel: "SaaS unreachable from Hong Kong",
-      en: "GitLab.com access was blocked or unreliable. Push, merge requests, and hosted runners could not be the daily path anymore.",
+      enLabel: "SaaS dead from Hong Kong",
+      en: "GitLab.com was blocked or flaky. Merge requests and hosted runners were no longer a daily path.",
       zhLabel: "香港連不上 SaaS",
-      zh: "GitLab.com 存取被擋或不穩。Push、合併請求與託管 Runner 不能再當日常路徑。",
+      zh: "GitLab.com 被擋或不穩。合併請求與託管 Runner 不能再當日常路徑。",
     },
     {
-      enLabel: "Hoster fee we did not want",
-      en: "A local GitLab hoster would restore a URL, but it meant another recurring invoice. Leadership wanted self-host instead.",
-      zhLabel: "不想付的託管費",
-      zh: "本地 GitLab 託管商能恢復網址，但會多一張持續發票。管理層要自託管。",
+      enLabel: "No cloud fee — period",
+      en: "Boss and seniors rejected recurring cloud and hoster invoices. The budget answer was hardware we already had: a Mac mini under our control.",
+      zhLabel: "雲費用免談",
+      zh: "老闆與前輩拒絕持續的雲與託管發票。預算答案是已有硬件：一台我們可控的 Mac mini。",
     },
     {
-      enLabel: "Restrictive and unstable HK network",
-      en: "Office and ISP paths were picky about ports and forwarding. Opening GitLab and Runner without locking down the box was a real risk.",
-      zhLabel: "香港網絡受限又不穩",
-      zh: "辦公室與 ISP 路徑對端口和轉發很挑剔。既要開通 GitLab 與 Runner，又不能把機器暴露得太開。",
+      enLabel: "Desktop machine as a forge",
+      en: "A Mac mini sleeps, reboots, and sits on a desk. Turning it into a 24/7 git server meant fighting power settings, always-on behaviour, and physical risk — not just apt-get install.",
+      zhLabel: "桌面機當 forge",
+      zh: "Mac mini 會睡眠、會重啓、坐在枱面。要變成 24／7 的 git 伺服器，得處理電源、長開行為與實體風險——不是裝完套件就算。",
     },
     {
-      enLabel: "CI had to move with the repos",
-      en: "Moving git alone was not enough. Build, test, and deploy pipelines had to keep working on runners we controlled.",
-      zhLabel: "CI 必須跟倉庫一起搬",
-      zh: "只搬 git 不夠。建置、測試、部署的 pipeline 仍要在我們可控的 Runner 上跑。",
+      enLabel: "Exposing GitLab safely",
+      en: "The team needed access from outside the office LAN. Raw GitLab ports on the public internet were not acceptable; I needed a clean reverse-proxy edge.",
+      zhLabel: "安全地對外公開",
+      zh: "團隊需要從辦公室 LAN 以外存取。把 GitLab 端口直接曝在公網不可接受；我需要乾淨的反向代理邊緣。",
     },
     {
-      enLabel: "Inconsistent pipelines across projects",
-      en: "Each project had drifted YAML and assumptions from SaaS runners. Without a shared contract, CI would stay fragile after cutover.",
-      zhLabel: "各項目 pipeline 不一致",
-      zh: "各項目的 YAML 與對 SaaS Runner 的假設已經漂移。沒有共同契約，切換後 CI 仍會脆。",
+      enLabel: "CI had to survive the move",
+      en: "Repos alone were useless without build, test, and deploy. Pipelines had to run on runners we owned, with YAML the team could maintain.",
+      zhLabel: "CI 必須跟住搬",
+      zh: "沒有建置、測試、部署，光有倉庫沒用。Pipeline 要在我們擁有的 Runner 上跑，YAML 要團隊維護得起。",
     },
     {
-      enLabel: "Backup and restore were not optional",
-      en: "Self-hosting puts the company’s IP on our disk. Without scheduled off-box backups and a written restore path, one failure becomes permanent loss.",
-      zhLabel: "備份與還原不能省",
-      zh: "自託管等於把公司知識產權放在我們的磁碟上。沒有排程機外備份和書面還原路徑，一次故障就可能永久丟失。",
+      enLabel: "Backup or lose the company IP",
+      en: "Self-hosting puts every repo on one desk machine. Without scripted, off-box backups and a restore path, one disk failure ends the story.",
+      zhLabel: "不備份就丟知識產權",
+      zh: "自託管等於所有倉庫在一台枱面機上。沒有腳本化、機外備份和還原路徑，一次磁碟故障就完結。",
     },
     {
-      enLabel: "Handover risk",
-      en: "If install, upgrade, and restore lived only in my head, the system would fail the next owner.",
-      zhLabel: "交接風險",
-      zh: "若安裝、升級、還原只在我腦袋裡，下一任接手就會出事。",
+      enLabel: "Hong Kong network quirks",
+      en: "Restrictive and sometimes unstable paths meant careful firewall rules, port forwarding, and Nginx config — not a lab demo.",
+      zhLabel: "香港網絡刁難",
+      zh: "路徑受限、有時不穩，防火牆、端口轉發與 Nginx 設定都要仔細——不是實驗室 demo。",
     },
   ]}
 />
@@ -66,59 +66,80 @@ tags: GitLab, Docker, EC2, CI/CD, Runner, Backup, Self-hosting, 自託管, 備�
 <BilingualHeading level={2} en="Features I shipped" zh="我做出的功能" />
 
 <Table
-  caption={{ en: "What landed", zh: "實際落地" }}
+  caption={{ en: "What landed on the Mac mini stack", zh: "Mac mini 堆疊上落地的功能" }}
   columns={[
     { key: "feature", header: { en: "Feature", zh: "功能" } },
     { key: "detail", header: { en: "What it does", zh: "做什麼" } },
   ]}
   data={[
     {
-      feature: { en: "GitLab CE in Docker on EC2", zh: "EC2 上用 Docker 跑 GitLab CE" },
+      feature: { en: "GitLab CE in Docker on Mac mini", zh: "Mac mini 上用 Docker 跑 GitLab CE" },
       detail: {
-        en: "Official image, persistent volumes, so recreate does not wipe repositories.",
-        zh: "官方映像加持久卷，重建容器不會抹掉倉庫。",
+        en: "Official image with persistent volumes — recreate the container without wiping repositories, users, or CI history.",
+        zh: "官方映像加持久卷——重建容器不會抹掉倉庫、用戶或 CI 歷史。",
       },
     },
     {
-      feature: { en: "Network hardening for HK", zh: "針對香港的網絡加固" },
+      feature: { en: "Always-on Mac mini hardening", zh: "Mac mini 長開加固" },
       detail: {
-        en: "Custom firewall rules and port forwarding so clients and Runner can reach the forge without opening everything.",
-        zh: "自訂防火牆與端口轉發，讓客戶端與 Runner 連得上，又不必全面開放。",
+        en: "Disabled sleep, confirmed restart after power loss, and locked who may reboot — so the forge does not vanish mid-sprint.",
+        zh: "關掉睡眠、確認斷電後來電自啓、限制誰可重啓——避免 sprint 做到一半 forge 消失。",
+      },
+    },
+    {
+      feature: { en: "Nginx reverse proxy (public HTTPS)", zh: "Nginx 反向代理（公網 HTTPS）" },
+      detail: {
+        en: "Terminated TLS at Nginx, proxied to GitLab, and kept the app port off the raw public surface.",
+        zh: "在 Nginx 終止 TLS，反代到 GitLab，應用端口不直接曝在公網。",
+      },
+    },
+    {
+      feature: { en: "Firewall and port discipline", zh: "防火牆與端口紀律" },
+      detail: {
+        en: "Only the ports Nginx and ops needed; forwarding tuned for the Hong Kong path we actually had.",
+        zh: "只開 Nginx 與維運需要的端口；轉發按真實香港路徑調校。",
       },
     },
     {
       feature: { en: "GitLab Runner", zh: "GitLab Runner" },
       detail: {
-        en: "Registered runners to support multi-project CI on infrastructure we can reach.",
-        zh: "註冊 Runner，在連得上的基礎設施上支援多項目 CI。",
+        en: "Registered runners so multi-project CI runs on infrastructure we can reach — build, test, deploy without SaaS runners.",
+        zh: "註冊 Runner，讓多項目 CI 跑在連得上的基礎設施——建置、測試、部署不再靠 SaaS Runner。",
       },
     },
     {
       feature: { en: "CI/CD pipeline design", zh: "CI／CD pipeline 設計" },
       detail: {
-        en: "Project YAML for build, automated test, and deploy, aligned with engineering stakeholders.",
-        zh: "按建置、自動測試、部署寫項目 YAML，並與工程同事對齊。",
+        en: "`.gitlab-ci.yml` workflows aligned with engineering: consistent stages, tags, and deploy gates across projects.",
+        zh: "與工程對齊的 `.gitlab-ci.yml`：各項目一致的階段、tags 與部署閘。",
       },
     },
     {
-      feature: { en: "Scheduled backups", zh: "排程備份" },
+      feature: { en: "Backup scripts", zh: "備份腳本" },
       detail: {
-        en: "Automated backups of repositories, metadata, and build artefacts to S3 / EC2 storage on a daily or weekly cadence.",
-        zh: "自動備份倉庫、元資料與建置產物到 S3／EC2 儲存，每日或每週執行。",
+        en: "Automated scripts for GitLab backup of repositories, metadata, and artefacts — scheduled, not manual “remember to dump”.",
+        zh: "自動化腳本備份倉庫、元資料與產物——靠排程，不是靠「記得 dump」。",
       },
     },
     {
-      feature: { en: "Restore runbooks", zh: "還原 runbook" },
+      feature: { en: "Off-box backup copies", zh: "機外備份副本" },
       detail: {
-        en: "Documented backup execution and rapid restoration so IP can be recovered on a clock.",
-        zh: "寫明怎樣備份、怎樣盡快還原，讓知識產權可在時限內救回。",
+        en: "Backup output copied off the Mac mini (external disk / agreed share) so theft or disk death is not total loss.",
+        zh: "備份輸出離開 Mac mini（外置碟／約定共用位），被偷或碟壞不致全毀。",
       },
     },
     {
-      feature: { en: "Ops docs and monitoring", zh: "維運文件與監察" },
+      feature: { en: "Restore runbook", zh: "還原 runbook" },
       detail: {
-        en: "Install, configuration, and maintenance docs, plus ongoing checks for uptime.",
-        zh: "安裝、設定、維護文件，以及持續監察可用性。",
+        en: "Step-by-step restore from scripted backups so recovery is a procedure, not a weekend archaeology dig.",
+        zh: "按腳本備份逐步還原，救災是程序，不是週末考古。",
+      },
+    },
+    {
+      feature: { en: "Ops documentation", zh: "維運文件" },
+      detail: {
+        en: "Install, Nginx, Runner, backup, and restore docs for handover — the system does not live only in my head.",
+        zh: "安裝、Nginx、Runner、備份與還原文件方便交接——系統不只活在我腦袋裡。",
       },
     },
   ]}
@@ -128,18 +149,18 @@ tags: GitLab, Docker, EC2, CI/CD, Runner, Backup, Self-hosting, 自託管, 備�
 
 ```mermaid
 flowchart TB
-  Devs[Developers<br/>開發者] --> Net[Firewall and ports<br/>防火牆與端口]
-  Net --> GL[GitLab CE in Docker<br/>on EC2]
+  Users[Developers and browsers<br/>開發者與瀏覽器] --> Nginx[Nginx<br/>public HTTPS]
+  Nginx --> GL[GitLab CE in Docker<br/>on Mac mini]
   GL --> Vol[(Persistent volumes<br/>持久卷)]
-  GL --> Runner[GitLab Runner]
+  GL --> Runner[GitLab Runner<br/>CI jobs]
   Runner --> YAML[.gitlab-ci.yml<br/>build test deploy]
-  GL --> Backup[Scheduled backup<br/>排程備份]
-  Backup --> S3[(S3 / off-box copy<br/>S3／機外副本)]
+  GL --> Script[Backup scripts<br/>備份腳本]
+  Script --> Off[(Off-box copy<br/>機外副本)]
 ```
 
 <BilingualParagraph
-  en="Docker holds the GitLab server. Runner executes the pipelines we designed. Backups leave the box. Network rules are tuned for the Hong Kong path we actually had — not a clean lab network."
-  zh="Docker 承載 GitLab 伺服器。Runner 執行我們設計的 pipeline。備份離開主機。網絡規則按我們真實面對的香港路徑調校——不是實驗室網絡。"
+  en="Nginx is the public face. Docker GitLab is the forge. Runner executes the pipelines I designed. Backup scripts ship copies off the Mac mini on a schedule. Zero cloud invoice — the cost is hardware we already owned, plus the ops discipline I put around it."
+  zh="Nginx 是對外門面。Docker GitLab 是 forge。Runner 執行我設計的 pipeline。備份腳本按排程把副本送離 Mac mini。雲發票是零——成本是已有硬件，外加我為它加上的維運紀律。"
 />
 
 <BilingualHeading level={2} en="Issue → feature map" zh="問題對應功能" />
@@ -153,62 +174,68 @@ flowchart TB
   data={[
     {
       issue: { en: "SaaS blocked in HK", zh: "香港 SaaS 受阻" },
-      feature: { en: "Self-hosted GitLab CE on EC2", zh: "EC2 上自託管 GitLab CE" },
+      feature: { en: "Self-hosted GitLab CE on Mac mini", zh: "Mac mini 上自託管 GitLab CE" },
     },
     {
-      issue: { en: "No hoster fee", zh: "不要託管費" },
-      feature: { en: "Docker stack we operate ourselves", zh: "由我們自己運維的 Docker 堆疊" },
+      issue: { en: "Boss / seniors: no cloud fee", zh: "老闆／前輩：不要雲費用" },
+      feature: { en: "On-prem Mac mini stack, no cloud host bill", zh: "本地 Mac mini 堆疊，沒有雲主機帳單" },
     },
     {
-      issue: { en: "Unstable / restricted network", zh: "網絡不穩／受限" },
-      feature: { en: "Firewall rules and port forwarding", zh: "防火牆規則與端口轉發" },
+      issue: { en: "Need public access", zh: "需要對外存取" },
+      feature: { en: "Nginx reverse proxy with HTTPS", zh: "Nginx 反向代理 + HTTPS" },
     },
     {
       issue: { en: "CI must continue", zh: "CI 必須繼續" },
       feature: { en: "GitLab Runner + pipeline YAML", zh: "GitLab Runner + pipeline YAML" },
     },
     {
-      issue: { en: "Drifted project CI", zh: "項目 CI 漂移" },
-      feature: { en: "Aligned build / test / deploy workflows", zh: "對齊的建置／測試／部署流程" },
+      issue: { en: "Desk machine can die", zh: "枱面機可能掛" },
+      feature: { en: "Backup scripts + off-box copies + restore runbook", zh: "備份腳本 + 機外副本 + 還原 runbook" },
     },
     {
-      issue: { en: "Disk is a single point", zh: "磁碟成單點" },
-      feature: { en: "Scheduled S3 backups + restore docs", zh: "排程 S3 備份 + 還原文件" },
+      issue: { en: "HK network constraints", zh: "香港網絡限制" },
+      feature: { en: "Firewall, forwarding, and Nginx edge", zh: "防火牆、轉發與 Nginx 邊緣" },
     },
     {
       issue: { en: "Bus factor", zh: "巴士因子" },
-      feature: { en: "Install / maintain / restore documentation", zh: "安裝／維護／還原文件" },
+      feature: { en: "End-to-end ops documentation", zh: "端到端維運文件" },
     },
   ]}
 />
 
-<BilingualHeading level={2} en="What I would still watch" zh="我仍會盯住的事" />
+<BilingualHeading level={2} en="What I was careful about" zh="我特別小心的地方" />
 
 <BilingualSolutionList
   items={[
     {
-      enLabel: "Disk headroom",
-      en: "Repos, registry, and backup staging fill quietly; GitLab dies when the volume is full.",
-      zhLabel: "磁碟餘裕",
-      zh: "倉庫、registry 與備份暫存會安靜地漲滿；卷滿時 GitLab 會掛。",
+      enLabel: "TLS at the edge",
+      en: "Certificates live on Nginx; GitLab talks HTTP behind the proxy — one place to renew, one place to lock down.",
+      zhLabel: "邊緣做 TLS",
+      zh: "證書放在 Nginx；GitLab 在代理後走 HTTP——續期與加固都集中一處。",
     },
     {
-      enLabel: "Runner health",
-      en: "Online status and failed jobs are the earliest sign CI is rotting.",
-      zhLabel: "Runner 健康",
-      zh: "在線狀態與失敗 job，是 CI 變壞的最早訊號。",
+      enLabel: "Volumes before cleverness",
+      en: "Named volumes for GitLab data so a Docker recreate is boring, not a disaster.",
+      zhLabel: "先做對卷，再玩花巧",
+      zh: "GitLab 資料用命名卷，Docker 重建是小事，不是災難。",
     },
     {
-      enLabel: "Backup age",
-      en: "Confirm the newest off-box object matches the schedule — silent backup failure is worse than none.",
-      zhLabel: "備份新舊",
-      zh: "確認最新機外物件符合排程——備份默默失敗比沒有備份更糟。",
+      enLabel: "Backups are scripts, not hope",
+      en: "Cron (or launchd) runs the backup script; success means a fresh off-box artefact, not a green feeling.",
+      zhLabel: "備份是腳本，不是祈禱",
+      zh: "用 cron（或 launchd）跑備份腳本；成功等於有新鮮機外產物，不是「感覺有備份」。",
     },
     {
-      enLabel: "Restore drill",
-      en: "A runbook unread is not a restore. Time a restore at least once.",
-      zhLabel: "還原演練",
-      zh: "沒讀過的 runbook 不算還原。至少計時做一次還原。",
+      enLabel: "Restore once for real",
+      en: "I documented and practised restore so the runbook is proven, not theoretical.",
+      zhLabel: "真正還原一次",
+      zh: "寫好並演練還原，runbook 是驗證過的，不是理論。",
+    },
+    {
+      enLabel: "Runner vs UI",
+      en: "Heavy jobs tagged and sized so a noisy pipeline does not freeze merge requests on the same Mac mini.",
+      zhLabel: "Runner 與介面分開搶",
+      zh: "重 job 用 tags 與並行度控住，避免嘈雜 pipeline 在同一台 Mac mini 上凍住合併請求。",
     },
   ]}
 />
@@ -218,22 +245,28 @@ flowchart TB
 <BilingualSolutionList
   items={[
     {
-      enLabel: "Problem",
-      en: "GitLab.com failed from Hong Kong; a paid local hoster was rejected on cost.",
-      zhLabel: "問題",
-      zh: "香港用不上 GitLab.com；付費本地託管因成本被拒。",
+      enLabel: "Constraint",
+      en: "GitLab.com failed from Hong Kong; boss and seniors refused cloud and hoster fees.",
+      zhLabel: "約束",
+      zh: "香港用不上 GitLab.com；老闆與前輩拒絕雲與託管費。",
     },
     {
-      enLabel: "Hard parts",
-      en: "HK network constraints, moving CI with git, inconsistent YAML, and real disaster recovery.",
-      zhLabel: "難點",
-      zh: "香港網絡限制、CI 跟倉庫一起搬、YAML 不一致，以及真正的災難還原。",
+      enLabel: "Platform",
+      en: "Office Mac mini running GitLab CE in Docker — zero cloud host invoice.",
+      zhLabel: "平台",
+      zh: "辦公室 Mac mini 用 Docker 跑 GitLab CE——雲主機發票為零。",
     },
     {
-      enLabel: "Shipped",
-      en: "Docker GitLab on EC2, Runner, designed pipelines, S3 backups, restore runbooks, and handover docs.",
-      zhLabel: "已交付",
-      zh: "EC2 上的 Docker GitLab、Runner、設計好的 pipeline、S3 備份、還原 runbook，以及交接文件。",
+      enLabel: "Public edge",
+      en: "Nginx reverse proxy with HTTPS so the team can reach the forge without exposing raw app ports.",
+      zhLabel: "對外邊緣",
+      zh: "Nginx 反向代理 + HTTPS，團隊連得上 forge，又不必裸奔應用端口。",
+    },
+    {
+      enLabel: "Delivery",
+      en: "Runner, designed pipelines, backup scripts, off-box copies, restore runbook, and handover docs.",
+      zhLabel: "交付",
+      zh: "Runner、設計好的 pipeline、備份腳本、機外副本、還原 runbook，以及交接文件。",
     },
   ]}
 />
