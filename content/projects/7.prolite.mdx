@@ -1,57 +1,62 @@
 ---
 title: Digital Signage Management Web Application | 數碼標牌管理平台
-description: "Designed and implemented a backend platform for multi-location digital signage CMS. Delivered multi-level RBAC, multi-tenant style data access, audit logging, and low-latency content refresh to IoT LCD displays. · 多分店數碼標牌 CMS 的後端：多層 RBAC、租戶式資料、審計記錄，以及低延遲同步到 IoT 顯示屏。"
-tags: NestJS, MySQL, Typescript, API, Docker
+description: "Architected and built the backend for a multi-location digital signage CMS from scratch: multi-level RBAC, a region-corporate-store hierarchy, audit logging, and low-latency content sync to IoT LCD displays. · 由零開始設計並開發多分店數碼標牌 CMS 的後端：多層 RBAC、區域企業門店層級、審計記錄，以及低延遲同步到 IoT 顯示屏。"
+tags: NestJS, Next.js, TypeScript, MySQL, API, Docker
 startDate: End 2024
 endDate: End 2024
 sorting: 20
 cover: /projects/covers/project_7_cover.webp
 ---
-
-# Project Background · 項目背景
-
-A US-based hardware and digital signage solutions provider engaged our company to develop a new web application for managing and controlling their digital menu boards deployed at multiple store locations. Their requirements included support for multiple user roles (Super Admin, Regional Admin, Corporate Admin, Store Admin), a unified CMS, and the ability to synchronize menu content in real time with IoT-powered LCD displays. · 美國一間數碼標牌公司要一個後端，管理多分店的電子餐牌。角色要分開：超級管理員、區域、企業和門店。內容要在一個 CMS 裡管理，並即時同步到 IoT 顯示屏。
-
-As the vendor, we took ownership of the backend development for this project. I served as the primary backend engineer, architecting and implementing the NestJS-based API platform to ensure scalability, robust role-based access control, secure and efficient data flows, and reliable high-speed synchronization between the CMS and the digital signage displays. · 後端由我們負責。我是主要後端，用 NestJS 做 API：權限要嚴、資料流要清楚，CMS 改了內容之後，顯示屏要很快跟上。
-
-# My Responsibilities · 我的職責
-
-- Designed and implemented a modular NestJS backend connected to a MySQL database, including entities, repositories, and service layers for all major modules (users, regions, corporates, stores, templates, menus, devices, logs). · 用 NestJS 和 MySQL 做模組化後端，涵蓋用戶、區域、企業、門店、模板、餐牌、裝置和日誌。
-- Built RESTful API endpoints to support CMS operations such as user management, region/corporate/store hierarchy maintenance, template and menu management, device registration, and content operations. · 做 REST API，支援用戶、區域／企業／門店層級、模板、餐牌、裝置登記和內容操作。
-- Implemented role-based access control (RBAC) to strictly enforce permissions for Super Admin, Regional Admin, Corporate Admin, and Store Admin. · 用 RBAC 嚴格分開超級管理員、區域、企業和門店的權限。
-- Developed the backend logic for real-time menu updates, ensuring LCD displays refresh configuration and content within around 10 seconds after any change in the CMS or store control panel. · 做即時更新：CMS 或門店控制台一改，顯示屏大約 10 秒內刷新內容。
-- Implemented time zone–aware data handling, so all date-time values are displayed correctly according to each user’s configured time zone. · 時間按每個用戶設定的時區顯示。
-- Collaborated with the frontend team to define API contracts, validation rules (DTOs), and error formats, ensuring smooth integration with the web-based CMS and control panel. · 跟前端定 API、DTO 驗證和錯誤格式，讓 CMS 和控制台可以接上。
-- Built and optimized database schemas and indexes in MySQL to handle multi-tenant style access across regions, corporates, and stores efficiently. · 設計和優化 MySQL 結構與索引，讓區域、企業和門店的資料查詢夠快。
-- Implemented comprehensive audit logging for CMS user actions, with a 30-day log retention policy to support troubleshooting and compliance. · 記錄 CMS 操作，日誌保留 30 日，方便追查和合規。
-
-# Key Contributions · 主要貢獻
-
-**Multi-Role CMS & Hierarchy Design · 多角色與層級**
-
-- Designed and implemented a multi-level RBAC model (Super, Regional, Corporate, Store Admin) to control access by region, corporate, and store, ensuring each user only sees and manages their own scope. · 做了多層 RBAC，按區域、企業和門店收窄權限，每個用戶只看到自己的範圍。
-- Modeled Region → Corporate → Store hierarchy in MySQL with proper foreign keys and constraints, enabling efficient, secure queries for all CMS operations. · 在 MySQL 裡建了區域、企業、門店的層級和外鍵，查詢可以又快又安全。
-
-**Template, Menu & Content APIs · 模板、餐牌與內容**
-
-- Built NestJS APIs for managing templates, menu boards, and scrolling messages, supporting multiple layouts, margins, and visual properties like “Hot”, “New”, “Sold Out”, and “Deleted”. · 做了模板、餐牌和跑馬燈的 API，支援多種版面、邊距，以及「熱門」「新品」「售罄」「已刪除」這類狀態。
-- Implemented content upload, album-style listing, and Excel/URL-based import workflows to streamline bulk graphic and product management. · 做了上傳、相簿式列表，以及用 Excel 或網址批量匯入圖片和產品。
-
-**Device & Display Control · 裝置與顯示屏**
-
-- Developed device registration and management APIs with MAC-based search, bulk import, and multi-store assignment to support large-scale digital signage deployments. · 做了裝置登記 API，可以按 MAC 搜尋、批量匯入，以及把裝置分到多間門店。
-- Implemented LCD display connection via store code + access code and a lightweight refresh mechanism so updated menus appear on screens within seconds. · 顯示屏用門店代碼加存取碼連上，刷新機制很輕，改完餐牌幾秒內就會出現。
-
-**Audit Logging & Reliability · 審計與穩定**
-
-- Added a centralized action log module capturing key CMS operations with a 30-day retention policy for security and troubleshooting. · 集中記錄關鍵操作，保留 30 日，方便保安和排查。
-- Implemented scheduled background jobs, structured logging, and time zone–aware responses to keep the system maintainable and reliable in production. · 做了排程工作、結構化日誌，以及按時區回應，讓正式環境好維護。
-
+ 
+## Project Overview · 項目概覽
+ 
+A US-based hardware and digital signage solutions provider engaged our company to build a new web application for managing digital menu boards deployed across multiple store locations. The requirements were: several user roles (Super Admin, Regional Admin, Corporate Admin, Store Admin), a unified CMS, and real-time synchronization of menu content to IoT-powered LCD displays. · 美國一間數碼標牌公司委託我們公司，開發一個新的網頁應用，用來管理分佈在多個分店的數碼餐牌。要求包括：多種用戶角色（超級管理員、區域管理員、企業管理員、門店管理員）、一個統一的 CMS，以及即時同步餐牌內容到 IoT 顯示屏。
+ 
+As the vendor, we owned the backend development for this project from scratch. I was the primary backend engineer, architecting and implementing the entire NestJS-based API platform: scalability, role-based access control, secure data flows, and fast synchronization between the CMS and the displays. · 作為供應商，我們由零開始負責這個項目的整個後端開發。我是主要的後端工程師，獨力設計並實作整個以 NestJS 為基礎的 API 平台：包括擴展性、角色權限控制、安全的資料流，以及 CMS 與顯示屏之間的快速同步。
+ 
+## System Overview · 系統概覽
+ 
+The CMS and store control panel, built by the frontend team, talk to a NestJS API backed by MySQL. The database models a Region → Corporate → Store hierarchy. Each LCD display loads a public frontend page, which calls the API using a store code and access code to pull the latest content. · 由前端團隊開發的 CMS 和門店控制台，透過 NestJS API 與 MySQL 溝通。資料庫建模了區域（Region）→ 企業（Corporate）→ 門店（Store）的層級結構。每個 LCD 顯示屏載入一個公開的前端頁面，該頁面以門店代碼和存取碼呼叫 API，拉取最新內容。
+ 
+```mermaid
+flowchart LR
+    U["CMS & store control panel<br/>CMS 與門店控制台<br/>(frontend team 前端團隊)"] -- "REST API" --> A["NestJS backend<br/>NestJS 後端"]
+    A --> DB[("MySQL<br/>Region → Corporate → Store")]
+    L["LCD displays<br/>LCD 顯示屏"] --> P["Public frontend page<br/>公開前端頁面<br/>(Next.js)"]
+    P -- "store code + access code<br/>門店代碼＋存取碼" --> A
+    P -. "refresh within ~10s<br/>約 10 秒內刷新" .-> L
+```
+ 
+## Key Contributions · 主要貢獻
+ 
+### Multi-Role Access and Hierarchy Design · 多角色權限與層級設計
+ 
+With four admin levels, the hard part was making sure each role sees and manages only its own scope, and that this scoping is enforced consistently across every endpoint rather than checked ad hoc. I designed a multi-level RBAC model (Super, Regional, Corporate, Store Admin) and modeled the Region → Corporate → Store hierarchy in MySQL with proper foreign keys and constraints, so access scoping and queries stay both efficient and secure as the hierarchy grows. · 由於有四層管理員角色，難點在於確保每個角色只能查看和管理自己的範圍，而且這個範圍限制要在每一個 API 端點都一致地執行，而不是臨時逐個檢查。我設計了多層 RBAC 模型（超級、區域、企業、門店管理員），並在 MySQL 中建立區域→企業→門店的層級結構，配合外鍵和約束，令權限範圍限制和查詢在層級增長時仍然保持高效和安全。
+ 
+### Template, Menu and Content APIs · 模板、餐牌與內容 API
+ 
+Menu boards needed to support varied layouts and states ("Hot", "New", "Sold Out", "Deleted"), and content often needed to be updated in bulk rather than one item at a time. I built NestJS APIs for templates, menu boards, and scrolling messages, along with content upload, album-style listing, and Excel/URL-based import workflows, so store operators could manage large product catalogues without updating items individually. · 餐牌需要支援多種版面和狀態（「熱門」「新品」「售罄」「已刪除」），而且內容經常需要批量更新，而不是逐項處理。我為模板、餐牌和跑馬燈做了 NestJS API，並加入內容上傳、相簿式列表，以及用 Excel 或網址批量匯入的流程，讓門店營運人員可以管理龐大的產品目錄，而不用逐項更新。
+ 
+### Device Registration and Low-Latency Display Sync · 裝置登記與低延遲顯示同步
+ 
+Keeping many displays, across many stores, in sync without expensive push infrastructure was the main technical challenge here. I built device registration and management APIs with MAC-based search, bulk import, and multi-store assignment. Each display loads a public frontend page that calls the API using a store code and access code, and I implemented a lightweight refresh mechanism on that page so an updated menu appears on screen within about 10 seconds of a change in the CMS. · 這裡最大的技術挑戰，是在沒有昂貴推送基建的情況下，令分佈在多間門店的大量顯示屏保持同步。我做了裝置登記和管理 API，支援按 MAC 地址搜尋、批量匯入，以及把裝置分配到多間門店。每個顯示屏會載入一個公開的前端頁面，該頁面以門店代碼和存取碼呼叫 API，而我在這個頁面上實作了一套輕量的刷新機制，令 CMS 的改動在約 10 秒內就會反映到顯示屏上。
+ 
+### Audit Logging and Production Reliability · 審計記錄與正式環境穩定性
+ 
+For a system multiple admin levels can change, traceability matters as much as the features themselves. I added a centralized action log module with a 30-day retention policy, backed by scheduled background jobs, and made all date-time values time zone–aware so they display correctly for each user regardless of location. · 對於一個可以由多層管理員改動的系統，可追溯性和功能本身同樣重要。我加入了一個集中式的操作記錄模組，配合 30 日的保留政策，由排程背景工作支援，並令所有日期時間值都具備時區感知，無論用戶身處哪個時區都能正確顯示。
+ 
 ## Technical Skills Demonstrated · 用到的技術
-
-- Backend Development: NestJS module design, controllers, services, providers, guards, interceptors, DTO validation, Swagger/OpenAPI documentation. · 後端：NestJS 模組、controller、service、guard、interceptor、DTO 驗證，以及 Swagger／OpenAPI。
-- Database: MySQL schema design, relational modeling (Region/Corporate/Store hierarchy), indexing strategy, and query optimization for multi-tenant-style access patterns. · 資料庫：MySQL 結構、區域／企業／門店層級、索引，以及多分店查詢優化。
-- Security & RBAC: JWT-based authentication, role-based access control for complex admin hierarchies, and scoped data access controls. · 安全：JWT 登入、多層管理員的 RBAC，以及按範圍限制資料。
-- Digital Signage & Real-Time Updates: Backend support for digital signage, content publishing flows, and low-latency update patterns for LCD displays in a multi-location environment. · 數碼標牌：內容發布，以及多分店顯示屏的低延遲更新。
-- Bulk Operations & Integrations: Excel import/export handling, URL-based asset ingestion, and batch processing on the backend. · 批量：Excel 匯入匯出、用網址拉素材，以及後台批次處理。
-- Maintainability: Structured logging, audit trails, background jobs for retention policies, and clear separation of concerns within the NestJS codebase. · 可維護：結構化日誌、審計、保留期的背景工作，以及 NestJS 裡清楚的職責劃分。
+ 
+- **NestJS** architecture: modules, controllers, services, guards, interceptors, DTO validation, and Swagger/OpenAPI documentation. · **NestJS** 架構：模組、controller、service、guard、interceptor、DTO 驗證，以及 Swagger／OpenAPI 文件。
+- **MySQL** schema design and query optimization for a multi-level hierarchy with tenant-style access scoping. · **MySQL** 結構設計和查詢優化，支援多層級、租戶式的權限範圍限制。
+- **JWT**-based authentication and RBAC for a complex, multi-level admin hierarchy. · 以 **JWT** 作身份驗證，並為多層管理員架構做 RBAC。
+- Low-latency content synchronization patterns for IoT-connected displays. · 為 IoT 顯示屏設計低延遲的內容同步機制。
+- Bulk data operations: Excel/URL-based import and batch processing. · 批量資料操作：以 Excel／網址匯入，以及批次處理。
+- Structured logging, audit trails, and scheduled jobs for production maintainability. · 結構化日誌、審計記錄，以及用於正式環境維護的排程工作。
+ 
+## Related Reading · 相關文章
+ 
+Looking back with what I know now, this kind of backend would sit better on serverless infrastructure. · 以現在的我回頭看，這類後端用 Serverless 基建會更合適。
+ 
+<LinkButton path="/blog/digital-signage-serverless-migration-plan" label="Read the serverless migration plan · 閱讀 Serverless 遷移方案" />
+ 
