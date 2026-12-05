@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import {
   getProjectBySlug,
@@ -7,7 +8,7 @@ import {
 } from "@/lib/projects";
 import { extractHeadings } from "@/lib/blog";
 import { pickBilingual } from "@/lib/blog-lang";
-import { localizedPath, type SiteLocale } from "@/lib/locale";
+import { localeFromPath, localizedPath, type SiteLocale } from "@/lib/locale";
 import { createPageMetadata } from "@/lib/site";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { createMDXComponents } from "@/components/mdx-components";
@@ -78,11 +79,14 @@ export default async function ProjectPage({ params }: PageProps) {
   const headings = extractHeadings(project.content);
   const description = getProjectDescription(project);
   const { title, tags } = project.metadata;
+  const pathname = (await headers()).get("x-pathname") ?? `/en/projects/${slug}`;
+  const locale = localeFromPath(pathname);
 
   return (
     <PageFrame
       rail={
         <SiteRail
+          backHref={localizedPath(locale, "/projects")}
           secondary={
             <ArticleAside
               title={title}

@@ -19,11 +19,16 @@ export function HomeRail({
   projectCount,
   secondary,
   hideSecondaryOnMobile = false,
+  backHref,
+  backLabel,
 }: {
   noteCount?: number;
   projectCount?: number;
   secondary?: ReactNode;
   hideSecondaryOnMobile?: boolean;
+  /** Where the back link in the secondary rail goes. Defaults to the home page. */
+  backHref?: string;
+  backLabel?: string;
 }) {
   const pathname = usePathname();
   const locale = localeFromPath(pathname);
@@ -65,10 +70,10 @@ export function HomeRail({
         {secondary ? (
           <>
             <Link
-              href={localizedPath(locale, "/")}
+              href={backHref ?? localizedPath(locale, "/")}
               className="text-sm text-subdued transition-colors hover:text-ink"
             >
-              {locale === "hk" ? "返回" : "Back"}
+              {backLabel ?? (locale === "hk" ? "返回" : "Back")}
             </Link>
             {secondary}
           </>
