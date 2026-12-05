@@ -1,47 +1,70 @@
 ---
-
-title: Self-Hosted Gitlab Deployment | 自託管 GitLab
-description: "Fully self-hosted GitLab migration on Docker and EC2 after official service restrictions, including CI/CD pipeline design and automated backup strategies. · 官方服務受限後，用 Docker 與 EC2 自託管 GitLab，並設計 CI／CD 與自動備份。"
-tags: Gitlab, Docker, EC2
+ 
+title: Self-Hosted GitLab Deployment | 自託管 GitLab
+description: "Migrated the company's GitLab to a self-hosted setup on a physical Mac Mini after GitLab's official service was restricted in Hong Kong, adding Docker, a CI runner, and an S3 backup strategy to keep it reliable. · GitLab 官方服務在香港受限後，把公司的 GitLab 遷到自託管的實體 Mac Mini，並加入 Docker、CI Runner 和 S3 備份策略以維持可靠性。"
+tags: GitLab, Docker, Nginx, Self-Hosted, CI/CD
 startDate: Early 2025
 endDate: Early 2025
 sorting: 30
 cover: /projects/covers/project_6_cover.webp
-
+ 
 ---
-
-# Project Background · 項目背景
-
-Our company relied on Gitlab for source code hosting, but after Gitlab’s official service was banned in Hong Kong, the vendor recommended switching to a local hosting provider. However, we wanted to avoid recurring hosting costs, so the decision was made to roll out a fully self-hosted Gitlab solution. I was given full technical ownership of this migration. · 公司用 GitLab 放程式碼。官方服務在香港受限後，供應商建議改用本地託管。我們不想再付持續的託管費，所以決定自己架一套 GitLab。這次遷移的技術由我負責。
-
-# My Responsibilities · 我的職責
-
-- Conducted detailed research and designed a robust, production-grade self-hosted Gitlab infrastructure using Docker, including both the Gitlab server and CI Runner. · 研究和設計可上線的自託管 GitLab，用 Docker 跑伺服器和 CI Runner。
-- Led the setup and configuration of the Gitlab Runner to enable seamless, automated CI/CD pipelines for the team. · 架設和設定 GitLab Runner，讓團隊可以自動跑 CI／CD。
-- Developed custom CI/CD workflows tailored to our company’s requirements, encompassing code build, automated testing, and deployment. · 按公司需要寫 CI／CD，涵蓋建置、自動測試和部署。
-- Engineered a comprehensive backup strategy, leveraging Amazon EC2 both as the primary Gitlab server and for resilient backup storage. · 設計備份：EC2 既是 GitLab 主機，也用來放備份。
-- Continuously monitored and maintained the Gitlab environment to ensure high reliability and system uptime. · 持續監察和維護，讓 GitLab 保持可用。
-- Authored thorough documentation for installation, configuration, and ongoing maintenance, ensuring operational continuity and smooth handover within the team. · 寫了安裝、設定和維護文件，方便團隊交接。
-
-# Key Contributions · 主要貢獻
-
-- **Docker-Based Gitlab Deployment · 用 Docker 部署 GitLab**
-  - Integrated official Gitlab Docker containers, implemented persistent storage and an external backup plan for enterprise-grade resilience. · 用官方 GitLab Docker 映像，做了持久儲存和外部備份。
-  - Designed custom firewall rules and port forwarding strategies to address the unstable and restrictive local (HK) network environment. · 按香港本地不穩、限制較多的網絡，設計防火牆和端口轉發。
-
-- **CI Runner Provisioning and Automated Workflow Design · CI Runner 與自動化流程**
-  - Deployed and configured Gitlab Runner clusters to support scalable, multi-project CI pipelines. · 部署和設定 GitLab Runner，支援多個項目的 CI。
-  - Collaborated with engineering stakeholders to architect and optimize pipeline YAMLs, enabling reliable, automated, and consistent DevOps processes across projects. · 跟工程同事設計和整理 pipeline YAML，讓各項目的建置和部署一致。
-
-- **Backup Strategy and Disaster Recovery Workflows · 備份與還原**
-  - Implemented scheduled automated backups of Gitlab repositories, metadata, and build artifacts. · 排程備份倉庫、元資料和建置產物。
-  - Leveraged AWS S3/EC2 storage for daily/weekly backup automation, ensuring robust disaster recovery capabilities. · 用 S3 和 EC2 做每日或每週備份，以便出事時還原。
-  - Prepared fully-documented procedures for backup execution and rapid restoration, safeguarding critical IP. · 寫清楚怎樣備份和怎樣盡快還原，保護程式碼。
-
+ 
+## Project Overview · 項目概覽
+ 
+The company relied on GitLab for source code hosting. After GitLab's official service was restricted in Hong Kong, GitLab offered either a self-hosted option or staying on GitLab through a paid subscription. I was not part of that discussion; it was decided elsewhere in the company, driven by not wanting to keep paying a recurring subscription fee, that GitLab would be self-hosted on a physical Mac Mini, and the migration was assigned to me. · 公司一直用 GitLab 放程式碼。GitLab 官方服務在香港受限後，GitLab 提供了兩個選擇：自行託管，或者繼續使用 GitLab 但須支付訂閱費用。這個討論並非由我參與，而是公司內部討論後的結果：出於不想持續支付訂閱費用的考量，公司決定自行在一台實體 Mac Mini 上架設 GitLab，並把這次遷移交給我負責。
+ 
+This was not my call, and not a decision I agreed with, but it was the direction I was given, so I focused on making the setup as reliable as I reasonably could within it: backups, security, and aiming for 99.9% uptime on a single physical machine. · 這個決定並非由我做出，我亦不認同使用實體機的做法，但既然方向已經確定，我便專注在這個前提下盡量做到可靠：備份、安全性，以及在單一實體機上追求 99.9% 的上線率。
+ 
+## System Overview · 系統概覽
+ 
+GitLab and the CI runner run as Docker containers on the Mac Mini. Nginx sits in front as the public-facing reverse proxy, and backups are pushed out to S3 rather than kept only on the same machine. · GitLab 和 CI Runner 以 Docker 容器形式運行在 Mac Mini 上。Nginx 置於最前端作為對外的反向代理，備份則推送至 S3，而非只保留在同一台機器上。
+ 
+```mermaid
+flowchart LR
+    D["Developers<br/>開發人員"] --> N["Nginx<br/>reverse proxy 反向代理"]
+    subgraph M["Mac Mini (self-hosted · 自託管)"]
+        N --> G["GitLab<br/>Docker container 容器"]
+        G --> R["CI Runner<br/>Docker container 容器"]
+    end
+    G -. "scheduled backups<br/>排程備份" .-> S3[("S3")]
+```
+ 
+## Key Contributions · 主要貢獻
+ 
+### Docker-Based GitLab Deployment · 用 Docker 部署 GitLab
+ 
+I set up GitLab using the official Docker image on the Mac Mini, with persistent storage so data survives a container restart. Since the machine is physically hosted in Hong Kong, where the network can be unstable and more restricted, I also set up Nginx as a public-facing reverse proxy in front of GitLab, with firewall rules and port forwarding tuned for that environment. · 我使用官方 Docker 映像在 Mac Mini 上架設 GitLab，並做了持久儲存，使容器重啟後資料不會遺失。由於機器實體置於香港，網絡環境較不穩定、限制也較多，我亦加入 Nginx 作為對外的反向代理置於 GitLab 之前，並按此環境調整防火牆規則和端口轉發。
+ 
+### CI Runner for Pipelines · CI Runner 與流程自動化
+ 
+I set up a GitLab Runner as a worker to run the team's CI/CD pipelines, so builds, tests, and deployments run automatically instead of manually. · 我設置了一個 GitLab Runner 作為 worker，負責運行團隊的 CI／CD pipeline，使建置、測試和部署可以自動執行，不需手動處理。
+ 
+### Backup Strategy on a Single Machine · 單一機器上的備份策略
+ 
+Hosting on one physical machine instead of managed cloud infrastructure meant the backup strategy had to do more work to cover for it. I set up scheduled backups of the GitLab repositories and data to S3, so the code and history do not depend solely on the Mac Mini staying healthy. · 以一台實體機取代受管理的雲端基建，意味著備份策略必須承擔更多責任。我設置了排程備份，將 GitLab 的倉庫和資料備份至 S3，使程式碼和歷史紀錄不必只依賴 Mac Mini 本身維持正常。
+ 
+## Trade-offs of This Setup · 這套方案的局限
+ 
+Hosting everything on one physical machine comes with real limits, and I want to be upfront about them rather than only describe what I built around them. · 把所有東西都放在同一台實體機上，本身就有實在的局限，我想坦白講出這些局限，而不是只描述我在旁邊做了什麼補救。
+ 
+- **The CI runner and GitLab compete for the same resources.** The GitLab server and the CI runner run as containers on the same Mac Mini. When the runner is under heavy load (for example, several pipelines running at once), it can consume a large share of CPU and RAM, which slows down GitLab itself for everyone else using it at the same time. · **CI Runner 和 GitLab 爭用同一組資源。** GitLab 伺服器和 CI Runner 都以容器形式跑在同一台 Mac Mini 上。當 Runner 負載重（例如同時有多條 pipeline 在跑）時，可能會佔用大量 CPU 和 RAM，拖慢 GitLab 本身，影響同一時間使用它的其他人。
+- **Single point of failure, with no managed redundancy.** If the Mac Mini's hardware fails, or there is a power or network outage at its physical location, GitLab goes down entirely, and there is no automatic failover the way a managed or cloud-hosted setup would provide. · **單點故障，沒有受管理的冗餘。** 如果 Mac Mini 的硬體出問題，或者其所在位置斷電或斷網，GitLab 就會整個停擺，也沒有受管理或雲端方案那種自動容錯。
+- **Recovery depends entirely on the backup, and takes real time.** Because there is no standby server, recovering from a serious failure means restoring from the S3 backup onto new or repaired hardware, which takes longer than a managed service's failover. · **還原完全依賴備份，而且需要實際時間。** 因為沒有備用伺服器，一旦發生嚴重故障，就要從 S3 備份還原到新的或已修復的硬件上，所需時間遠比受管理服務的容錯長。
+- **Patching and OS maintenance are manual.** Unlike a managed GitLab offering, security patches, OS updates, and Docker/GitLab version upgrades all have to be tracked and applied by hand. · **補丁和系統維護靠人手。** 跟受管理的 GitLab 方案不同，安全補丁、系統更新，以及 Docker／GitLab 版本升級都要人手追蹤和執行。
+- **Scaling means buying more hardware.** If the team or its CI workload grows, the response is a bigger or additional physical machine, not a configuration change. · **擴展就要買更多硬件。** 如果團隊或 CI 負載增長，應對方法是買一台更大或額外的實體機，而不是改個設定就能解決。
+ 
 ## Technical Skills Demonstrated · 用到的技術
-
-- Advanced Docker orchestration for scalable, fully-customized Gitlab environments · 用 Docker 編排可按需要調整的 GitLab 環境
-- Expert configuration and operational management of Gitlab Runners, delivering CI/CD automation at team and org scale · 設定和運維 GitLab Runner，讓團隊的 CI／CD 自動跑
-- EC2 infrastructure provisioning and automation, including integration with S3/EC2 for comprehensive backup and DR solutions · 在 EC2 上架設，並用 S3／EC2 做備份和災難還原
-- Authoring of maintainable pipeline YAMLs, custom backup scripts, and monitoring automation to ensure service reliability · 撰寫可維護的 pipeline、備份腳本和監察
-- End-to-end system documentation and knowledge sharing to guarantee sustainable team operations · 寫完整文件，讓團隊可以自己接手
+ 
+- Running **GitLab** and a CI runner as **Docker** containers on self-hosted, non-cloud infrastructure. · 用 **Docker** 容器在自託管、非雲端的基建上運行 **GitLab** 和 CI runner。
+- **Nginx** as a reverse proxy, with firewall and port configuration for a restrictive local network. · 用 **Nginx** 作反向代理，並為受限的本地網絡設定防火牆和端口。
+- CI/CD pipeline setup with a GitLab Runner worker. · 用 GitLab Runner worker 設置 CI/CD pipeline。
+- Backup design using **S3**, to reduce single-machine risk. · 用 **S3** 設計備份，降低單一機器的風險。
+- Operating within a decision outside my control, and still delivering a reliable result. · 在一個並非由我決定的方向下，仍然交付出可靠的結果。
+ 
+## Related Reading · 相關文章
+ 
+I later wrote up how I would improve this setup, comparing it with managed alternatives such as Azure DevOps. · 我其後寫了一篇文章，討論如何改善這套方案，並與 Azure DevOps 等受管理方案作比較。
+ 
+<LinkButton path="/blog/gitlab-self-hosting-improvement-plan" label="Read the improvement plan · 閱讀改善方案" />
+ 

@@ -1,0 +1,54 @@
+---
+title: Rethinking a Self-Hosted GitLab on a Mac Mini | 重新思考用 Mac Mini 自託管 GitLab
+date: 2026-12-05
+tags: Project Revamp, GitLab, Docker, Azure DevOps, CI/CD, Infrastructure, 基礎設施
+---
+
+This is a follow-up to a project where I migrated our GitLab to a self-hosted setup on a physical Mac Mini, a decision made to avoid a recurring subscription fee after GitLab's official service was restricted in Hong Kong. The decision itself was not mine, and I was not part of that discussion, but I want to think through its trade-offs honestly and what I would do differently given the choice. · 這是一篇跟進文章，延續我早前把公司 GitLab 遷到實體 Mac Mini 自託管的項目。這個決定是為了避免持續支付訂閱費，起因是 GitLab 官方服務在香港受限。這個決定並非由我做出，我也沒有參與那次討論，但我想坦白想清楚它的局限，以及如果由我選擇，我會怎樣做。
+
+**In short:** running GitLab and its CI runner on the same physical machine creates a resource conflict and a single point of failure that no amount of backup strategy fully solves. If the goal is genuinely to avoid cost, a small managed CI/CD service such as Azure DevOps, or at minimum separating the runner from the GitLab server onto different hardware, addresses the core problem instead of working around it. · **簡單講：** 把 GitLab 和它的 CI Runner 放在同一台實體機上，會造成資源爭用和單點故障，而這不是靠備份策略就能完全解決的。如果目標真的是為了節省成本，一個小型的受管理 CI/CD 服務（例如 Azure DevOps），或者最起碼把 Runner 和 GitLab 伺服器分開放在不同硬件上，才是真正解決問題，而不是在問題旁邊做補救。
+
+## Where the current setup breaks · 現有方案哪裡出問題
+
+```mermaid
+flowchart LR
+    D["Developers<br/>開發人員"] --> N["Nginx<br/>反向代理"]
+    subgraph M["Mac Mini<br/>single physical machine 單一實體機"]
+        N --> G["GitLab<br/>容器"]
+        G --> R["CI Runner<br/>容器"]
+    end
+    G -. "backups 備份" .-> S3[("S3")]
+```
+
+- **The runner and GitLab compete for the same CPU and RAM.** A heavy CI load slows down GitLab itself for everyone using it at the same time. · **Runner 和 GitLab 爭用同一組 CPU 和 RAM。** CI 負載重時，會拖慢 GitLab 本身，影響同一時間使用它的所有人。
+- **One machine, one failure.** A hardware fault, or a power or network outage at its location, takes GitLab down entirely, with no automatic failover. · **一台機器，一個故障點。** 硬件故障，或者所在位置斷電斷網，GitLab 就會整個停擺，沒有自動容錯。
+- **Recovery takes real time.** Without a standby server, recovering means restoring the S3 backup onto new or repaired hardware. · **還原需要實際時間。** 沒有備用伺服器，還原就要把 S3 備份還原到新的或已修復的硬件上。
+- **Patching and upgrades are manual.** OS updates, security patches, and GitLab/Docker version upgrades all depend on someone remembering to do them. · **補丁和升級靠人手。** 系統更新、安全補丁，以及 GitLab／Docker 版本升級，全部依賴有人記得去做。
+- **Scaling means buying hardware.** More CI load or a bigger team means a bigger or additional physical machine, not a configuration change. · **擴展就要買硬件。** CI 負載增加或團隊變大，應對方法是買一台更大或額外的實體機，而不是改設定。
+
+None of this means the original decision was unreasonable on its own terms — it did remove a recurring subscription fee. But it traded that fee for operational risk and my own time spent on backups, monitoring, and eventually recovery, which also has a cost. · 這不代表原本的決定在其考慮範圍內不合理——它確實省下了持續的訂閱費用。但它是用運作上的風險，以及我花在備份、監察，乃至日後還原上的時間，去換取這筆費用，而這些時間同樣是成本。
+
+## What I would consider instead · 我會考慮的替代方案
+
+<Table
+  caption={{ en: "Options compared", zh: "方案比較" }}
+  columns={[
+    { key: "option", header: { en: "Option", zh: "方案" } },
+    { key: "pro", header: { en: "Strength", zh: "優點" } },
+    { key: "con", header: { en: "Weakness", zh: "缺點" } },
+  ]}
+  data={[
+    { option: { en: "Keep GitLab, separate the runner", zh: "保留 GitLab，分開 Runner" }, pro: { en: "Cheapest fix; removes the resource conflict with a second machine or a cloud VM just for the runner", zh: "成本最低的修正；用第二台機器或一台雲端 VM 專門跑 Runner，就能解決資源爭用" }, con: { en: "Still one point of failure for GitLab itself, and still manual patching", zh: "GitLab 本身仍是單點故障，補丁仍要人手處理" } },
+    { option: { en: "Azure DevOps (or GitHub, Bitbucket)", zh: "Azure DevOps（或 GitHub、Bitbucket）" }, pro: { en: "Managed hosting, managed CI runners, built-in redundancy, no hardware to maintain", zh: "託管主機、託管 CI Runner、內建冗餘，不用自己維護硬件" }, con: { en: "A recurring fee returns, and existing GitLab-specific CI config needs migrating", zh: "會重新出現持續費用，而且現有 GitLab 專屬的 CI 設定需要遷移" } },
+    { option: { en: "Self-host on a cloud VM instead of a Mac Mini", zh: "改用雲端 VM 自託管，而非 Mac Mini" }, pro: { en: "Keeps the no-subscription goal, but adds provider-level backups, snapshots, and easier scaling", zh: "維持不用訂閱費的目標，但多了供應商級別的備份、快照，擴展也更容易" }, con: { en: "A small recurring compute cost, still self-managed patching", zh: "仍有小額的持續運算費用，補丁仍要自己管理" } },
+  ]}
+/>
+
+If avoiding any recurring fee is a hard requirement, separating the runner onto its own machine is the smallest change that removes the most serious problem, the resource conflict, without reopening the cost discussion. If the team is open to a small recurring cost in exchange for less operational risk, Azure DevOps or a cloud VM are both worth presenting as options. · 如果「完全不要任何持續費用」是硬性要求，那麼把 Runner 分開放到自己的機器上，是改動最小、卻能解決最嚴重問題（資源爭用）的做法，而且不用重新打開成本的討論。如果團隊願意接受小額持續費用，以換取更低的運作風險，Azure DevOps 或雲端 VM 都值得作為方案提出。
+
+## Summary · 總結
+
+- The resource conflict between GitLab and its CI runner is the most serious issue, and it is solvable on its own without changing the whole setup. · GitLab 和它的 CI Runner 之間的資源爭用是最嚴重的問題，而這個問題本身是可以單獨解決的，不需要改動整套方案。
+- The single point of failure and manual maintenance are real costs of this setup, even though they are not a recurring invoice. · 單點故障和人手維護，都是這套方案的真實成本，即使它們不是一張持續的帳單。
+- A managed service such as Azure DevOps removes these risks at the price of a recurring fee; a cloud VM is a middle ground; separating the runner is the cheapest partial fix. · 像 Azure DevOps 這類受管理服務，可以用持續費用換取消除這些風險；雲端 VM 是折衷方案；分開 Runner 則是成本最低的局部修正。
+- Given the choice, I would raise this trade-off before committing to a single physical machine, rather than after. · 如果由我選擇，我會在落實用單一實體機之前，而不是之後，先提出這個取捨。

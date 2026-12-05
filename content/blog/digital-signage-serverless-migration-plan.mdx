@@ -1,0 +1,142 @@
+---
+title: Moving the Digital Signage Backend to a Serverless Stack | 將數碼標牌後端遷移到 Serverless 架構
+date: 2026-12-06
+tags: Project Revamp, NestJS, Hono, Next.js, OpenNext, Lambda, DynamoDB, Serverless
+---
+
+This is a follow-up to a project where I built the backend for a multi-location digital signage CMS: NestJS on a long-lived server, MySQL for storage. The question here: if I rebuilt it today, would a serverless stack be a better fit, and what would actually have to change? · 這是一篇跟進文章，延續我早前建置的多分店數碼標牌 CMS 後端：NestJS 運行於長駐伺服器上，以 MySQL 作為儲存。本文想回答的問題是：如果今天重新建置，Serverless 架構是否更合適？實際上又需要改動什麼？
+
+The assumption throughout: traffic is bursty (displays poll on a schedule, admins edit content occasionally), not constant, which is exactly the shape serverless pricing rewards. · 全文的假設是：流量屬於陣發性（顯示屏按排程輪詢，管理員偶爾編輯內容），而非持續性，這正是 Serverless 計費模式最有利的流量形態。
+
+**In short:** NestJS's dependency-injection container fights Lambda's cold-start model; Hono doesn't. Swap Next.js onto Lambda via OpenNext, the API onto Hono on Lambda, and MySQL for DynamoDB, and the whole platform runs serverless with no idle cost. The real work is not the framework swap — it's redesigning the Region → Corporate → Store hierarchy as DynamoDB access patterns instead of relational joins. · **簡而言之：** NestJS 的依賴注入容器與 Lambda 的冷啟動模式存在衝突，Hono 則沒有這個問題。將 Next.js 透過 OpenNext 部署到 Lambda、API 改用 Hono on Lambda、MySQL 改用 DynamoDB，整個平台即可以零閒置成本的方式以 Serverless 運行。真正需要花工夫的，並非框架的替換，而是將區域→企業→門店的層級結構，由關聯式 join 重新設計為 DynamoDB 的查詢模式。
+
+## Starting point: where the current setup breaks · 起點：現有架構的問題
+
+```mermaid
+flowchart TB
+    U["Users & LCD displays<br/>用戶與 LCD 顯示屏"] --> LB["Load balancer<br/>負載平衡器"]
+    LB --> N1["NestJS server<br/>長駐進程"]
+    N1 --> DB[("MySQL")]
+```
+
+- **Always-on cost.** The server and database run 24/7 even though displays mostly just poll for content, so most of the capacity sits idle outside business hours. · **常開成本。** 伺服器與資料庫全天候運行，但顯示屏大部分時間只是輪詢內容，因此大部分容量在非辦公時間都處於閒置狀態。
+- **NestJS doesn't fit Lambda.** It can technically run on Lambda wrapped through something like `serverless-express`, but it was not designed for it: its DI container has to rebuild the whole module graph on every cold start, adding latency on top of Lambda's own cold-start cost. This is a well-known pain point, not a one-off issue. · **NestJS 不適合 Lambda。** 技術上可以透過類似 `serverless-express` 的方式包裝後運行於 Lambda，但其設計本身並非為此而生：DI 容器需要在每次冷啟動時重建整個模組圖，在 Lambda 本身的冷啟動成本之上再增加延遲。這是業界普遍已知的痛點，並非個別情況。
+- **Scaling is manual.** A traffic spike (a new store rollout, a campaign push) means scaling the server fleet by hand, not automatically per request. · **擴容依賴人手。** 流量高峰（例如新門店開業、推廣活動）需要人手調整伺服器數量，而非按請求自動擴展。
+
+The problems are architectural, not a NestJS-specific flaw — any long-lived-process framework would have the same idle-cost and scaling issue on a traditional server. · 這些問題屬於架構性問題，並非 NestJS 特有的缺陷——任何長駐進程的框架，在傳統伺服器上都會面臨同樣的閒置成本與擴容問題。
+
+## The core idea · 核心想法
+
+Replace the long-lived process with functions that only run, and only cost money, when a request actually arrives: Hono on Lambda for the API, Next.js via OpenNext on Lambda for the frontend, DynamoDB for storage. Hono ships an official Lambda adapter (`hono/aws-lambda`) that converts an API Gateway event directly into a Hono request with almost no framework overhead on cold start — the specific property NestJS lacks. · 以「只在請求到達時才運行、才產生費用」的函式，取代長駐進程：API 使用 Hono on Lambda，前端使用經 OpenNext 部署的 Next.js on Lambda，儲存使用 DynamoDB。Hono 提供官方的 Lambda adapter（`hono/aws-lambda`），可以直接將 API Gateway 事件轉換為 Hono 請求，冷啟動時幾乎沒有額外的框架開銷——這正是 NestJS 所欠缺的特性。
+
+## Where it ends up: the target architecture · 最終架構
+
+```mermaid
+flowchart TB
+    U["Users & LCD displays<br/>用戶與 LCD 顯示屏"] --> CF["CloudFront<br/>CDN"]
+    CF --> N["Next.js<br/>via OpenNext<br/>Lambda"]
+    CF --> AG["API Gateway"]
+    AG -- "verify JWT<br/>驗證 JWT" --> AU["Hono auth API<br/>Lambda"]
+    AU --> ADDB[("DynamoDB<br/>auth table")]
+    AG --> H["Hono API<br/>Lambda"]
+    H --> DDB[("DynamoDB")]
+```
+
+- **No idle cost.** Every piece scales to zero between requests and to many concurrent executions during a spike, without manual intervention. · **沒有閒置成本。** 每個組件在沒有請求時可縮減至零，在高峰時又能自動擴展至多個並行執行個體，無需人手介入。
+- **CloudFront as the single entry point** for both the display/admin frontend and the API, giving one place to apply caching and WAF rules. · **CloudFront 作為單一入口**，同時服務前端與 API，方便在同一處套用快取與 WAF 規則。
+
+## Why Hono and DynamoDB, and not something else · 為什麼選擇 Hono 與 DynamoDB，而非其他方案
+
+<Table
+  caption={{ en: "Framework and storage options compared", zh: "框架與儲存方案比較" }}
+  columns={[
+    { key: "option", header: { en: "Option", zh: "方案" } },
+    { key: "pro", header: { en: "Strength", zh: "優點" } },
+    { key: "con", header: { en: "Weakness", zh: "缺點" } },
+  ]}
+  data={[
+    { option: { en: "NestJS on Lambda (serverless-express)", zh: "NestJS on Lambda（serverless-express）" }, pro: { en: "No rewrite of existing code", zh: "不需重寫現有程式碼" }, con: { en: "DI container rebuilds every cold start", zh: "DI 容器每次冷啟動都需要重建" } },
+    { option: { en: "Plain Express on Lambda", zh: "純 Express on Lambda" }, pro: { en: "Familiar, large ecosystem", zh: "熟悉、生態成熟" }, con: { en: "No official Lambda adapter; more glue code than Hono", zh: "沒有官方 Lambda adapter，所需的膠水程式碼比 Hono 多" } },
+    { option: { en: "Hono on Lambda", zh: "Hono on Lambda" }, pro: { en: "Official adapter, near-zero cold-start overhead", zh: "官方 adapter，冷啟動額外開銷接近零" }, con: { en: "Smaller ecosystem than Express/Nest, team has to learn it", zh: "生態比 Express/Nest 小，團隊需要重新學習" } },
+    { option: { en: "Keep MySQL (RDS / Aurora Serverless)", zh: "維持 MySQL（RDS／Aurora Serverless）" }, pro: { en: "No data-model rewrite", zh: "不需重寫資料模型" }, con: { en: "Still needs a VPC and connection pooling from Lambda, which adds cold-start latency of its own", zh: "仍需要 VPC 與連線池處理 Lambda 的連線，本身亦會增加冷啟動延遲" } },
+    { option: { en: "DynamoDB", zh: "DynamoDB" }, pro: { en: "No VPC needed, scales automatically, pay-per-request pricing matches bursty traffic", zh: "不需 VPC、自動擴展、按請求計費貼合陣發流量" }, con: { en: "Relational hierarchy must be redesigned around access patterns", zh: "關聯式層級結構需要圍繞查詢模式重新設計" } },
+  ]}
+/>
+
+The framework swap (Express/Nest → Hono) is low-risk and reversible — Hono's routing is Express-like enough that another Lambda-friendly framework could replace it later without touching the data layer. The storage swap (MySQL → DynamoDB) is the one-way decision: once the hierarchy is remodeled as DynamoDB items, moving back means another remodel. · 框架替換（Express/Nest → Hono）風險較低且可逆——Hono 的路由寫法與 Express 相近，日後亦可替換為另一個對 Lambda 友善的框架，而不影響資料層。儲存替換（MySQL → DynamoDB）則是單向的決定：一旦層級結構被重新建模為 DynamoDB 項目，若要改回原狀，便需要再進行一次重新建模。
+
+## What has to change to implement it · 實作前需要處理的事項
+
+- **Data model.** The current MySQL schema models Region → Corporate → Store with foreign keys, and RBAC scoping relies on joining across tables. DynamoDB rewards designing around specific access patterns, often in a single table, instead of modeling entities first and querying flexibly after. Concretely: how does a Store Admin's "everything in my store" query run without a join; how does a Regional Admin's query that used to span multiple joined tables run instead; how are audit logs and content, which have their own access patterns, modeled alongside the hierarchy. This is a design exercise worth doing on paper before any code moves. · **資料模型。** 現有的 MySQL 結構以外鍵將區域→企業→門店建模，RBAC 的權限範圍限制依賴跨表 join。DynamoDB 的設計理念是圍繞具體的查詢模式，通常以單一資料表實現，而非先建模實體關係，再靈活查詢。具體而言：門店管理員「取得我門店的所有資料」這個查詢，在沒有 join 的情況下應如何執行；區域管理員原本需要跨多表 join 的查詢，又應如何實現；審計日誌與內容這類擁有自身查詢模式的資料，應如何與層級結構一併建模。這是值得在任何程式碼改動之前，先在紙上規劃清楚的設計練習。
+- **Sessions and uploaded content.** Anything written to local disk by the current server (session files, uploaded images) has to move to DynamoDB or S3, since Lambda's filesystem is not persistent across invocations. · **Session 與上傳內容。** 現有伺服器寫入本地磁碟的內容（session 檔案、上傳圖片），都需要遷移至 DynamoDB 或 S3，因為 Lambda 的檔案系統在不同的調用之間不會保留。
+- **Scheduled jobs.** Any cron-style job on the NestJS server (for example nightly content sync) needs to become an EventBridge-scheduled Lambda invocation. · **排程工作。** NestJS 伺服器上任何 cron 排程工作（例如夜間內容同步），都需要改為由 EventBridge 排程觸發的 Lambda。
+- **Authentication.** Login, tokens and role data move out of the NestJS app into their own concern, backed by DynamoDB like the rest of the data — covered under Security below. · **身份驗證。** 登入、Token 與角色資料將從 NestJS 應用中獨立出來，與其餘資料一樣存放於 DynamoDB——詳見下方「安全與監控」。
+
+## Migration and rollback · 遷移與回滾
+
+<Table
+  caption={{ en: "Migration moves and their rollback", zh: "遷移步驟與對應的回滾方式" }}
+  columns={[
+    { key: "move", header: { en: "Move", zh: "步驟" } },
+    { key: "how", header: { en: "How", zh: "做法" } },
+    { key: "rollback", header: { en: "Rollback", zh: "回滾方式" } },
+  ]}
+  data={[
+    { move: { en: "Stand up Hono API alongside NestJS", zh: "新建 Hono API，與 NestJS 並行" }, how: { en: "Deploy behind a separate API Gateway path, same DynamoDB-mirrored data", zh: "部署於獨立的 API Gateway 路徑，資料與 DynamoDB 同步鏡像" }, rollback: { en: "Route stays on NestJS; delete new stack", zh: "流量維持走 NestJS；刪除新堆疊" } },
+    { move: { en: "Dual-write MySQL and DynamoDB", zh: "同時寫入 MySQL 與 DynamoDB" }, how: { en: "NestJS writes to both during the transition window", zh: "NestJS 在過渡期間同時寫入兩邊" }, rollback: { en: "Stop dual-write, DynamoDB copy discarded", zh: "停止雙寫，捨棄 DynamoDB 副本" } },
+    { move: { en: "Cut over reads, store by store", zh: "按門店逐步切換讀取" }, how: { en: "Point CloudFront/API Gateway at the Hono API for one store, verify, then expand", zh: "先將一間門店指向 Hono API，驗證後再逐步擴展" }, rollback: { en: "Point that store's routing back to NestJS", zh: "將該門店的路由改回 NestJS" } },
+    { move: { en: "Decommission NestJS server", zh: "停用 NestJS 伺服器" }, how: { en: "Only after all stores are cut over and a full billing cycle has passed with no issues", zh: "僅在所有門店完成切換，並經歷一個完整計費週期且無問題後才進行" }, rollback: { en: "Keep the server image and MySQL snapshot for a defined retention window before deleting", zh: "刪除前保留伺服器映像與 MySQL 快照一段既定的保留期" } },
+  ]}
+/>
+
+Cut over on a low-traffic window, keep DNS/CloudFront TTLs short during the transition so a rollback takes effect quickly, and write the rollback steps down before each move, not during an incident. · 切換應安排在低流量時段進行；過渡期間應將 DNS／CloudFront TTL 設短，以便回滾能盡快生效；每次切換前都應預先寫好回滾步驟，而非等到事故發生時才臨場決定。
+
+## What it costs · 成本
+
+Rough, order-of-magnitude only, for a bursty-traffic small-to-mid deployment (a handful of regions, dozens of stores) on AWS US pricing: · 以下屬於粗略、數量級的估算，針對陣發流量的中小型部署（數個區域、數十間門店），基於 AWS 美國地區定價：
+
+<Table
+  caption={{ en: "Rough cost shape: always-on server vs serverless", zh: "粗略成本比較：常開伺服器與 Serverless" }}
+  columns={[
+    { key: "item", header: { en: "Item", zh: "項目" } },
+    { key: "before", header: { en: "Always-on server (today)", zh: "常開伺服器（現狀）" } },
+    { key: "after", header: { en: "Serverless (target)", zh: "Serverless（目標）" } },
+  ]}
+  data={[
+    { item: { en: "Compute", zh: "運算" }, before: { en: "Fixed server/VM cost, 24/7", zh: "固定的伺服器／VM 成本，全天候計費" }, after: { en: "Pay-per-request Lambda, near-zero outside peak hours", zh: "按請求計費的 Lambda，非繁忙時段接近零成本" } },
+    { item: { en: "Database", zh: "資料庫" }, before: { en: "Fixed MySQL instance cost, 24/7", zh: "固定的 MySQL 執行個體成本，全天候計費" }, after: { en: "DynamoDB on-demand, pay-per-request", zh: "DynamoDB 按需模式，按請求計費" } },
+    { item: { en: "CDN/edge", zh: "CDN／邊緣" }, before: { en: "Usually none or minimal", zh: "通常沒有或極少" }, after: { en: "CloudFront + API Gateway, pay-per-request", zh: "CloudFront 加 API Gateway，按請求計費" } },
+  ]}
+/>
+
+The honest trade-off is not "serverless is always cheaper" — at steady, high, predictable load, an always-on server can be cheaper per request. It wins here specifically because traffic is bursty: idle capacity on the current server costs money every hour, while idle Lambda and on-demand DynamoDB cost nothing. Get real numbers from a short load-test and the AWS pricing calculator before committing. · 誠實地說，這並非「Serverless 必然更便宜」的結論——若流量穩定、高且可預測，常開伺服器每個請求的成本有可能反而更低。此處 Serverless 具優勢，正是因為流量屬於陣發性：現有伺服器的閒置容量每小時都會產生費用，而閒置的 Lambda 與按需的 DynamoDB 則不會。落實之前，應透過簡短的負載測試與 AWS 定價計算機取得實際數字。
+
+## Testing and measuring · 如何驗證
+
+<Table
+  caption={{ en: "Validation metrics before cutover", zh: "切換前的驗證指標" }}
+  columns={[
+    { key: "metric", header: { en: "Metric", zh: "指標" } },
+    { key: "how", header: { en: "How to measure", zh: "測量方法" } },
+    { key: "why", header: { en: "Why it matters", zh: "重要性" } },
+  ]}
+  data={[
+    { metric: { en: "Cold-start latency", zh: "冷啟動延遲" }, how: { en: "Compare p50/p99 on the Hono Lambda vs the old NestJS-on-Lambda spike test", zh: "比較 Hono Lambda 與舊有 NestJS-on-Lambda 測試的 p50/p99" }, why: { en: "Confirms the framework swap actually removes the DI-rebuild cost", zh: "確認換框架確實消除了 DI 重建所帶來的成本" } },
+    { metric: { en: "DynamoDB access-pattern coverage", zh: "DynamoDB 查詢模式覆蓋率" }, how: { en: "Run every RBAC scope's query (store admin, regional admin) against the new table design before cutover", zh: "切換前，對新資料表設計逐一執行每個 RBAC 權限範圍的查詢" }, why: { en: "Catches a missing index or hot-partition design before it hits production", zh: "在上線前，及早發現缺漏的索引或熱分區設計問題" } },
+    { metric: { en: "Dual-write consistency", zh: "雙寫一致性" }, how: { en: "Diff MySQL and DynamoDB records for a sample of stores during the dual-write window", zh: "雙寫期間，對部分門店的記錄進行 MySQL 與 DynamoDB 的差異比對" }, why: { en: "Confirms no data drifts before any store's reads are cut over", zh: "確認在任何門店切換讀取之前，資料不會出現偏差" } },
+  ]}
+/>
+
+Pass criteria should be written before running each test (for example "p99 cold start under Xms," "zero record diffs across N stores for 24 hours"), not decided after looking at the results. · 每項測試的通過標準，都應該在測試前預先寫明（例如「p99 冷啟動低於 Xms」、「N 間門店 24 小時內零記錄差異」），而非在看完結果後才決定。
+
+## Security and monitoring · 安全與監控
+
+Authentication moves out of the NestJS app into its own small service (a Hono auth server on Lambda, with its own DynamoDB table for users, credentials and roles), so the business API never touches passwords and only verifies the tokens it issues. Owning this means owning password hashing, token signing, refresh-token rotation and login throttling as an ongoing responsibility, not a one-time build. · 身份驗證將從 NestJS 應用中獨立出來，成為一個獨立的小型服務（一個運行於 Lambda 的 Hono auth server，並擁有自己的 DynamoDB 資料表，存放用戶、憑證與角色資料），使業務 API 完全不接觸密碼，只需驗證其簽發的 Token。自行建置此部分，意味著密碼雜湊、Token 簽發、refresh token 輪替與登入節流都將成為持續性的責任，而非一次性完成的工作。
+
+## Summary · 總結
+
+- The problems with the current setup are architectural (idle cost, manual scaling), not a flaw specific to NestJS. · 現有架構的問題屬於結構性問題（閒置成本、人手擴容），並非 NestJS 特有的缺陷。
+- NestJS's DI container is the specific reason it fights Lambda's cold-start model; Hono's lack of framework overhead is the specific reason it doesn't. The framework swap is low-risk and reversible. · NestJS 的 DI 容器是其與 Lambda 冷啟動模式存在衝突的具體原因；Hono 沒有額外的框架開銷，正是其不受此問題影響的具體原因。換框架的風險較低且可逆。
+- The real, one-way design work is the DynamoDB data model for the Region → Corporate → Store hierarchy — work that out on paper before migrating, not during. · 真正、單向性的設計工作，在於區域→企業→門店層級結構的 DynamoDB 資料模型——應在遷移之前先在紙上規劃清楚，而非邊做邊想。
+- Serverless wins here because traffic is bursty; at steady high load an always-on server could be cheaper per request, so get real numbers before committing. · Serverless 在此具優勢，是因為流量屬於陣發性；若流量穩定且處於高水位，常開伺服器每個請求的成本有可能更低，因此落實之前應取得實際數字。
+- Cut over store by store with a written rollback for each move, and set pass criteria for cold-start, data-consistency and access-pattern tests before running them. · 應按門店逐步切換，每個步驟都要有書面的回滾方案；冷啟動、資料一致性與查詢模式測試的通過標準，應在測試前訂定好。

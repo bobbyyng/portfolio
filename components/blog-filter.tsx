@@ -10,6 +10,7 @@ interface BlogPostData {
   slug: string;
   title: string;
   tags: string[];
+  date?: string;
 }
 
 const AI_TAGS = new Set([
@@ -66,9 +67,18 @@ export function BlogFilter({ posts }: { posts: BlogPostData[] }) {
     groups.set(key, list);
   }
 
+  // Sort each group's own tag/title entries so the most recently dated
+  // group is shown first. `posts` is already sorted newest-first, so the
+  // first post pushed into each group is that group's most recent post.
+  const sortedGroups = Array.from(groups.entries()).sort((a, b) => {
+    const dateA = a[1][0]?.date ? new Date(a[1][0].date).getTime() : 0;
+    const dateB = b[1][0]?.date ? new Date(b[1][0].date).getTime() : 0;
+    return dateB - dateA;
+  });
+
   return (
     <div className="flex flex-col gap-6">
-      {Array.from(groups.entries()).map(([tag, items]) => (
+      {sortedGroups.map(([tag, items]) => (
         <section key={tag} className="space-y-1">
           <h2 className="flex items-center gap-2 font-semibold text-ink">
             <span className="inline-block size-2.5 rounded-[2px] bg-[#86ced1]" />

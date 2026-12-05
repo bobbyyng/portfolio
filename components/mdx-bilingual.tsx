@@ -62,6 +62,11 @@ export function MdxImage(props: {
   );
 }
 
+// NOTE: these are used by Table/MDXTable below (both client components, fine to share here).
+// Do NOT export these as plain values for use in Server Component files (e.g. mdx-components.tsx):
+// this file has "use client", and plain string/object exports from a client module resolve to
+// undefined when imported by a Server Component — only component/function exports survive the
+// client-reference boundary. mdx-components.tsx keeps its own copy of these class strings instead.
 const tableShell =
   "overflow-x-auto my-6 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm";
 const tableBase = "min-w-full border-collapse text-sm";
@@ -267,7 +272,7 @@ export function BilingualMarkdownText({
   className,
   children,
 }: {
-  as: "p" | "li";
+  as: "p" | "li" | "th" | "td" | "caption";
   className?: string;
   children: ReactNode;
 }) {
@@ -361,12 +366,3 @@ export function BilingualSolutionList(props: {
   );
 }
 
-export const mdxTableStyles = {
-  tableShell,
-  tableBase,
-  thClassName,
-  tdClassName,
-  theadClassName,
-  tbodyClassName,
-  captionClassName,
-};
