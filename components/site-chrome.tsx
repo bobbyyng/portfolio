@@ -60,7 +60,7 @@ export function HomeRail({
             href={localizedPath("hk", plainPath)}
             className={locale === "hk" ? "text-ink" : "text-subdued hover:text-ink"}
           >
-            香港
+            繁體中文
           </Link>
         </div>
       </div>

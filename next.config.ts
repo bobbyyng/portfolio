@@ -4,7 +4,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   async redirects() {
     return [
-      { source: "/", destination: "/en", permanent: false },
+      // "/" locale redirect is handled in middleware.ts (language detection)
       { source: "/resume", destination: "/en/resume", permanent: false },
       { source: "/blog", destination: "/en/blog", permanent: false },
       { source: "/blog/:slug", destination: "/en/blog/:slug", permanent: false },

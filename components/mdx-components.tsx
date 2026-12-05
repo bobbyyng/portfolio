@@ -14,7 +14,6 @@ import {
   MDXTable,
   MdxImage,
   Table,
-  mdxTableStyles,
 } from "@/components/mdx-bilingual";
 
 export type {
@@ -59,15 +58,21 @@ function extractTextFromChildren(children: React.ReactNode): string {
   return "";
 }
 
-const {
-  tableShell,
-  tableBase,
-  thClassName,
-  tdClassName,
-  theadClassName,
-  tbodyClassName,
-  captionClassName,
-} = mdxTableStyles;
+// Kept as local string constants (not imported from the "use client" mdx-bilingual.tsx module)
+// because plain-value exports from a client module resolve to undefined when consumed by a
+// Server Component — only component/function exports survive the client-reference boundary.
+const tableShell =
+  "overflow-x-auto my-6 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm";
+const tableBase = "min-w-full border-collapse text-sm";
+const thClassName =
+  "border border-zinc-200 dark:border-zinc-700 px-4 py-2.5 bg-zinc-50 dark:bg-zinc-800 text-left font-semibold text-zinc-800 dark:text-zinc-200";
+const tdClassName =
+  "border border-zinc-200 dark:border-zinc-700 px-4 py-2.5 align-top text-zinc-700 dark:text-zinc-300";
+const theadClassName = "border-b border-zinc-200 dark:border-zinc-700";
+const tbodyClassName =
+  "[&_tr:nth-child(even)]:bg-zinc-50/70 dark:[&_tr:nth-child(even)]:bg-zinc-900/40";
+const captionClassName =
+  "caption-top px-4 pt-3 pb-2 text-left text-sm font-medium text-zinc-600 dark:text-zinc-400";
 
 export function createMDXComponents(components: MDXComponents = {}): MDXComponents {
   return {
@@ -161,9 +166,21 @@ export function createMDXComponents(components: MDXComponents = {}): MDXComponen
       </tfoot>
     ),
     tr: ({ children }) => <tr>{children}</tr>,
-    th: ({ children }) => <th className={thClassName}>{children}</th>,
-    td: ({ children }) => <td className={tdClassName}>{children}</td>,
-    caption: ({ children }) => <caption className={captionClassName}>{children}</caption>,
+    th: ({ children }) => (
+      <BilingualMarkdownText as="th" className={thClassName}>
+        {children}
+      </BilingualMarkdownText>
+    ),
+    td: ({ children }) => (
+      <BilingualMarkdownText as="td" className={tdClassName}>
+        {children}
+      </BilingualMarkdownText>
+    ),
+    caption: ({ children }) => (
+      <BilingualMarkdownText as="caption" className={captionClassName}>
+        {children}
+      </BilingualMarkdownText>
+    ),
     MDXTable,
     Table,
     DataTable,
