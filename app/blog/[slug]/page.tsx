@@ -94,6 +94,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             <ArticleAside
               title={post.metadata.title}
               category={post.metadata.tags?.[0]}
+              tags={tagsForLocale(post.metadata.tags, locale)}
               summary={post.metadata.summary}
               headings={headings}
             />
