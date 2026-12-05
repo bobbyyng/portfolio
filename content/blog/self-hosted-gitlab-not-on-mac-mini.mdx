@@ -1,0 +1,514 @@
+---
+title: Why I Would Not Put Production GitLab on a Mac Mini | 為什麼我不贊成把正式 GitLab 放上 Mac mini
+date: 2026-12-05
+tags: GitLab, Docker, Mac mini, EC2, CI/CD, Backup, Self-hosting, 自託管, 備份, 基礎設施
+---
+
+<BilingualParagraph
+  en="This is a technical thinking note from a company project. After GitLab.com became hard to use from Hong Kong, the vendor pushed a local hosted GitLab. The company did not want another recurring hosting or maintenance fee, so someone floated self-hosting on an office Mac mini — and I was assigned to make source control and CI work again."
+  zh="這是一篇來自公司項目的技術思考筆記。GitLab.com 在香港變得難用之後，供應商推本地託管的 GitLab。公司不想再多一筆持續託管或維護費，於是有人提出在辦公室 Mac mini 上自託管——並把「讓原始碼託管和 CI 重新可用」指派給我。"
+/>
+
+<BilingualParagraph
+  en="I do not agree that a Mac mini under a desk is the right production host for GitLab. The question I want to answer: how do we keep repositories, merge requests, and CI/CD for a small team without buying the vendor’s hosting package — and why “save the fee on a Mac mini” is the wrong trade, even when the assignment starts there."
+  zh="我不贊成把枱底下的 Mac mini 當成正式 GitLab 主機。我想回答的問題是：在不買供應商託管套餐的前提下，怎樣讓小型團隊繼續有倉庫、合併請求和 CI／CD？以及為什麼「為了慳錢放上 Mac mini」是錯的取捨——即使指派一開始就是這個方向。"
+/>
+
+<BilingualParagraph
+  en="In short: keep GitLab (same UI and pipeline YAML), self-host to avoid the GitLab hoster invoice, but run it on an always-on Linux box — for us, Docker on EC2 — with Runner and tested off-box backups. Accept a small cloud bill if needed; do not confuse “no hoster fee” with “no infrastructure cost,” and do not put the company’s source of truth on a desktop machine that sleeps, moves, and sits in an office."
+  zh="簡單講：留住 GitLab（同一介面與 pipeline YAML），用自託管避開 GitLab 託管商發票，但要跑在長開的 Linux 機器上——我們是 EC2 上的 Docker——並配 Runner 與驗證過的機外備份。需要的話接受一筆細的雲帳單；不要把「沒有託管費」誤會成「完全沒有基礎設施成本」，更不要把公司的真相來源放在會睡眠、會被搬動、又坐在辦公室裡的桌面機上。"
+/>
+
+<BilingualHeading level={2} en="Starting point: where the current setup breaks" zh="起點：現有架構哪裡出問題" />
+
+```mermaid
+flowchart TB
+  Devs[Developers<br/>開發者] --> SaaS[GitLab.com SaaS]
+  SaaS --> Repos[Repos and MRs<br/>倉庫與合併請求]
+  SaaS --> CI[Hosted CI runners<br/>託管 CI Runner]
+  Blocked[Access blocked in HK<br/>香港存取受阻] -.-> SaaS
+  Vendor[Local hoster quote<br/>本地託管報價] -.-> Fee[Recurring hoster fee<br/>持續託管費]
+  Idea[Mac mini idea<br/>Mac mini 提議] -.-> Risk[Wrong production host<br/>錯誤的正式主機]
+```
+
+<BilingualParagraph
+  en="Before the change, the team used GitLab.com like any other SaaS. After access from Hong Kong became unreliable, git push, merge requests, and pipelines stopped being dependable. The vendor’s answer was their local hosting package. Leadership’s answer was: we do not want that fee — self-host instead, maybe on a Mac mini. I was given the technical ownership."
+  zh="改動之前，團隊像用一般 SaaS 一樣用 GitLab.com。香港存取變得不可靠之後，git push、合併請求和 pipeline 不再可靠。供應商的答案是本地託管套餐。管理層的答案是：我們不想付那筆費——改自託管，也許放上 Mac mini。技術擁有權指派給我。"
+/>
+
+<BilingualSolutionList
+  items={[
+    {
+      enLabel: "SaaS access risk",
+      en: "The blocker was reachability from Hong Kong, not a missing Git feature.",
+      zhLabel: "SaaS 存取風險",
+      zh: "斷點是香港可達性，不是 Git 功能本身缺了什麼。",
+    },
+    {
+      enLabel: "Hoster fee pushback",
+      en: "The company constraint was real: do not sign another recurring GitLab hosting invoice.",
+      zhLabel: "抵制託管費",
+      zh: "公司的約束是真實的：不要再簽另一張持續的 GitLab 託管發票。",
+    },
+    {
+      enLabel: "Mac mini as a shortcut",
+      en: "Using an office Mac mini looked like “free” hardware. I treat that as a proposal to evaluate, not a decision I endorse.",
+      zhLabel: "Mac mini 像捷徑",
+      zh: "用辦公室 Mac mini 看起來像「免費」硬件。我把它當待評估的提議，不是我背書的決定。",
+    },
+    {
+      enLabel: "CI must move with git",
+      en: "Repos alone are not enough; build, test, and deploy pipelines had to keep working.",
+      zhLabel: "CI 必須跟倉庫一起搬",
+      zh: "只搬倉庫不夠；建置、測試、部署的 pipeline 仍要能跑。",
+    },
+  ]}
+/>
+
+<BilingualParagraph
+  en="None of this is a language problem. The code stays the same. The fight is about where the control plane lives, and whether saving the hoster fee is worth putting production git on the wrong class of machine."
+  zh="這些都不是語言問題。程式碼還是那些程式碼。爭論點是控制平面放哪裡，以及為了慳託管費，值不值得把正式 git 放上錯誤等級的機器。"
+/>
+
+<BilingualHeading level={2} en="The core idea: self-host GitLab, not on a desk" zh="核心想法：自託管 GitLab，但不要放在枱面機" />
+
+<BilingualParagraph
+  en="I agree with the useful half of the brief: keep GitLab so the team does not rewrite every mental model and every `.gitlab-ci.yml`, and self-host so we are not stuck on a hoster package. I disagree with the other half: an office Mac mini is not a production control plane. Sleep settings, power cuts, someone unplugging a cable, CI fighting the UI for CPU, and a machine that can leave the building with a thief — none of that belongs under “source of truth for the company.”"
+  zh="我同意 brief 裡有用的一半：留住 GitLab，團隊就不用重寫心智模型與每一份 `.gitlab-ci.yml`；自託管，就不用困在託管套餐。我不同意另一半：辦公室 Mac mini 不是正式控制平面。睡眠設定、停電、有人拔線、CI 跟介面搶 CPU、以及可以被偷走的機器——這些都不該出現在「公司真相來源」下面。"
+/>
+
+<BilingualHeading level={2} en="The plan: three layers, on the right host" zh="計劃：三層，放在正確的主機上" />
+
+<Table
+  caption={{ en: "What the delivery still needs", zh: "交付仍然需要的三層" }}
+  columns={[
+    { key: "layer", header: { en: "Layer", zh: "層" } },
+    { key: "choice", header: { en: "Choice", zh: "選擇" } },
+    { key: "job", header: { en: "Job", zh: "職責" } },
+    { key: "failure", header: { en: "If this fails", zh: "這層掛了會怎樣" } },
+  ]}
+  data={[
+    {
+      layer: { en: "GitLab server", zh: "GitLab 伺服器" },
+      choice: { en: "Official GitLab Docker image on an always-on Linux host (EC2), with persistent volumes", zh: "長開 Linux 主機（EC2）上跑官方 GitLab Docker 映像，加持久卷" },
+      job: { en: "Repos, MRs, users, CI coordination", zh: "倉庫、合併請求、用戶、協調 CI" },
+      failure: { en: "No git hosting until restore or repair", zh: "還原或修復前無法託管程式碼" },
+    },
+    {
+      layer: { en: "CI Runner", zh: "CI Runner" },
+      choice: { en: "GitLab Runner registered to the self-hosted instance", zh: "向自託管實例註冊 GitLab Runner" },
+      job: { en: "Build, test, deploy jobs from .gitlab-ci.yml", zh: "執行 .gitlab-ci.yml 的建置、測試、部署" },
+      failure: { en: "Repos stay up; automation stops", zh: "倉庫仍在，自動化停擺" },
+    },
+    {
+      layer: { en: "Backup and DR", zh: "備份與災難還原" },
+      choice: { en: "Scheduled dumps off the host — for example to S3 — plus a restore drill", zh: "排程 dump 離開主機——例如到 S3——並做還原演練" },
+      job: { en: "Repos, metadata, and artefacts recoverable on a clock", zh: "倉庫、元資料與產物可在時限內還原" },
+      failure: { en: "A disk loss becomes a permanent IP loss", zh: "磁碟損壞會變成永久的知識產權損失" },
+    },
+  ]}
+/>
+
+<BilingualParagraph
+  en="I still treat the three layers as one delivery. A GitLab without Runner forces manual builds. A GitLab without tested backups is worse than paying the hoster — whether the disk sits under a desk or in a cloud AZ."
+  zh="我仍然把三層當成一次交付。沒有 Runner 的 GitLab 會逼人手動建置。沒有驗證過備份的 GitLab，比付託管商更糟——不論磁碟在枱底還是在雲可用區。"
+/>
+
+<BilingualHeading level={2} en="Why not a Mac mini — and what instead" zh="為什麼不是 Mac mini——那用什麼" />
+
+<BilingualParagraph
+  en="The company discussion mixed two different goals: avoid the GitLab hoster package, and avoid paying for any always-on host. Only the first goal is sound. Here is how I compare the options we actually talked about:"
+  zh="公司討論把兩個不同目標混在一起：避開 GitLab 託管套餐，以及避開任何長開主機的費用。只有第一個目標站得住。以下是我們實際談過的方案比較："
+/>
+
+<Table
+  caption={{ en: "Hosting options compared", zh: "託管方案比較" }}
+  columns={[
+    { key: "option", header: { en: "Option", zh: "方案" } },
+    { key: "pro", header: { en: "Strength", zh: "優點" } },
+    { key: "con", header: { en: "Weakness", zh: "弱點" } },
+  ]}
+  data={[
+    {
+      option: { en: "Local GitLab hoster", zh: "本地 GitLab 託管商" },
+      pro: { en: "Fastest working URL; someone else patches", zh: "最快有可用網址；補丁由別人負責" },
+      con: { en: "The recurring fee leadership rejected", zh: "正是管理層拒絕的持續費用" },
+    },
+    {
+      option: { en: "GitLab Docker on Mac mini", zh: "Mac mini 上用 Docker 跑 GitLab" },
+      pro: { en: "Looks cheap; hardware may already exist", zh: "看起來平；硬件可能已有" },
+      con: { en: "Desktop failure modes: sleep, power, theft, office network, CI vs UI on one box", zh: "桌面機故障模式：睡眠、電源、被偷、辦公室網絡、同機 CI 搶介面" },
+    },
+    {
+      option: { en: "Gitea + separate CI", zh: "Gitea 加獨立 CI" },
+      pro: { en: "Lighter on small hardware", zh: "在細硬件上較輕" },
+      con: { en: "Team relearns UI and rewrites every pipeline", zh: "團隊要重學介面，並重寫所有 pipeline" },
+    },
+    {
+      option: { en: "GitLab Docker on EC2 (or similar always-on Linux)", zh: "EC2（或同類長開 Linux）上用 Docker 跑 GitLab" },
+      pro: { en: "Same product; always-on; snapshots and security groups; still not a GitLab hoster package", zh: "同一產品；長開；快照與安全組；仍不是 GitLab 託管套餐" },
+      con: { en: "A smaller recurring compute bill — and we still own upgrades", zh: "仍有一筆較細的運算月費——升級仍要自己做" },
+    },
+  ]}
+/>
+
+<BilingualParagraph
+  en="I push for Docker on EC2 (or any always-on Linux we control). It keeps GitLab, respects “do not buy the hoster package,” and refuses the Mac mini’s failure modes. The compute bill is not free — but it is a different, usually smaller kind of cost than a managed GitLab host, and it buys a machine class that matches production. If leadership later prefers a hoster because ops time dominates, that is a fair revisit. Putting production git on a Mac mini is not."
+  zh="我主張 EC2（或任何我們可控的長開 Linux）上的 Docker。它留住 GitLab、尊重「不要買託管套餐」，並拒絕 Mac mini 的故障模式。運算帳單不是零——但它通常是另一種、較細的成本，買到的是符合正式環境的機器等級。若日後管理層因維運時間壓過一切而寧願付託管商，那是合理的重評。把正式 git 放上 Mac mini 則不是。"
+/>
+
+<BilingualHeading level={2} en="Where it should end up: the target layout" zh="應該長怎樣：目標架構" />
+
+```mermaid
+flowchart TB
+  Devs[Developers<br/>開發者] --> SG[Security group and ports<br/>安全組與端口]
+  SG --> GL[GitLab CE in Docker<br/>on EC2]
+  GL --> Vol[(Persistent volumes<br/>持久卷)]
+  GL --> Runner[GitLab Runner<br/>CI jobs]
+  GL --> Backup[Backup job<br/>備份工作]
+  Backup --> S3[(S3 off-box copy<br/>S3 機外副本)]
+```
+
+<BilingualSolutionList
+  items={[
+    {
+      enLabel: "Always-on host",
+      en: "EC2 (or equivalent) does not “go to sleep” because someone closed the lid of an office day.",
+      zhLabel: "長開主機",
+      zh: "EC2（或同等物）不會因為辦公室某一天有人關蓋就「睡著」。",
+    },
+    {
+      enLabel: "Docker + volumes",
+      en: "Official image; data on named volumes so recreate does not wipe repositories.",
+      zhLabel: "Docker 加持久卷",
+      zh: "官方映像；資料在命名卷，重建不會抹掉倉庫。",
+    },
+    {
+      enLabel: "Network we can harden",
+      en: "Security groups and forwarding tuned for Hong Kong paths — without tying git availability to the office LAN alone.",
+      zhLabel: "可以加固的網絡",
+      zh: "按香港路徑調安全組與轉發——又不把 git 可用性只綁死在辦公室 LAN。",
+    },
+    {
+      enLabel: "Backup off the box",
+      en: "Copies leave the GitLab host so one disk failure is not the end.",
+      zhLabel: "備份離開主機",
+      zh: "副本離開 GitLab 主機，單一磁碟故障不致於全毀。",
+    },
+  ]}
+/>
+
+<BilingualHeading level={2} en="If forced onto a Mac mini: what I would still refuse to skip" zh="若被迫用 Mac mini：我仍然不肯跳過的事" />
+
+<BilingualParagraph
+  en="Assignments sometimes ship the wrong host anyway. If leadership insists on the Mac mini, I would still refuse a “Docker up and we are done” delivery. These are non-negotiable, and they are also reasons I keep arguing against that host:"
+  zh="有時指派還是會把錯誤的主機硬送出去。若管理層堅持 Mac mini，我仍然拒絕「Docker 起來就算做完」的交付。以下是不能商量的，同時也是我繼續反對該主機的理由："
+/>
+
+<BilingualSolutionList
+  items={[
+    {
+      enLabel: "Always-on behaviour",
+      en: "Disable sleep, confirm restart after power loss, document who may reboot — and accept this is babysitting a desktop as if it were a server.",
+      zhLabel: "長開行為",
+      zh: "關掉睡眠、確認斷電後來電自啓、寫明誰可重啓——並承認這是把桌面機當伺服器來保姆。",
+    },
+    {
+      enLabel: "Physical risk",
+      en: "Theft, flood, and “someone needed the cable” are first-class failure modes on a desk machine.",
+      zhLabel: "實體風險",
+      zh: "被偷、浸水、「有人要用那條線」，在枱面機上都是一等故障模式。",
+    },
+    {
+      enLabel: "Runner off the control plane",
+      en: "Do not run heavy CI on the same Mac mini as GitLab if you can avoid it; one noisy pipeline should not freeze merge requests.",
+      zhLabel: "Runner 離開控制平面",
+      zh: "能避則避，不要在同一台 Mac mini 上跑重 CI；一條嘈雜 pipeline 不應令合併請求凍住。",
+    },
+    {
+      enLabel: "Off-box backups only",
+      en: "A backup that stays on the same Mac mini is not a backup.",
+      zhLabel: "只認機外備份",
+      zh: "留在同一台 Mac mini 上的備份，不算備份。",
+    },
+  ]}
+/>
+
+<BilingualHeading level={2} en="Runner topology" zh="Runner 拓撲" />
+
+<BilingualParagraph
+  en="Wherever GitLab lives, Runner placement still matters. Same-host is fine only to prove a canary. Shared runners should move off the control plane once pipelines are real — especially if anyone still argues for a Mac mini."
+  zh="無論 GitLab 放哪裡，Runner 擺位仍然重要。同機只適合證明金絲雀。pipeline 變實之後，shared runners 應離開控制平面——若仍有人主張 Mac mini，這一點更重要。"
+/>
+
+<Table
+  caption={{ en: "Where to put the Runner", zh: "Runner 放哪裡" }}
+  columns={[
+    { key: "option", header: { en: "Placement", zh: "擺法" } },
+    { key: "pro", header: { en: "Strength", zh: "優點" } },
+    { key: "con", header: { en: "Weakness", zh: "弱點" } },
+  ]}
+  data={[
+    {
+      option: { en: "Same host as GitLab", zh: "與 GitLab 同機" },
+      pro: { en: "Fastest proof that CI works", zh: "最快證明 CI 能跑" },
+      con: { en: "Build spikes compete with git and the UI", zh: "建置高峰會跟 git 和介面搶資源" },
+    },
+    {
+      option: { en: "Separate always-on Runner host", zh: "獨立長開 Runner 主機" },
+      pro: { en: "CI load stays off the control plane", zh: "CI 負載離開控制平面" },
+      con: { en: "Another host to patch and pay for", zh: "多一台要打補丁和付錢的主機" },
+    },
+    {
+      option: { en: "Many tagged runners per project", zh: "按項目多個帶 tag 的 Runner" },
+      pro: { en: "Isolation and custom images", zh: "隔離與自訂映像" },
+      con: { en: "Ops surface grows fast for a small shop", zh: "小型團隊的維運面膨脹很快" },
+    },
+  ]}
+/>
+
+<BilingualHeading level={2} en="What has to change to make self-hosting work" zh="自託管要先處理的事" />
+
+<BilingualParagraph
+  en="On EC2 these are still real work — they just do not include “hope nobody puts the Mac to sleep”:"
+  zh="在 EC2 上這些仍是實務工作——只是不包括「祈禱沒人讓 Mac 睡覺」："
+/>
+
+<BilingualSolutionList
+  items={[
+    {
+      enLabel: "Persistent storage",
+      en: "Map GitLab data to volumes or attached disks sized for repo growth — not the container writable layer.",
+      zhLabel: "持久儲存",
+      zh: "把 GitLab 資料掛到卷或附加磁碟，預留倉庫增長，不要寫在容器可寫層。",
+    },
+    {
+      enLabel: "Security groups and ports",
+      en: "Open only what clients and Runner need; tighten source ranges for Hong Kong paths where possible.",
+      zhLabel: "安全組與端口",
+      zh: "只開客戶端與 Runner 需要的端口；香港路徑能收緊來源網段就收緊。",
+    },
+    {
+      enLabel: "Runner registration",
+      en: "Register Runner; confirm executor, tags, and concurrency match how projects schedule jobs.",
+      zhLabel: "註冊 Runner",
+      zh: "註冊 Runner；確認 executor、tags 與並行度符合各項目排程。",
+    },
+    {
+      enLabel: "Pipeline YAML",
+      en: "Reuse pipelines; fix URLs, runner tags, and deploy credentials that still pointed at SaaS.",
+      zhLabel: "Pipeline YAML",
+      zh: "重用 pipeline；修正仍指向 SaaS 的 URL、runner tags 與部署憑證。",
+    },
+    {
+      enLabel: "Backup and restore drill",
+      en: "Automate dumps to S3 (or equivalent) and time a restore before cutover.",
+      zhLabel: "備份與還原演練",
+      zh: "自動化 dump 到 S3（或同等物），切換前先計時還原一次。",
+    },
+    {
+      enLabel: "Documentation",
+      en: "Write install, upgrade, backup, and restore steps so the system is not locked in my head.",
+      zhLabel: "文件",
+      zh: "寫好安裝、升級、備份與還原，避免系統鎖死在我的腦袋裡。",
+    },
+  ]}
+/>
+
+<BilingualHeading level={2} en="Migration and rollback" zh="遷移與回滾" />
+
+<BilingualParagraph
+  en="The risky moments are importing repositories, switching remotes, enabling CI, and trusting backups. They have different rollback stories."
+  zh="有風險的時刻是匯入倉庫、切換 remote、開 CI，以及開始信任備份。它們的回滾方式不同。"
+/>
+
+<Table
+  caption={{ en: "Migration approach and rollback", zh: "遷移方式與回滾" }}
+  columns={[
+    { key: "move", header: { en: "Move", zh: "動作" } },
+    { key: "how", header: { en: "How", zh: "做法" } },
+    { key: "rollback", header: { en: "Rollback", zh: "回滾" } },
+  ]}
+  data={[
+    {
+      move: { en: "Import repositories", zh: "匯入倉庫" },
+      how: { en: "Export or mirror into the new GitLab; verify large and active repos first.", zh: "匯出或 mirror 到新 GitLab；先抽驗大型與活躍倉庫。" },
+      rollback: { en: "Keep the previous host read-only until the team pushes successfully to the new origin for an agreed window.", zh: "約定窗口內舊主機唯讀，直到團隊成功 push 到新 origin。" },
+    },
+    {
+      move: { en: "Switch default remotes", zh: "切換預設 remote" },
+      how: { en: "Lower DNS TTL; publish the new URL; update origins in one maintenance window.", zh: "調低 DNS TTL；公布新 URL；同一個維護窗口更新 origin。" },
+      rollback: { en: "Point DNS or the documented URL back; say which remote is authoritative.", zh: "DNS 或文件 URL 指回舊主機；說明哪個 remote 權威。" },
+    },
+    {
+      move: { en: "Enable CI", zh: "開 CI" },
+      how: { en: "Canary project pipeline before flipping all projects.", zh: "全面切換前先跑金絲雀項目 pipeline。" },
+      rollback: { en: "Pause shared runners or unpin tags; git hosting can stay up.", zh: "暫停 shared runners 或取消 tags；git 託管可維持。" },
+    },
+    {
+      move: { en: "Rely on off-box backups", zh: "依賴機外備份" },
+      how: { en: "Restore into a scratch host before declaring production ready.", zh: "正式可用前先還原到臨時主機。" },
+      rollback: { en: "If restore is unproven, do not decommission the previous source of truth.", zh: "還原未驗證，就不要退役先前的真相來源。" },
+    },
+  ]}
+/>
+
+<BilingualHeading level={2} en="What it costs" zh="成本" />
+
+<BilingualParagraph
+  en="Leadership’s constraint was “no GitLab hoster fee.” That is not the same as “zero monthly spend.” I keep the picture qualitative:"
+  zh="管理層的約束是「不要 GitLab 託管費」。那不等於「每月零開支」。成本仍用定性形貌："
+/>
+
+<Table
+  caption={{ en: "Cost shape (qualitative)", zh: "成本形貌（定性）" }}
+  columns={[
+    { key: "item", header: { en: "Item", zh: "項目" } },
+    { key: "notes", header: { en: "What drives it", zh: "成本驅動因素" } },
+  ]}
+  data={[
+    {
+      item: { en: "EC2 + EBS", zh: "EC2 + EBS" },
+      notes: {
+        en: "Always-on host and disk growth with repos — a real bill, usually smaller than a managed GitLab hoster package.",
+        zh: "長開主機與隨倉庫增長的磁碟——是真實帳單，通常仍小於託管式 GitLab 套餐。",
+      },
+    },
+    {
+      item: { en: "S3 backups", zh: "S3 備份" },
+      notes: {
+        en: "Storage and rare restore traffic; retention policy matters.",
+        zh: "儲存與偶發還原流量；保留策略重要。",
+      },
+    },
+    {
+      item: { en: "Ops time", zh: "維運時間" },
+      notes: {
+        en: "Upgrades, certificates, Runner health, restore drills — the real cost of self-hosting on any box.",
+        zh: "升級、證書、Runner 健康、還原演練——不論哪台機器，自託管的真正成本。",
+      },
+    },
+    {
+      item: { en: "Mac mini “savings”", zh: "Mac mini「慳到的錢」" },
+      notes: {
+        en: "Often an illusion once you price downtime, babysitting, and physical risk.",
+        zh: "把停機、保姆時間與實體風險計進去後，常常是錯覺。",
+      },
+    },
+    {
+      item: { en: "Avoided hoster fee", zh: "省下的託管費" },
+      notes: {
+        en: "Valid goal; still compatible with a small EC2 bill.",
+        zh: "目標合理；與一筆細的 EC2 帳單並不衝突。",
+      },
+    },
+  ]}
+/>
+
+<BilingualHeading level={2} en="Security and monitoring" zh="安全與監控" />
+
+<BilingualSolutionList
+  items={[
+    {
+      enLabel: "Least exposure",
+      en: "Security groups allow only required ports; prefer VPN or IP allowlists over wide-open SSH.",
+      zhLabel: "最小暴露面",
+      zh: "安全組只開必要端口；SSH 優先 VPN 或 IP allowlist。",
+    },
+    {
+      enLabel: "Secrets",
+      en: "Keep SMTP, cloud keys, and deploy tokens out of the image and out of the repo.",
+      zhLabel: "密鑰",
+      zh: "SMTP、雲金鑰與部署 token 不要進映像，也不要進倉庫。",
+    },
+    {
+      enLabel: "Backup encryption",
+      en: "Encrypt S3 objects and restrict who can read the backup bucket.",
+      zhLabel: "備份加密",
+      zh: "加密 S3 物件，並限制誰能讀備份 bucket。",
+    },
+    {
+      enLabel: "Watch boring signals",
+      en: "Disk usage, container health, Runner online status, failed backup jobs, TLS expiry.",
+      zhLabel: "盯住無聊訊號",
+      zh: "磁碟用量、容器健康、Runner 在線、失敗備份、TLS 到期。",
+    },
+  ]}
+/>
+
+<BilingualHeading level={2} en="Testing and measuring" zh="如何驗證" />
+
+<Table
+  caption={{ en: "Success checks", zh: "成功檢查" }}
+  columns={[
+    { key: "metric", header: { en: "Check", zh: "檢查項" } },
+    { key: "how", header: { en: "How", zh: "做法" } },
+    { key: "why", header: { en: "Why it matters", zh: "為什麼重要" } },
+  ]}
+  data={[
+    {
+      metric: { en: "Clone and push", zh: "Clone 與 push" },
+      how: { en: "From a developer laptop on the usual path", zh: "開發者筆電走日常路徑" },
+      why: { en: "Proves the Hong Kong access problem is fixed", zh: "證明香港存取問題已解決" },
+    },
+    {
+      metric: { en: "Canary pipeline", zh: "金絲雀 pipeline" },
+      how: { en: "One project builds, tests, and deploys end to end", zh: "一個項目跑完建置、測試、部署" },
+      why: { en: "Repos without CI is half a migration", zh: "沒有 CI 的倉庫只算遷移一半" },
+    },
+    {
+      metric: { en: "Git under CI load", zh: "CI 負載下的 Git／介面" },
+      how: { en: "Push and browse while a heavy job runs", zh: "重 job 跑著時 push 與瀏覽" },
+      why: { en: "Confirms Runner placement did not starve the control plane", zh: "確認 Runner 擺位沒有餓死控制平面" },
+    },
+    {
+      metric: { en: "Backup age and restore time", zh: "備份新舊與還原時間" },
+      how: { en: "Check newest S3 object; restore to a scratch host and time it", zh: "查 S3 最新物件；還原到臨時主機並計時" },
+      why: { en: "Silent backup failure is worse than no backup", zh: "備份默默失敗比沒有備份更糟" },
+    },
+  ]}
+/>
+
+<BilingualHeading level={2} en="Extension: when a hoster becomes rational again" zh="延伸：何時託管商又變合理" />
+
+<BilingualParagraph
+  en="Self-hosting on EC2 wins when access and “no GitLab hoster package” matter more than vendor SLA. If the team doubles, if weekend upgrades cost more than the hoster quote, or if auditors demand a managed control plane, revisit the hoster — without rewriting pipelines. What I still would not revisit as a good idea: production GitLab on an office Mac mini."
+  zh="在 EC2 上自託管勝出，是因為存取與「不要 GitLab 託管套餐」比供應商 SLA 更關鍵。若團隊倍增、週末升級已貴過託管報價，或審計要求託管式控制平面，就重評託管商——而不必重寫 pipeline。我仍然不會當成好主意重提的：把正式 GitLab 放上辦公室 Mac mini。"
+/>
+
+<BilingualHeading level={2} en="Summary" zh="總結" />
+
+<BilingualSolutionList
+  items={[
+    {
+      enLabel: "Assigned, not agreed",
+      en: "Company refused the hoster fee and floated a Mac mini; I own the delivery, and I do not agree that Mac mini is the right production host.",
+      zhLabel: "被指派，不代表我同意",
+      zh: "公司拒絕託管費並提出 Mac mini；交付由我負責，但我不同意 Mac mini 是正確的正式主機。",
+    },
+    {
+      enLabel: "Keep GitLab, change the host class",
+      en: "Same UI and YAML; always-on Linux (EC2 + Docker) still avoids the GitLab hoster package.",
+      zhLabel: "留住 GitLab，換主機等級",
+      zh: "同一介面與 YAML；長開 Linux（EC2 + Docker）仍避開 GitLab 託管套餐。",
+    },
+    {
+      enLabel: "Mac mini savings are often fake",
+      en: "Sleep, power, theft, office network, and CI contention are production risks, not clever thrift.",
+      zhLabel: "Mac mini 的「慳」常常是假的",
+      zh: "睡眠、電源、被偷、辦公室網絡、CI 搶資源，是正式風險，不是精明慳錢。",
+    },
+    {
+      enLabel: "Three layers still",
+      en: "Server, Runner, and tested off-box backups remain one delivery on any host.",
+      zhLabel: "仍然是三層",
+      zh: "無論哪台主機，伺服器、Runner 與驗證過的機外備份仍是一次交付。",
+    },
+    {
+      enLabel: "Hoster later, maybe; Mac mini, no",
+      en: "A managed host can become rational when ops dominates; a desk Mac mini does not become a good production git server by waiting.",
+      zhLabel: "託管商以後或許可以；Mac mini 不行",
+      zh: "維運壓過一切時，託管主機可以變合理；枱面 Mac mini 不會因為等一等就變成好的正式 git 伺服器。",
+    },
+  ]}
+/>
