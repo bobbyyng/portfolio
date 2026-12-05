@@ -1,0 +1,239 @@
+---
+title: Self-Hosted GitLab: Issues I Faced and Features I Shipped | 自託管 GitLab：我遇到的問題與做出的功能
+date: 2026-12-05
+tags: GitLab, Docker, EC2, CI/CD, Runner, Backup, Self-hosting, 自託管, 備份, 基礎設施
+---
+
+<BilingualParagraph
+  en="Our company used GitLab.com for source control. After the official service became restricted in Hong Kong, day-to-day git and CI stopped being reliable. The vendor recommended a local hosted package; we did not want another recurring hosting fee. I was assigned full technical ownership of a self-hosted GitLab — Docker on EC2, Runner, pipelines, and backups."
+  zh="公司用 GitLab.com 放程式碼。官方服務在香港受限之後，日常 git 與 CI 不再可靠。供應商建議本地託管套餐；我們不想再付持續託管費。自託管 GitLab 的技術全權指派給我——EC2 上的 Docker、Runner、pipeline，以及備份。"
+/>
+
+<BilingualParagraph
+  en="This post focuses on two things: the issues I hit on that project, and the features I actually shipped."
+  zh="這篇只聚焦兩件事：項目裡我撞到的問題，以及我真正做完的功能。"
+/>
+
+<BilingualHeading level={2} en="Issues I faced" zh="我遇到的問題" />
+
+<BilingualSolutionList
+  items={[
+    {
+      enLabel: "SaaS unreachable from Hong Kong",
+      en: "GitLab.com access was blocked or unreliable. Push, merge requests, and hosted runners could not be the daily path anymore.",
+      zhLabel: "香港連不上 SaaS",
+      zh: "GitLab.com 存取被擋或不穩。Push、合併請求與託管 Runner 不能再當日常路徑。",
+    },
+    {
+      enLabel: "Hoster fee we did not want",
+      en: "A local GitLab hoster would restore a URL, but it meant another recurring invoice. Leadership wanted self-host instead.",
+      zhLabel: "不想付的託管費",
+      zh: "本地 GitLab 託管商能恢復網址，但會多一張持續發票。管理層要自託管。",
+    },
+    {
+      enLabel: "Restrictive and unstable HK network",
+      en: "Office and ISP paths were picky about ports and forwarding. Opening GitLab and Runner without locking down the box was a real risk.",
+      zhLabel: "香港網絡受限又不穩",
+      zh: "辦公室與 ISP 路徑對端口和轉發很挑剔。既要開通 GitLab 與 Runner，又不能把機器暴露得太開。",
+    },
+    {
+      enLabel: "CI had to move with the repos",
+      en: "Moving git alone was not enough. Build, test, and deploy pipelines had to keep working on runners we controlled.",
+      zhLabel: "CI 必須跟倉庫一起搬",
+      zh: "只搬 git 不夠。建置、測試、部署的 pipeline 仍要在我們可控的 Runner 上跑。",
+    },
+    {
+      enLabel: "Inconsistent pipelines across projects",
+      en: "Each project had drifted YAML and assumptions from SaaS runners. Without a shared contract, CI would stay fragile after cutover.",
+      zhLabel: "各項目 pipeline 不一致",
+      zh: "各項目的 YAML 與對 SaaS Runner 的假設已經漂移。沒有共同契約，切換後 CI 仍會脆。",
+    },
+    {
+      enLabel: "Backup and restore were not optional",
+      en: "Self-hosting puts the company’s IP on our disk. Without scheduled off-box backups and a written restore path, one failure becomes permanent loss.",
+      zhLabel: "備份與還原不能省",
+      zh: "自託管等於把公司知識產權放在我們的磁碟上。沒有排程機外備份和書面還原路徑，一次故障就可能永久丟失。",
+    },
+    {
+      enLabel: "Handover risk",
+      en: "If install, upgrade, and restore lived only in my head, the system would fail the next owner.",
+      zhLabel: "交接風險",
+      zh: "若安裝、升級、還原只在我腦袋裡，下一任接手就會出事。",
+    },
+  ]}
+/>
+
+<BilingualHeading level={2} en="Features I shipped" zh="我做出的功能" />
+
+<Table
+  caption={{ en: "What landed", zh: "實際落地" }}
+  columns={[
+    { key: "feature", header: { en: "Feature", zh: "功能" } },
+    { key: "detail", header: { en: "What it does", zh: "做什麼" } },
+  ]}
+  data={[
+    {
+      feature: { en: "GitLab CE in Docker on EC2", zh: "EC2 上用 Docker 跑 GitLab CE" },
+      detail: {
+        en: "Official image, persistent volumes, so recreate does not wipe repositories.",
+        zh: "官方映像加持久卷，重建容器不會抹掉倉庫。",
+      },
+    },
+    {
+      feature: { en: "Network hardening for HK", zh: "針對香港的網絡加固" },
+      detail: {
+        en: "Custom firewall rules and port forwarding so clients and Runner can reach the forge without opening everything.",
+        zh: "自訂防火牆與端口轉發，讓客戶端與 Runner 連得上，又不必全面開放。",
+      },
+    },
+    {
+      feature: { en: "GitLab Runner", zh: "GitLab Runner" },
+      detail: {
+        en: "Registered runners to support multi-project CI on infrastructure we can reach.",
+        zh: "註冊 Runner，在連得上的基礎設施上支援多項目 CI。",
+      },
+    },
+    {
+      feature: { en: "CI/CD pipeline design", zh: "CI／CD pipeline 設計" },
+      detail: {
+        en: "Project YAML for build, automated test, and deploy, aligned with engineering stakeholders.",
+        zh: "按建置、自動測試、部署寫項目 YAML，並與工程同事對齊。",
+      },
+    },
+    {
+      feature: { en: "Scheduled backups", zh: "排程備份" },
+      detail: {
+        en: "Automated backups of repositories, metadata, and build artefacts to S3 / EC2 storage on a daily or weekly cadence.",
+        zh: "自動備份倉庫、元資料與建置產物到 S3／EC2 儲存，每日或每週執行。",
+      },
+    },
+    {
+      feature: { en: "Restore runbooks", zh: "還原 runbook" },
+      detail: {
+        en: "Documented backup execution and rapid restoration so IP can be recovered on a clock.",
+        zh: "寫明怎樣備份、怎樣盡快還原，讓知識產權可在時限內救回。",
+      },
+    },
+    {
+      feature: { en: "Ops docs and monitoring", zh: "維運文件與監察" },
+      detail: {
+        en: "Install, configuration, and maintenance docs, plus ongoing checks for uptime.",
+        zh: "安裝、設定、維護文件，以及持續監察可用性。",
+      },
+    },
+  ]}
+/>
+
+<BilingualHeading level={2} en="How the pieces fit" zh="各件怎樣串起來" />
+
+```mermaid
+flowchart TB
+  Devs[Developers<br/>開發者] --> Net[Firewall and ports<br/>防火牆與端口]
+  Net --> GL[GitLab CE in Docker<br/>on EC2]
+  GL --> Vol[(Persistent volumes<br/>持久卷)]
+  GL --> Runner[GitLab Runner]
+  Runner --> YAML[.gitlab-ci.yml<br/>build test deploy]
+  GL --> Backup[Scheduled backup<br/>排程備份]
+  Backup --> S3[(S3 / off-box copy<br/>S3／機外副本)]
+```
+
+<BilingualParagraph
+  en="Docker holds the GitLab server. Runner executes the pipelines we designed. Backups leave the box. Network rules are tuned for the Hong Kong path we actually had — not a clean lab network."
+  zh="Docker 承載 GitLab 伺服器。Runner 執行我們設計的 pipeline。備份離開主機。網絡規則按我們真實面對的香港路徑調校——不是實驗室網絡。"
+/>
+
+<BilingualHeading level={2} en="Issue → feature map" zh="問題對應功能" />
+
+<Table
+  caption={{ en: "How each issue was answered", zh: "每個問題怎樣回應" }}
+  columns={[
+    { key: "issue", header: { en: "Issue", zh: "問題" } },
+    { key: "feature", header: { en: "Feature shipped", zh: "做出的功能" } },
+  ]}
+  data={[
+    {
+      issue: { en: "SaaS blocked in HK", zh: "香港 SaaS 受阻" },
+      feature: { en: "Self-hosted GitLab CE on EC2", zh: "EC2 上自託管 GitLab CE" },
+    },
+    {
+      issue: { en: "No hoster fee", zh: "不要託管費" },
+      feature: { en: "Docker stack we operate ourselves", zh: "由我們自己運維的 Docker 堆疊" },
+    },
+    {
+      issue: { en: "Unstable / restricted network", zh: "網絡不穩／受限" },
+      feature: { en: "Firewall rules and port forwarding", zh: "防火牆規則與端口轉發" },
+    },
+    {
+      issue: { en: "CI must continue", zh: "CI 必須繼續" },
+      feature: { en: "GitLab Runner + pipeline YAML", zh: "GitLab Runner + pipeline YAML" },
+    },
+    {
+      issue: { en: "Drifted project CI", zh: "項目 CI 漂移" },
+      feature: { en: "Aligned build / test / deploy workflows", zh: "對齊的建置／測試／部署流程" },
+    },
+    {
+      issue: { en: "Disk is a single point", zh: "磁碟成單點" },
+      feature: { en: "Scheduled S3 backups + restore docs", zh: "排程 S3 備份 + 還原文件" },
+    },
+    {
+      issue: { en: "Bus factor", zh: "巴士因子" },
+      feature: { en: "Install / maintain / restore documentation", zh: "安裝／維護／還原文件" },
+    },
+  ]}
+/>
+
+<BilingualHeading level={2} en="What I would still watch" zh="我仍會盯住的事" />
+
+<BilingualSolutionList
+  items={[
+    {
+      enLabel: "Disk headroom",
+      en: "Repos, registry, and backup staging fill quietly; GitLab dies when the volume is full.",
+      zhLabel: "磁碟餘裕",
+      zh: "倉庫、registry 與備份暫存會安靜地漲滿；卷滿時 GitLab 會掛。",
+    },
+    {
+      enLabel: "Runner health",
+      en: "Online status and failed jobs are the earliest sign CI is rotting.",
+      zhLabel: "Runner 健康",
+      zh: "在線狀態與失敗 job，是 CI 變壞的最早訊號。",
+    },
+    {
+      enLabel: "Backup age",
+      en: "Confirm the newest off-box object matches the schedule — silent backup failure is worse than none.",
+      zhLabel: "備份新舊",
+      zh: "確認最新機外物件符合排程——備份默默失敗比沒有備份更糟。",
+    },
+    {
+      enLabel: "Restore drill",
+      en: "A runbook unread is not a restore. Time a restore at least once.",
+      zhLabel: "還原演練",
+      zh: "沒讀過的 runbook 不算還原。至少計時做一次還原。",
+    },
+  ]}
+/>
+
+<BilingualHeading level={2} en="Summary" zh="總結" />
+
+<BilingualSolutionList
+  items={[
+    {
+      enLabel: "Problem",
+      en: "GitLab.com failed from Hong Kong; a paid local hoster was rejected on cost.",
+      zhLabel: "問題",
+      zh: "香港用不上 GitLab.com；付費本地託管因成本被拒。",
+    },
+    {
+      enLabel: "Hard parts",
+      en: "HK network constraints, moving CI with git, inconsistent YAML, and real disaster recovery.",
+      zhLabel: "難點",
+      zh: "香港網絡限制、CI 跟倉庫一起搬、YAML 不一致，以及真正的災難還原。",
+    },
+    {
+      enLabel: "Shipped",
+      en: "Docker GitLab on EC2, Runner, designed pipelines, S3 backups, restore runbooks, and handover docs.",
+      zhLabel: "已交付",
+      zh: "EC2 上的 Docker GitLab、Runner、設計好的 pipeline、S3 備份、還原 runbook，以及交接文件。",
+    },
+  ]}
+/>
