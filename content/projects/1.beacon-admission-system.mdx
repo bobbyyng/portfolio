@@ -7,26 +7,37 @@ startDate: 2021
 endDate: 2022
 sorting: 100
 cover: /projects/covers/project_1_cover.webp
-
 ---
 
-# Project Background · 項目背景
+## Project Background · 項目背景
 
 The client is a tutorial school that offers a variety of courses to students. Our company developed a system to help their staff manage business operations, including course scheduling, student information, teacher information, enrolment, invoices, and notes. · 客戶是一間提供多種課程的補習社。我們做了一套系統，讓職員處理排程、學生資料、導師資料、報讀、發票和筆記。
 
 The core system is built with Yii2. Additionally, a student portal—developed in Laravel—allows students to log in to view their schedules and manage enrollment actions such as purchasing courses, making up classes, or changing classes. This portal communicates with the main admission system via an API to process and handle requests. · 核心系統用 Yii2。另外用 Laravel 做了學生入口，學生可以登入看時間表，以及買課程、補堂或轉班。入口經 API 跟主入學系統溝通，負責處理這些請求。
 
-# My Responsibilities · 我的職責
+## Infrastructure · 基礎設施
+
+```mermaid
+flowchart LR
+    U[Students & Staff<br/>Browser] --> P[Laravel Student Portal<br/>EC2]
+    U --> Y[Yii2 Admission System<br/>EC2]
+    P -- REST API --> Y
+    Y --> DB[(MySQL<br/>EC2)]
+```
+
+- The core admission system runs **Yii2** on **EC2**, backed by a **MySQL** database also hosted on EC2. · 核心入學系統用 **Yii2** 跑在 **EC2**，數據庫是同樣放在 EC2 上的 **MySQL**。
+- The **Laravel** student portal is also on EC2 and talks to the Yii2 system through its API, so students never access the database directly. · **Laravel** 學生入口同樣在 EC2 上，經 API 跟 Yii2 溝通，學生不會直接接觸數據庫。
+
+## My Responsibilities · 我的職責
 
 - Served as the day-to-day technical contact for the client, handling routine requests and change requests on the admission system · 擔任客戶的日常技術窗口，處理入學系統的日常要求和改動
 - Promptly investigated and fixed production bugs reported by staff, keeping enrollment and scheduling operations running · 即時跟進職員報上來的線上問題並修復，確保報讀和排程運作不受影響
 - Translated client requirements into new features, covering notes reservation, points system, and make-up / transfer rules · 把客戶需求轉化為新功能，包括筆記預訂、點數系統，以及補堂轉堂規則
 - Worked with the team to integrate the Laravel student portal with the main Yii2 system through APIs, so students could self-serve enrollment actions · 與團隊合作，透過 API 把 Laravel 學生入口接到主 Yii2 系統，讓學生可以自助完成報讀相關操作
 
-# Key Contributions · 主要貢獻
+## Key Contributions · 主要貢獻
 
 - **Notes Reservation Feature · 筆記預訂**
-
   - Developed a listing in the Admission System to display which students have reserved which notes. This allowed administrators to track reservations, fulfill shipments, update statuses, reject requests, or enter waybill numbers to automatically send notification emails to students. · 在入學系統做了一張清單，顯示哪個學生預訂了哪本筆記。職員可以跟進預訂、出貨、改狀態、拒絕申請，或輸入運單號碼後自動發電郵通知學生。
   - Implemented APIs for the portal, enabling it to retrieve the relevant notes for each enrolled course and to handle the entire notes reservation workflow. · 為學生入口做了 API，可以按已報讀課程取出相關筆記，並走完整個預訂流程。
 
@@ -41,19 +52,6 @@ The core system is built with Yii2. Additionally, a student portal—developed i
   - Implemented the complete workflow for credit purchases, including dealing with point expiry. · 做完點數購買的整條流程，包括到期處理。
   - Added a new payment method to enable users to pay using credits, including logic to determine which batch of points to deduct, when to deduct them, and ensuring accurate calculation of point balances. · 加了一種用點數付款的方式，決定扣哪一批、何時扣，並算準餘額。
   - Created custom reports using SQL to support business analysis of the prepaid credits system. · 用 SQL 做了自訂報表，給業務分析預付點數的使用情況。
-
-## Infrastructure · 基礎設施
-
-```mermaid
-flowchart LR
-    U[Students & Staff<br/>Browser] --> P[Laravel Student Portal<br/>EC2]
-    U --> Y[Yii2 Admission System<br/>EC2]
-    P -- REST API --> Y
-    Y --> DB[(MySQL<br/>EC2)]
-```
-
-- The core admission system runs **Yii2** on **EC2**, backed by a **MySQL** database also hosted on EC2. · 核心入學系統用 **Yii2** 跑在 **EC2**，數據庫是同樣放在 EC2 上的 **MySQL**。
-- The **Laravel** student portal is also on EC2 and talks to the Yii2 system through its API, so students never access the database directly. · **Laravel** 學生入口同樣在 EC2 上，經 API 跟 Yii2 溝通，學生不會直接接觸數據庫。
 
 ## Technical Skills Demonstrated · 用到的技術
 
