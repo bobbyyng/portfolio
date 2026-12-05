@@ -1,11 +1,14 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useBlogLang } from "@/components/blog-lang";
 import { pickBilingual } from "@/lib/blog-lang";
 
 interface ProsConsProps {
   pros?: string[];
   cons?: string[];
+  children?: ReactNode;
+  [key: string]: unknown;
 }
 
 /** Two-column pros / cons list. Items support `English · 中文` labels. */
