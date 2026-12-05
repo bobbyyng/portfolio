@@ -58,12 +58,13 @@ function parseBilingualHeadingAttrs(attrs: string): Heading | null {
 export function extractHeadings(content: string): Heading[] {
   const headings: Heading[] = [];
   const tokenRe =
-    /^(#{2,3})\s+(.+)$|<BilingualHeading\b([\s\S]*?)\/>/gm;
+    /^(#{1,3})\s+(.+)$|<BilingualHeading\b([\s\S]*?)\/>/gm;
   let match: RegExpExecArray | null;
 
   while ((match = tokenRe.exec(content)) !== null) {
     if (match[1] && match[2]) {
-      const level = match[1].length === 2 ? (2 as const) : (3 as const);
+      // `#` (H1) is treated as a top-level TOC entry, same as `##`.
+      const level = match[1].length === 3 ? (3 as const) : (2 as const);
       const cleanText = match[2].replace(/\s*\{.*?\}\s*$/g, "").trim();
       if (!cleanText) continue;
 

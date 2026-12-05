@@ -19,6 +19,41 @@ export function splitBilingualLabel(text: string): BilingualString | null {
 }
 
 /**
+ * Handle prose with several `EN · ZH` pairs in one block, e.g.
+ * "EN1 · ZH1 EN2 · ZH2". Returns the text for the requested language,
+ * or null when the text has no `·` separator.
+ */
+export function pickBilingualPairs(text: string, lang: BlogLang): string | null {
+  const parts = text.split(/\s*·\s*/);
+  if (parts.length < 2) return null;
+
+  const enPieces: string[] = [];
+  const zhPieces: string[] = [];
+
+  parts.forEach((part, index) => {
+    const trimmed = part.trim();
+    if (!trimmed) return;
+    if (index === 0) {
+      enPieces.push(trimmed);
+      return;
+    }
+    // A Chinese sentence ends with 。！？; an English sentence may follow it.
+    const boundary = trimmed.search(/[。！？]\s*(?=[A-Za-z])/u);
+    if (boundary === -1) {
+      zhPieces.push(trimmed);
+      return;
+    }
+    const cut = trimmed.slice(0, boundary + 1).trim();
+    const rest = trimmed.slice(boundary + 1).trim();
+    zhPieces.push(cut);
+    if (rest) enPieces.push(rest);
+  });
+
+  if (zhPieces.length === 0) return null;
+  return lang === "zh" ? zhPieces.join(" ") : enPieces.join(" ");
+}
+
+/**
  * Split prose like `English sentence. 中文句子。`
  * Requires a terminal punctuation on the EN side, then CJK.
  */
