@@ -1,32 +1,59 @@
 ---
-
+ 
 title: Herbal Brand Official Website | 草本品牌官網
-description: "Two official brand websites integrated with the client's e-commerce platform via APIs, with centralized content management in the store backend. · 兩個品牌官網經 API 接上電商，內容集中在商店後台管理。"
-tags: PHP, Wordpress, MySQL, Website
+description: "Built two official brand websites from the client's designs, connected to their e-commerce platform through custom APIs, with most content managed in the store backend through a custom WordPress plugin. · 按客戶設計做了兩個品牌官網，經自訂 API 接上電商平台，大部分內容經自訂 WordPress 插件在網店後台管理。"
+tags: PHP, WordPress, MySQL, REST API, Website
 startDate: 2023
 endDate: 2023
 sorting: 70
 cover: /projects/covers/project_3_cover.webp
-
+ 
 ---
-
-# Project Background · 項目背景
-
-This project covered two official brand websites for our client’s company. The design for these websites was provided by the company’s designer, and my role was to implement the websites according to these designs. The client wanted the products displayed on these sites to be connected to their main online store, so I developed APIs within their e-commerce platform to provide product information to both official websites. To make website maintenance easier for their staff, I centralized most of the content management within their online store backend. · 這個項目是客戶的兩個品牌官網。設計由公司設計師提供，我按設計把網站做出來。客戶希望官網上的產品連到主網店，所以我在電商裡做了 API，把產品資料供給兩個官網。為了方便職員維護，大部分內容都集中在網店後台管理。
-
-# My Responsibilities · 我的職責
-
-- Built both the backend and frontend of the official websites from scratch. · 由零開始做官網的後端和前端。
-- Developed custom APIs within the online shop so that the official websites could display up-to-date product information directly from the e-commerce platform. · 在網店裡做自訂 API，讓官網直接顯示電商上最新的產品資料。
-- Integrated the official websites with the main online shop’s APIs, ensuring seamless synchronization of product listings and content. · 把官網接到主網店的 API，產品和內容可以同步。
-- Centralized and streamlined content management so that client staff could maintain most content easily through the online shop backend, reducing duplicated work and improving maintainability. · 把內容管理集中到網店後台，職員不用改兩次，之後也好維護。
-
+ 
+## Project Overview · 項目概覽
+ 
+This project covered two official brand websites for the client's company. The designs came from the company's designer, and my job was to build the websites from those designs. The previous versions were plain, hand-written HTML with a design style stuck in the early 2000s, so the client wanted a new design and more features. They also wanted the products shown on the sites to be connected to their main online store, so the sites had to stay in sync with it. · 這個項目是客戶公司的兩個品牌官網。設計由公司設計師提供，我負責按設計把網站做出來。之前的官網是純手寫的 HTML，設計風格停留在 2000 年代初，所以客戶想要全新設計和更多功能。他們也希望官網上的產品連到主網店，所以網站要和網店保持同步。
+ 
+## How It Works · 運作方式
+ 
+Product information lives in the client's e-shop. The two websites read it through custom APIs, and staff manage most of the content in the store backend. · 產品資料放在客戶的網店。兩個官網經自訂 API 讀取，而職員在網店後台管理大部分內容。
+ 
+```mermaid
+flowchart LR
+    S["Client staff<br/>客戶職員"] --> O["Online store backend<br/>網店後台<br/>custom WordPress plugin 自訂 WordPress 插件"]
+    O -- "Custom APIs<br/>自訂 API" --> A["Brand website A<br/>品牌官網 A<br/>WordPress"]
+    O -- "Custom APIs<br/>自訂 API" --> B["Brand website B<br/>品牌官網 B<br/>WordPress"]
+    V["Visitors<br/>訪客"] --> A
+    V --> B
+```
+ 
+## Key Contributions · 主要貢獻
+ 
+### Product APIs in the Online Store · 網店產品 API
+ 
+The client's e-shop already holds all the product information, so I built APIs inside the e-commerce platform to serve it to both official websites, and connected the sites to them. Products are maintained once in the e-shop, and the websites stay in sync with it. · 客戶的網店本身已經有全部產品資料，所以我在電商平台裡做了 API，把產品資料供給兩個官網，並把官網接上這些 API。產品只需要在網店維護一次，官網就會與網店保持同步。
+ 
+### Two Official Websites · 兩個品牌官網
+ 
+I built both websites from scratch, backend and frontend, on WordPress, following the designer's designs. The brands have their own look, so each site needed its own customization to match its design. · 我用 WordPress 由零開始做了兩個官網的後端和前端，並按設計師的設計實現。兩個品牌各有風格，所以每個網站都要按自己的設計做客製。
+ 
+### Centralized Content Management · 集中內容管理
+ 
+To make maintenance easier, I built a custom WordPress plugin for content management, so most of the websites' content can be managed from the online store backend. Staff update content in one place instead of editing it twice, which reduces duplicated work and keeps the sites easier to maintain. · 為了方便維護，我做了一個自訂的 WordPress 內容管理插件，讓大部分官網內容都可以在網店後台管理。職員在同一個地方更新內容，不用改兩次，既減少重複工作，也讓網站更好維護。
+ 
+## If I Could Choose the Stack · 如果由我選擇技術
+ 
+WordPress was not my choice for this project. If the choice were mine, I would use Next.js on AWS Lambda. · 這個項目用 WordPress 並不是我的選擇。如果由我選擇，我會用 Next.js 配 AWS Lambda。
+ 
+- One codebase can cover both the frontend and the backend. · 前端和後端可以放在同一個代碼庫。
+- Maintenance cost would be lower. Brand websites do not need a server running all the time, so an always-on server is a waste of money. · 維護成本會更低。品牌官網不需要長開一台伺服器，長開反而浪費金錢。
+- These sites mostly just update some content, so WordPress feels too heavy for the need. · 這些官網主要只是更新一些內容，所以我覺得 WordPress 對這個需求太重。
+ 
 ## Technical Skills Demonstrated · 用到的技術
-
-- Full-stack web development using **PHP**, **WordPress**, and **MySQL** · 用 PHP、WordPress 和 MySQL 做全端
-- Design and implementation of custom **RESTful APIs** for real-time product data sharing · 設計和實作 REST API，即時分享產品資料
-- Integration of multiple websites with a centralized e-commerce backend · 多個網站接到同一個電商後台
-- Advanced **WordPress** customization for unique design and functionality requirements · 按獨特設計和功能深度改 WordPress
-- Content management system setup and automation to reduce manual updates · 建立內容管理，減少人手更新
-- Backend optimization for reliability and maintainability · 整理後端，讓它更穩、更好改
-- API security and data validation to ensure safe communication between systems · 做 API 安全和資料驗證，讓系統之間的通訊安全
+ 
+- Full-stack development with **PHP**, **WordPress** and **MySQL**. · 用 **PHP**、**WordPress** 和 **MySQL** 做全端開發。
+- Designing and building custom **REST APIs** that share product data between systems. · 設計和實作自訂 **REST API**，在系統之間共享產品資料。
+- Connecting several websites to one centralized e-commerce backend. · 把多個網站接到同一個電商後台。
+- **WordPress** customization to match the provided designs. · 按提供的設計深度客製 **WordPress**。
+- Building a custom **WordPress** plugin for content management, so staff avoid duplicated updates. · 開發自訂 **WordPress** 內容管理插件，讓職員不用重複更新。
+ 

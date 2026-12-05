@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useBlogLang } from "@/components/blog-lang";
 import {
   pickBilingual,
+  pickBilingualPairs,
   splitBilingualLabel,
   type BilingualString,
 } from "@/lib/blog-lang";
@@ -275,8 +276,7 @@ export function BilingualMarkdownText({
   const inline = nodes.filter((node) => !isNestedList(node));
   const lists = nodes.filter((node) => isNestedList(node));
   const raw = extractTextFromChildren(inline).trim();
-  const split = splitBilingualLabel(raw);
-  const text = split ? (lang === "zh" ? split.zh : split.en) : null;
+  const text = pickBilingualPairs(raw, lang);
   const Tag = as;
   if (!text) {
     return <Tag className={className}>{children}</Tag>;

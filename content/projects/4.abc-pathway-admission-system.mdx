@@ -1,60 +1,78 @@
 ---
-
+ 
 title: Education Centre Admission System | 教育中心入學系統
-description: "Replaced the legacy admission system with a fully customized platform designed for strict multi-branch data separation. Implemented automation and APIs for inventory forecasting, mobile payments, appointment booking, digital assessments, e-certificate issuance, and parent-facing analytics. · 用嚴格多分校隔離的平台換掉舊入學系統，並用 API 做庫存預測、流動支付、預約、數碼評估、電子證書和家長分析。"
-tags: PHP, Yii2, MySQL
+description: "Helped replace a legacy admission system with a customized platform that keeps data strictly separated between branches. I maintained the system and built features on top of it: inventory forecasting, mobile payments, appointment booking, digital assessments, e-certificates, and parent-facing analytics. · 協助用一套嚴格分隔分校資料的客製平台，取代舊入學系統。我負責維護，並開發庫存預測、流動支付、預約、數碼評估、電子證書和家長分析等功能。"
+tags: PHP, Yii2, MySQL, REST API
 startDate: 2023
 endDate: 2025
 sorting: 60
 cover: /projects/covers/project_4_cover.webp
-
+ 
 ---
-
-# Project Background · 項目背景
-
-The client is a children’s English education school that provides their own proprietary English learning materials. Due to their unique business model, we adapted our existing admission system to build a new system specifically tailored for their school operations. My responsibilities included system enhancements and ongoing maintenance. One key requirement was that the school has another branch, and they wanted a single system to manage operations for both branches while keeping their data completely separated so that neither branch could access the other's information. We designed and implemented the necessary data separation mechanisms in the system. · 客戶是一間有自己教材的兒童英語學校。因為業務模式特別，我們把現有入學系統改成一套只給他們用的系統。我負責功能和持續維護。學校有另一間分校，他們要用同一套系統管理兩間分校，但資料必須完全分開，兩邊都不能看到對方。我們在系統裡做了這套隔離。
-
-# My Responsibilities · 我的職責
-
-- Took ownership of ongoing system maintenance, promptly investigating and resolving bugs that affected critical business operations. · 負責持續維護，影響日常運作的問題會盡快查清和修好。
-- Designed and implemented new features tailored to the unique needs of the client, such as inventory management, mobile payment processing, and digital certificate workflows. · 按客戶需要做新功能，包括庫存、流動支付和電子證書。
-- Conducted in-depth code reviews and performed targeted refactoring to improve system stability, readability, and maintainability, especially for legacy business logic with limited documentation. · 審查程式並針對性地重寫，讓系統更穩、更好讀、更好改，尤其是那些幾乎沒有文件的舊業務邏輯。
-- Developed secure, reliable RESTful APIs to support both web and mobile frontends, enabling smooth appointment booking, digital assessments, and real-time analytics. · 做了穩定的 REST API，給網頁和手機用，支援預約、數碼評估和即時分析。
-- Collaborated closely with customers and internal teams to understand requirements, plan system enhancements, and ensure successful deployments. · 跟客戶和內部團隊對需求、排改動，並確保上線順利。
-- Coordinated and tested new features and bug fixes to prevent regressions and maintain data integrity, especially across separated branch data. · 協調和測試新功能與修復，避免改壞原有行為，並守住分校之間的資料隔離。
-- Automated operational processes, reducing manual tasks for staff and improving overall system efficiency. · 把操作自動化，減少職員人手工序。
-
-# Key Contributions · 主要貢獻
-
-- **System Maintenance and Refactoring · 維護與重寫**
-  - At the start of the project, the system inherited a highly complex business logic and suffered from architectural and resourcing challenges, resulting in a large number of bugs. My key responsibility was to investigate, diagnose, and resolve these issues efficiently and thoroughly. For example, the custom attendance and class transfer logic — written by previous developers with minimal automated testing or documentation — frequently produced discrepancies in attendance data, impacting customer operations. I performed code reviews, isolated root causes, and implemented precise fixes while rigorously ensuring that my changes did not introduce regressions in existing stable cases. · 項目開始時，系統承載了很複雜的業務邏輯，架構和人手都有限制，所以漏洞很多。我的工作是把它們查清並修好。例如出席和轉班是前人寫的，幾乎沒有測試和文件，出席數字經常對不上，影響客戶運作。我審查程式、找出原因、做精準修復，並確認沒有改壞原本穩定的情況。
-
-- **Inventory Management Automation · 庫存預測**
-  - The school needed to place semi-annual orders for learning materials, but could not accurately forecast required quantities without system support. I engineered an inventory management function that analyzes both current enrollments and future reservations to predict and log optimal textbook ordering levels. The system facilitates approval workflows among colleagues and provides real-time stock checking. The principal technical challenge was to guarantee forecasted inventory never underestimated actual future demand, as shortages would interrupt student learning and place accountability on our team. My solution delivered reliable predictions and audit trails for procurement activities. · 學校每半年要訂教材，但沒有系統就估不準數量。我做了庫存功能，用現有報讀和未來預約去預測訂購量，並留下紀錄。同事可以在系統裡審批，也可以即時查庫存。最重要是預測不能低估未來需求，缺貨會打斷學生上課，責任會落在我們身上。做出來的預測可靠，採購也有紀錄可查。
-
-- **Mobile Payment Integration · 流動支付**
-  - I implemented a feature allowing administrators to flag specific invoices in the backend for payment. Upon activation, parents could view and settle invoices directly from their mobile devices. The process is seamless and optimized for mobile UX. · 職員可以在後台標出要付款的發票。開啟之後，家長可以在手機上看單和付款，流程是按手機來設計的。
-
-- **Automated Appointment Scheduling · 自動預約**
-  - I developed robust APIs to facilitate student assessment and appointment booking. The solution includes logic for dynamically evaluating student levels based on submitted forms to recommend appropriate courses and automatically find suitable appointment slots. The frontend integrates directly with these APIs to deliver a smooth workflow for both parents and staff. · 做了評估和預約的 API。系統按家長提交的表格判斷學生程度，推薦合適課程，並自動找出可預約的時段。前端直接用這些 API，家長和職員的流程都比較順。
-
-- **Electronic Certificate (E-Cert) Issuance · 電子證書**
-    - I created a rule-based system that automatically grants access to digital certificates via mobile app when students satisfy defined criteria — for example, achieving over 90% attendance. This streamlined certificate delivery and improved parent satisfaction. · 做了一套按規則發證書的流程。學生達到條件，例如出席率超過九成，就可以在手機程式領取電子證書。發證更快，家長也更滿意。
-
-- **Assessment Digitization · 數碼評估**
-    - Historically, student assessments were administered on paper during in-person sessions. I enabled a digital transformation by building APIs that power teacher-facing mobile apps to record evaluations electronically. Assessment data is processed on the backend to analyze student levels and generate trial class recommendations. My APIs handle all necessary data exchange with the frontend securely and efficiently. · 以前評估是在課堂用紙筆做的。我做了 API，讓老師用手機程式記錄評估。後台再分析學生程度，並建議試堂。前後端的資料交換由這些 API 負責，而且要安全、夠快。
-
-- **Progress Chart and Analytics · 進度圖與分析**
-    - I designed and delivered an API-driven analytics solution that generates progress charts for parents, visualizing their child’s learning trajectory in real time within the mobile app. On the backend, I enabled admins to upload relevant data via Excel, which is then processed to compute each student’s progress. The system transforms these results into informative visuals, exposed to the frontend through scalable APIs. · 做了給家長看的進度圖 API，在手機程式裡即時顯示孩子的學習軌跡。後台可以上傳 Excel，系統算出每個學生的進度，再經 API 把圖表交給前端。
-
+ 
+## Project Overview · 項目概覽
+ 
+The client is a children's English school with its own proprietary learning materials. Because of its unique business model, our team adapted an existing admission system into a new one built specifically for their operations, replacing the legacy system. I worked on enhancements and ongoing maintenance. · 客戶是一間有自己教材的兒童英語學校。因為業務模式特別，我們團隊把現有入學系統改成一套專為他們運作的新系統，取代舊系統。我負責功能擴展和持續維護。
+ 
+- **Role · 角色:** Developer, covering enhancements and maintenance · 開發者，負責功能擴展和維護
+- **Period · 時間:** 2023 to 2025 · 2023 至 2025 年
+- **Stack · 技術:** PHP, Yii2, MySQL, REST API, AWS EC2 · PHP、Yii2、MySQL、REST API、AWS EC2
+ 
+What I did day to day: · 我的日常工作：
+ 
+- Investigated and fixed bugs that affected critical business operations. · 查清並修復影響日常運作的問題。
+- Designed and built new features around the client's needs, with REST APIs serving both web and mobile frontends. · 按客戶需要設計和開發新功能，並做 REST API 給網頁和手機前端使用。
+- Reviewed code and refactored legacy business logic that had little documentation. · 審查程式，並重寫缺乏文件的舊業務邏輯。
+- Worked with customers and internal teams on requirements and deployments, and tested changes to avoid regressions. · 跟客戶和內部團隊對需求、處理上線，並測試改動以避免改壞原有行為。
+ 
+## System Overview · 系統概覽
+ 
+This project runs on the same infrastructure as my school admission system project. The Yii2 admission system and its MySQL database both run on EC2, and the web and mobile frontends reach the system only through REST APIs. · 這個項目用的基礎設施，跟我另一個補習社入學系統項目一樣：Yii2 入學系統和 MySQL 數據庫都跑在 EC2 上，網頁和手機前端只能經 REST API 進入系統。
+ 
+```mermaid
+flowchart LR
+    U[Parents, Teachers & Staff<br/>家長、老師與職員] --> W[Web frontend<br/>網頁前端]
+    U --> M[Mobile app<br/>手機程式]
+    W -- REST API --> Y[Yii2 Admission System<br/>Yii2 入學系統<br/>EC2]
+    M -- REST API --> Y
+    Y --> DB[(MySQL<br/>EC2)]
+```
+ 
+## Multi-Branch Data Separation · 多分校資料隔離
+ 
+The school has a second branch. The client wanted one system to run both, but with each branch's data completely separate, so that neither branch could see the other's information. Our team designed and implemented the separation mechanisms in the system. In my own work, I kept every change and test within this rule, including features that touch shared logic. · 學校有另一間分校。客戶希望用同一套系統管理兩間分校，但兩邊的資料必須完全分開，任何一邊都看不到對方的資料。我們團隊在系統裡設計並實現了這套隔離機制。在我負責的部分，每項改動和測試都要守住這條規則，包括涉及共用邏輯的功能。
+ 
+## Key Contributions · 主要貢獻
+ 
+### System Maintenance and Refactoring · 維護與重寫
+ 
+When I joined, the system carried very complex business logic, and with limited architecture and resourcing it had a large number of bugs. The custom attendance and class transfer logic is a good example. It was written before I joined, with little automated testing or documentation, and it often produced discrepancies in attendance data that affected the client's operations. I reviewed the code, isolated the root causes, and made precise fixes, while checking that stable cases were not broken. · 我加入時，系統承載了很複雜的業務邏輯，架構和人手都有限制，所以漏洞很多。自訂的出席和轉班邏輯就是一個例子：它在我加入前已經寫好，幾乎沒有自動測試和文件，出席數字經常對不上，影響客戶運作。我審查程式、找出根本原因，做精準修復，並確認原本穩定的情況沒有被改壞。
+ 
+### Inventory Forecasting · 庫存預測
+ 
+The school orders learning materials twice a year, and without system support it could not forecast the quantities accurately. I built an inventory function that uses current enrolments and future reservations to predict textbook ordering levels, and logs the result. Colleagues can approve orders in the system and check stock in real time. The key requirement was that the forecast must never underestimate future demand, because a shortage would interrupt lessons. The function also leaves an audit trail for procurement. · 學校每半年要訂一次教材，沒有系統就估不準數量。我做了庫存功能，用現有報讀和未來預約預測教科書的訂購量，並記錄結果。同事可以在系統裡審批訂單，也可以即時查庫存。最重要的要求是預測不能低估未來需求，因為缺貨會打斷上課。這個功能也為採購留下紀錄可查。
+ 
+### Features for Parents and Teachers · 家長與老師的功能
+ 
+I built these features mainly as REST APIs that the web and mobile frontends use: · 這些功能主要以 REST API 形式提供，給網頁和手機前端使用：
+ 
+- **Mobile payment · 流動支付:** Staff flag invoices for payment in the backend, then parents view and settle them on their phones. · 職員在後台標出要付款的發票，家長就可以在手機上查看並付款。
+- **Appointment booking · 預約:** Based on a parent's submitted form, the system evaluates the student's level, recommends suitable courses, and finds available appointment slots automatically. · 系統按家長提交的表格判斷學生程度，推薦合適課程，並自動找出可預約的時段。
+- **Digital assessments · 數碼評估:** Teachers record assessments in a mobile app instead of on paper. The backend analyses the student's level and recommends trial classes. · 老師用手機程式記錄評估，取代紙筆。後台分析學生程度，並建議試堂。
+- **E-certificates · 電子證書:** Certificates are granted by rules. For example, a student with attendance above 90% can claim a digital certificate in the mobile app. · 證書按規則發放。例如出席率超過九成的學生，可以在手機程式領取電子證書。
+- **Progress charts · 進度圖:** Admins upload data through Excel, the backend computes each student's progress, and an API delivers charts so parents can see their child's progress in the app. · 管理員上傳 Excel 數據，後台算出每個學生的進度，再經 API 提供圖表，讓家長在手機程式裡看到孩子的進度。
+ 
 ## Technical Skills Demonstrated · 用到的技術
-
-- Backend and frontend development using **PHP** (with Yii2 framework) and **MySQL** · 用 PHP（Yii2）和 MySQL 做前後端
-- Building and maintaining robust, secure **RESTful APIs** for both web and mobile applications · 為網頁和手機做穩定、安全的 REST API
-- Refactoring and debugging legacy systems with complex business logic · 重寫和排查業務邏輯複雜的舊系統
-- Developing modular business logic for features like inventory forecasting, appointment systems, online payments, and digital assessments · 把庫存預測、預約、網上付款和數碼評估拆成可維護的業務邏輯
-- Ensuring strict data separation and security when handling multi-branch operational data · 多分校資料嚴格隔離
-- Integrating third-party payment solutions optimized for mobile users · 接入適合手機用戶的第三方付款
-- Automating business workflows for operational efficiency (e.g., inventory, certificates, assessment data, analytics) · 把庫存、證書、評估和分析等流程自動化
-- Implementing dynamic analytics and visual reporting (including real-time data transformation and Excel data ingestion) · 做即時分析和圖表，包括 Excel 匯入
-- Applying thorough regression testing and quality assurance to maintain system integrity during enhancements and maintenance · 改功能和維護時做回歸測試，避免改壞原有行為
+ 
+- Backend development in **PHP** (Yii2) and **MySQL**. · 用 **PHP**（Yii2）和 **MySQL** 做後端開發。
+- Secure and reliable **REST APIs** for web and mobile apps. · 為網頁和手機程式做安全、穩定的 **REST API**。
+- Debugging and refactoring legacy code with complex business logic, backed by regression testing. · 排查和重寫業務邏輯複雜的舊程式，並配合回歸測試。
+- Modular business logic and automation for forecasting, booking, payments, assessments, and certificates. · 把預測、預約、付款、評估和證書做成可維護的業務邏輯並自動化。
+- Working within strict multi-branch data separation, and processing Excel data into charts. · 在嚴格的多分校資料隔離下開發，並把 Excel 數據處理成圖表。
+ 
+## Related Reading · 相關文章
+ 
+Since this project shares the EC2-based setup, it has the same limits: the application and the database depend on EC2, and MySQL is self-managed. I did not design this infrastructure, and I later wrote up how I would upgrade it in stages. · 由於這個項目沿用同一套 EC2 架構，也有同樣的限制：應用和數據庫都依賴 EC2，MySQL 也是自行管理。這套基礎設施並非我設計，後來我寫了一份分階段升級的思路。
+ 
+<LinkButton path="/blog/school-admission-infrastructure-upgrade" label="Read the infrastructure upgrade plan · 閱讀基礎設施改進方案" />
+ 
