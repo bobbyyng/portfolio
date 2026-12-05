@@ -38,7 +38,11 @@ export function pickBilingualPairs(text: string, lang: BlogLang): string | null 
       return;
     }
     // A Chinese sentence ends with 。！？; an English sentence may follow it.
-    const boundary = trimmed.search(/[。！？]\s*(?=[A-Za-z])/u);
+    // The English sentence must be pure ASCII up to its own terminal punctuation,
+    // so Chinese text that starts with a term like "Yii2、MySQL" is not split off.
+    const boundary = trimmed.search(
+      /[。！？]\s*(?=[A-Za-z][\x00-\x7F]*?[.!?](?:\s|$))/u
+    );
     if (boundary === -1) {
       zhPieces.push(trimmed);
       return;
