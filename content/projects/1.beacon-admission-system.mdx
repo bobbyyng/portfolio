@@ -30,6 +30,12 @@ The core system is built with Yii2. Additionally, a student portal—developed i
   - Developed a listing in the Admission System to display which students have reserved which notes. This allowed administrators to track reservations, fulfill shipments, update statuses, reject requests, or enter waybill numbers to automatically send notification emails to students. · 在入學系統做了一張清單，顯示哪個學生預訂了哪本筆記。職員可以跟進預訂、出貨、改狀態、拒絕申請，或輸入運單號碼後自動發電郵通知學生。
   - Implemented APIs for the portal, enabling it to retrieve the relevant notes for each enrolled course and to handle the entire notes reservation workflow. · 為學生入口做了 API，可以按已報讀課程取出相關筆記，並走完整個預訂流程。
 
+- **Make-up & Class Transfer Logic · 補堂轉堂邏輯**
+  - Different course types follow different make-up and transfer rules. For example, a specific lesson in Course A (such as lesson 7) may be marked as an exam lesson, so it can be transferred yet still allows a make-up; Course B transfers are restricted to lessons of the same type within the same time slot. · 不同課程有不同的補堂轉堂規則。例如課程 A 的第 7 堂可能屬考試堂，可以調堂但仍可補堂；課程 B 只可調去同類型課程、同一時段的堂。
+  - Each lesson is counted for revenue, so the logic is more complex: attendance status (attended, absent, cancelled) determines counting, and lesson deduction happens at make-up or transfer time. · 每堂都要計數和計收入，所以邏輯較複雜：出席狀態（已上、缺席、取消）決定如何計算，堂數在補堂或轉堂時才扣減。
+  - Transfers are often processed late, so prices had to be recalculated afterwards and reports adjusted to match the final charged amount, implemented in MySQL. · 調堂經常延後才處理，所以價錢需要事後重算，報表也要調整至最終收費金額，相關邏輯在 MySQL 實現。
+  - Enforced make-up deadlines and per-term make-up limits, with price-difference handling when moving to a class of a different price. · 實施補堂期限和每期補堂次數上限，轉去不同價錢班級時處理差價。
+
 - **Prepaid Credits System · 預付點數系統**
   - Developed the prepaid credits system, allowing users to purchase points in advance. These points can be used as currency within the system to buy courses or other items, but they have an expiration date. · 做了預付點數系統：用戶可以預先買點，在系統內當貨幣買課程或其他項目，但點數有到期日。
   - Implemented the complete workflow for credit purchases, including dealing with point expiry. · 做完點數購買的整條流程，包括到期處理。
