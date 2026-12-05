@@ -30,11 +30,24 @@ The core system is built with Yii2. Additionally, a student portal—developed i
   - Developed a listing in the Admission System to display which students have reserved which notes. This allowed administrators to track reservations, fulfill shipments, update statuses, reject requests, or enter waybill numbers to automatically send notification emails to students. · 在入學系統做了一張清單，顯示哪個學生預訂了哪本筆記。職員可以跟進預訂、出貨、改狀態、拒絕申請，或輸入運單號碼後自動發電郵通知學生。
   - Implemented APIs for the portal, enabling it to retrieve the relevant notes for each enrolled course and to handle the entire notes reservation workflow. · 為學生入口做了 API，可以按已報讀課程取出相關筆記，並走完整個預訂流程。
 
-- **Viso Points System · Viso 點數**
-  - Developed the Viso points system, allowing users to purchase points in advance. These points can be used as currency within the system to buy courses or other items, but they have an expiration date. · 做了 Viso 點數：用戶可以預先買點，在系統內當貨幣買課程或其他項目，但點數有到期日。
-  - Implemented the complete workflow for Viso point purchases, including dealing with point expiry. · 做完點數購買的整條流程，包括到期處理。
-  - Added a new payment method to enable users to pay using Viso points, including logic to determine which Viso points to deduct, when to deduct them, and ensuring accurate calculation of point balances. · 加了一種用 Viso 點數付款的方式，決定扣哪一批、何時扣，並算準餘額。
-  - Created custom reports using SQL to support business analysis of the Viso points system. · 用 SQL 做了自訂報表，給業務分析 Viso 點數。
+- **Prepaid Credits System · 預付點數系統**
+  - Developed the prepaid credits system, allowing users to purchase points in advance. These points can be used as currency within the system to buy courses or other items, but they have an expiration date. · 做了預付點數系統：用戶可以預先買點，在系統內當貨幣買課程或其他項目，但點數有到期日。
+  - Implemented the complete workflow for credit purchases, including dealing with point expiry. · 做完點數購買的整條流程，包括到期處理。
+  - Added a new payment method to enable users to pay using credits, including logic to determine which batch of points to deduct, when to deduct them, and ensuring accurate calculation of point balances. · 加了一種用點數付款的方式，決定扣哪一批、何時扣，並算準餘額。
+  - Created custom reports using SQL to support business analysis of the prepaid credits system. · 用 SQL 做了自訂報表，給業務分析預付點數的使用情況。
+
+## Infrastructure · 基礎設施
+
+```mermaid
+flowchart LR
+    U[Students & Staff<br/>Browser] --> P[Laravel Student Portal<br/>EC2]
+    U --> Y[Yii2 Admission System<br/>EC2]
+    P -- REST API --> Y
+    Y --> DB[(MySQL<br/>EC2)]
+```
+
+- The core admission system runs **Yii2** on **EC2**, backed by a **MySQL** database also hosted on EC2. · 核心入學系統用 **Yii2** 跑在 **EC2**，數據庫是同樣放在 EC2 上的 **MySQL**。
+- The **Laravel** student portal is also on EC2 and talks to the Yii2 system through its API, so students never access the database directly. · **Laravel** 學生入口同樣在 EC2 上，經 API 跟 Yii2 溝通，學生不會直接接觸數據庫。
 
 ## Technical Skills Demonstrated · 用到的技術
 
