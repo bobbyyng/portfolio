@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import {
   getBlogPostBySlug,
   getAllBlogSlugs,
@@ -16,6 +15,7 @@ import { createMDXComponents } from "@/components/mdx-components";
 import { PageFrame } from "@/components/page-frame";
 import { SiteRail } from "@/components/site-rail";
 import { ArticleAside } from "@/components/article-aside";
+import { AdjacentNav } from "@/components/adjacent-nav";
 import remarkGfm from "remark-gfm";
 
 interface PageProps {
@@ -132,39 +132,27 @@ export default async function BlogPostPage({ params }: PageProps) {
           }}
         />
       </article>
-      {prevPost || nextPost ? (
-        <nav
-          aria-label={locale === "hk" ? "文章導覽" : "Post navigation"}
-          className="flex items-start justify-between gap-4 border-t border-stroke pt-6 text-sm"
-        >
-          {prevPost ? (
-            <Link
-              href={localizedPath(locale, `/blog/${prevPost.slug}`)}
-              className="group flex min-w-0 flex-col gap-1"
-            >
-              <span className="text-subdued">{locale === "hk" ? "上一篇" : "Previous"}</span>
-              <span className="truncate font-semibold text-ink group-hover:underline">
-                {pickBilingualTitle(String(prevPost.metadata.title), lang)}
-              </span>
-            </Link>
-          ) : (
-            <span />
-          )}
-          {nextPost ? (
-            <Link
-              href={localizedPath(locale, `/blog/${nextPost.slug}`)}
-              className="group flex min-w-0 flex-col items-end gap-1 text-right"
-            >
-              <span className="text-subdued">{locale === "hk" ? "下一篇" : "Next"}</span>
-              <span className="truncate font-semibold text-ink group-hover:underline">
-                {pickBilingualTitle(String(nextPost.metadata.title), lang)}
-              </span>
-            </Link>
-          ) : (
-            <span />
-          )}
-        </nav>
-      ) : null}
+      <AdjacentNav
+        ariaLabel={locale === "hk" ? "文章導覽" : "Post navigation"}
+        previousLabel={locale === "hk" ? "上一篇" : "Previous"}
+        nextLabel={locale === "hk" ? "下一篇" : "Next"}
+        previous={
+          prevPost
+            ? {
+                href: localizedPath(locale, `/blog/${prevPost.slug}`),
+                title: pickBilingualTitle(String(prevPost.metadata.title), lang),
+              }
+            : null
+        }
+        next={
+          nextPost
+            ? {
+                href: localizedPath(locale, `/blog/${nextPost.slug}`),
+                title: pickBilingualTitle(String(nextPost.metadata.title), lang),
+              }
+            : null
+        }
+      />
     </PageFrame>
   );
 }
