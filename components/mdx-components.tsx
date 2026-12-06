@@ -1,5 +1,10 @@
 import type { MDXComponents } from "mdx/types";
-import { Children, isValidElement, type ReactNode } from "react";
+import {
+  Children,
+  isValidElement,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { MermaidDiagram } from "@/components/mermaid-diagram";
 import { ProsCons } from "@/components/pros-cons";
@@ -79,6 +84,16 @@ const tbodyClassName =
   "[&_tr:nth-child(even)]:bg-zinc-50/70 dark:[&_tr:nth-child(even)]:bg-zinc-900/40";
 const captionClassName =
   "caption-top px-4 pt-3 pb-2 text-left text-sm font-medium text-zinc-600 dark:text-zinc-400";
+
+type MdxComponentProps = {
+  children?: ReactNode;
+  [key: string]: unknown;
+};
+
+/** MDX passes loose prop bags; cast custom components that declare stricter props. */
+function asMdxComponent(component: unknown): ComponentType<MdxComponentProps> {
+  return component as ComponentType<MdxComponentProps>;
+}
 
 export function createMDXComponents(components: MDXComponents = {}): MDXComponents {
   return {
@@ -194,11 +209,11 @@ export function createMDXComponents(components: MDXComponents = {}): MDXComponen
     BilingualPullQuote,
     BilingualSolutionList,
     BilingualHeading,
-    EnReveal,
-    ProsCons,
-    LinkButton,
-    GithubRepoCard,
-    McpEndpointCard,
+    EnReveal: asMdxComponent(EnReveal),
+    ProsCons: asMdxComponent(ProsCons),
+    LinkButton: asMdxComponent(LinkButton),
+    GithubRepoCard: asMdxComponent(GithubRepoCard),
+    McpEndpointCard: asMdxComponent(McpEndpointCard),
     hr: () => (
       <hr className="my-8 border-stroke" />
     ),
