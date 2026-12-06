@@ -1,21 +1,20 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import {
+  LOCALE_COOKIE,
+  detectLocale,
+  isSiteLocale,
+  type SiteLocale,
+} from "@/lib/locale";
 
-const LOCALE_COOKIE = "locale";
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
-function detectLocaleFromAcceptLanguage(header: string | null): "en" | "hk" {
-  if (!header) return "en";
-  // Prefer any tag that looks like Chinese (zh, zh-HK, zh-TW, zh-Hant, ...).
-  const preferences = header
-    .split(",")
-    .map((part) => part.trim().split(";")[0]?.toLowerCase())
-    .filter(Boolean);
-
-  for (const tag of preferences) {
-    if (tag.startsWith("zh")) return "hk";
-    if (tag.startsWith("en")) return "en";
-  }
-  return "en";
+function setLocaleCookie(response: NextResponse, locale: SiteLocale) {
+  response.cookies.set(LOCALE_COOKIE, locale, {
+    maxAge: COOKIE_MAX_AGE,
+    path: "/",
+    sameSite: "lax",
+  });
 }
 
 export function middleware(request: NextRequest) {
@@ -24,37 +23,37 @@ export function middleware(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-pathname", pathname);
 
-  // Only on the root path: pick a locale and send the user there.
-  if (pathname === "/") {
-    const cookieLocale = request.cookies.get(LOCALE_COOKIE)?.value;
-    const locale =
-      cookieLocale === "hk" || cookieLocale === "en"
-        ? cookieLocale
-        : detectLocaleFromAcceptLanguage(request.headers.get("accept-language"));
-
+  // Explicit language switcher: `?lang=en|hk` → remember choice, strip param.
+  const langParam = request.nextUrl.searchParams.get("lang");
+  if (isSiteLocale(langParam)) {
     const url = request.nextUrl.clone();
-    url.pathname = `/${locale}`;
-    const response = NextResponse.redirect(url);
-    response.cookies.set(LOCALE_COOKIE, locale, {
-      maxAge: 60 * 60 * 24 * 365,
-      path: "/",
-    });
+    url.searchParams.delete("lang");
+    const response = NextResponse.redirect(url, 307);
+    setLocaleCookie(response, langParam);
     return response;
   }
 
-  const response = NextResponse.next({
-    request: { headers: requestHeaders },
-  });
+  // Only the bare homepage auto-detects locale.
+  if (pathname === "/") {
+    const saved = request.cookies.get(LOCALE_COOKIE)?.value;
+    const locale = isSiteLocale(saved)
+      ? saved
+      : detectLocale({
+          acceptLanguage: request.headers.get("accept-language"),
+          country: request.headers.get("x-vercel-ip-country"),
+        });
 
-  // Remember the user's explicit locale choice once they are on a
-  // localized route, so future visits to "/" skip auto-detection.
-  if (pathname === "/en" || pathname.startsWith("/en/")) {
-    response.cookies.set(LOCALE_COOKIE, "en", { maxAge: 60 * 60 * 24 * 365, path: "/" });
-  } else if (pathname === "/hk" || pathname.startsWith("/hk/")) {
-    response.cookies.set(LOCALE_COOKIE, "hk", { maxAge: 60 * 60 * 24 * 365, path: "/" });
+    const url = request.nextUrl.clone();
+    url.pathname = `/${locale}`;
+    // Do not set a cookie here — only an explicit switcher click should stick.
+    // That way a wrong first guess (or an old English phone UI) can recover
+    // after Accept-Language / geo rules improve.
+    return NextResponse.redirect(url, 307);
   }
 
-  return response;
+  return NextResponse.next({
+    request: { headers: requestHeaders },
+  });
 }
 
 export const config = {
