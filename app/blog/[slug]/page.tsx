@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { getBlogPostBySlug, getAllBlogSlugs, extractHeadings } from "@/lib/blog";
-import { pickBilingual } from "@/lib/blog-lang";
+import Link from "next/link";
+import {
+  getBlogPostBySlug,
+  getAllBlogSlugs,
+  getAllBlogPosts,
+  extractHeadings,
+} from "@/lib/blog";
+import { pickBilingual, pickBilingualTitle } from "@/lib/blog-lang";
 import { localeFromPath, localizedPath, type SiteLocale } from "@/lib/locale";
 import { createPageMetadata, siteConfig } from "@/lib/site";
 import { MDXRemote } from "next-mdx-remote/rsc";
@@ -68,6 +74,14 @@ export default async function BlogPostPage({ params }: PageProps) {
   }
 
   const headings = extractHeadings(post.content);
+  const allPosts = getAllBlogPosts();
+  const currentIndex = allPosts.findIndex((item) => item.slug === slug);
+  // Sorted newest first: "previous" is the newer post, "next" is the older one.
+  const prevPost = currentIndex > 0 ? allPosts[currentIndex - 1] : null;
+  const nextPost =
+    currentIndex >= 0 && currentIndex < allPosts.length - 1
+      ? allPosts[currentIndex + 1]
+      : null;
   const pathname = (await headers()).get("x-pathname") ?? `/en/blog/${slug}`;
   const locale = localeFromPath(pathname);
   const lang = locale === "hk" ? "zh" : "en";
@@ -118,6 +132,39 @@ export default async function BlogPostPage({ params }: PageProps) {
           }}
         />
       </article>
+      {prevPost || nextPost ? (
+        <nav
+          aria-label={locale === "hk" ? "文章導覽" : "Post navigation"}
+          className="flex items-start justify-between gap-4 border-t border-stroke pt-6 text-sm"
+        >
+          {prevPost ? (
+            <Link
+              href={localizedPath(locale, `/blog/${prevPost.slug}`)}
+              className="group flex min-w-0 flex-col gap-1"
+            >
+              <span className="text-subdued">{locale === "hk" ? "上一篇" : "Previous"}</span>
+              <span className="truncate font-semibold text-ink group-hover:underline">
+                {pickBilingualTitle(String(prevPost.metadata.title), lang)}
+              </span>
+            </Link>
+          ) : (
+            <span />
+          )}
+          {nextPost ? (
+            <Link
+              href={localizedPath(locale, `/blog/${nextPost.slug}`)}
+              className="group flex min-w-0 flex-col items-end gap-1 text-right"
+            >
+              <span className="text-subdued">{locale === "hk" ? "下一篇" : "Next"}</span>
+              <span className="truncate font-semibold text-ink group-hover:underline">
+                {pickBilingualTitle(String(nextPost.metadata.title), lang)}
+              </span>
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
+      ) : null}
     </PageFrame>
   );
 }

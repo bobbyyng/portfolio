@@ -4,13 +4,17 @@ import Link from "next/link";
 import { MermaidDiagram } from "@/components/mermaid-diagram";
 import { ProsCons } from "@/components/pros-cons";
 import { LinkButton } from "@/components/mdx-link-button";
+import { GithubRepoCard } from "@/components/github-repo-card";
+import { McpEndpointCard } from "@/components/mcp-endpoint-card";
 import {
   BilingualHeading,
   BilingualMarkdownHeading,
   BilingualMarkdownText,
   BilingualParagraph,
+  BilingualPullQuote,
   BilingualSolutionList,
   DataTable,
+  EnReveal,
   MDXTable,
   MdxImage,
   Table,
@@ -24,8 +28,10 @@ export type {
 export {
   BilingualHeading,
   BilingualParagraph,
+  BilingualPullQuote,
   BilingualSolutionList,
   DataTable,
+  EnReveal,
   MDXTable,
   Table,
 };
@@ -185,10 +191,14 @@ export function createMDXComponents(components: MDXComponents = {}): MDXComponen
     Table,
     DataTable,
     BilingualParagraph,
+    BilingualPullQuote,
     BilingualSolutionList,
     BilingualHeading,
+    EnReveal,
     ProsCons,
     LinkButton,
+    GithubRepoCard,
+    McpEndpointCard,
     hr: () => (
       <hr className="my-8 border-stroke" />
     ),

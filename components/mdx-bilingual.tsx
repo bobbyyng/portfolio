@@ -1,6 +1,13 @@
 "use client";
 
-import { Children, isValidElement, type ReactNode } from "react";
+import {
+  Children,
+  isValidElement,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import Image from "next/image";
 import { useBlogLang } from "@/components/blog-lang";
 import {
@@ -207,9 +214,9 @@ export function MDXTable(props: {
 
 export type BilingualSolutionItem = {
   enLabel: string;
-  en: string;
+  en: ReactNode;
   zhLabel: string;
-  zh: string;
+  zh: ReactNode;
 };
 
 const headingClassName: Record<1 | 2 | 3 | 4, string> = {
@@ -334,6 +341,95 @@ export function BilingualParagraph(props: {
     <div className="mb-4 text-zinc-700 dark:text-zinc-300 leading-7">
       <p className="text-zinc-800 dark:text-zinc-200">{text}</p>
     </div>
+  );
+}
+
+/**
+ * Inline trigger that reveals the original English quote in a small popover.
+ * Desktop: hover to show. Mobile/touch: tap to toggle, tap elsewhere to close.
+ */
+export function EnReveal({
+  en,
+  children = "•",
+}: {
+  en: string;
+  children?: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function handleOutside(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("click", handleOutside);
+    return () => document.removeEventListener("click", handleOutside);
+  }, [open]);
+
+  return (
+    <span
+      ref={ref}
+      className="relative inline-block"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen((v) => !v);
+        }}
+        aria-expanded={open}
+        aria-label="Show original English quote"
+        className="relative -top-[0.5em] mx-0.5 inline-flex h-[1.1em] w-[1.1em] cursor-help items-center justify-center rounded-full border border-[var(--content-accent)] text-[0.65em] font-semibold leading-none text-[var(--content-accent)] hover:bg-[var(--content-accent)]/15"
+      >
+        {children}
+      </button>
+      {open ? (
+        <span
+          role="tooltip"
+          className="fixed inset-x-3 bottom-3 z-50 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-left text-sm font-normal italic leading-snug text-zinc-700 shadow-lg dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-full sm:mt-2 sm:w-max sm:max-w-[22rem] sm:-translate-x-1/2"
+        >
+          {en}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+export function BilingualPullQuote(props: {
+  en?: string;
+  zh?: string;
+  children?: ReactNode;
+  [key: string]: unknown;
+}) {
+  const { lang } = useBlogLang();
+  const en = props.en ?? "";
+  const zh = props.zh ?? "";
+  if (!en && !zh) return null;
+
+  return (
+    <figure className="my-8 rounded-lg border border-[var(--content-accent)]/50 px-5 py-4 sm:px-6 sm:py-5">
+      {lang === "zh" && zh ? (
+        <blockquote className="text-center text-base font-medium leading-relaxed text-ink sm:text-lg">
+          {zh}
+        </blockquote>
+      ) : null}
+      {en ? (
+        <blockquote
+          className={
+            lang === "zh" && zh
+              ? "mt-2 text-center text-sm italic leading-relaxed text-subdued"
+              : "text-center text-base font-medium leading-relaxed text-ink sm:text-lg"
+          }
+        >
+          {en}
+        </blockquote>
+      ) : null}
+    </figure>
   );
 }
 

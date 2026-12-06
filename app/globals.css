@@ -37,12 +37,12 @@
 }
 
 :root {
-  --accent-surface-canvas: #f0fb29;
+  --accent-surface-canvas: #86ced1;
   --surface-canvas: #f5f5f5;
   --surface-card: #fff;
   --surface-popover: #2a2a2a;
   --surface-alpha: #2a2a2a15;
-  --content-accent: #f0fb29;
+  --content-accent: #86ced1;
   --content-ink: #3f3d39;
   --content-body: #6e6e6e;
   --content-subdued: #796969;
@@ -52,12 +52,12 @@
 }
 
 .dark {
-  --accent-surface-canvas: #f0fb29;
+  --accent-surface-canvas: #86ced1;
   --surface-canvas: #121212;
   --surface-card: #1a1a1a;
   --surface-popover: #2a2a2a;
   --surface-alpha: #fafafa20;
-  --content-accent: #f0fb29;
+  --content-accent: #86ced1;
   --content-ink: #fff;
   --content-body: #c1c1c1;
   --content-subdued: #8a8a8a;
@@ -85,8 +85,8 @@
     overflow-anchor: none;
   }
   ::selection {
-    background: #86ced1;
-    color: #0f0f10;
+    background: var(--content-accent);
+    color: var(--content-ink-on-accent);
   }
   :focus-visible {
     outline: 2px solid var(--content-ink);
@@ -103,8 +103,28 @@
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
 }
 
+/* Accent-color underline that fills in on hover/focus, used for primary nav links. */
+.link-accent {
+  background-image: linear-gradient(var(--content-accent), var(--content-accent));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 2px;
+  transition: background-size 0.25s ease;
+}
+.link-accent:hover,
+.link-accent:focus-visible {
+  background-size: 100% 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #000;
   }
 }

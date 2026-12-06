@@ -1,11 +1,12 @@
-import Image from "next/image";
 import Link from "next/link";
 import { PageFrame } from "@/components/page-frame";
 import { SiteRail } from "@/components/site-rail";
+import { ProjectStack } from "@/components/project-stack";
 import { getAllBlogPosts } from "@/lib/blog";
 import { pickBilingualTitle, splitBilingualLabel } from "@/lib/blog-lang";
 import { localizedPath, type SiteLocale } from "@/lib/locale";
 import { getAllProjects } from "@/lib/projects";
+import { estimateReadingMinutes } from "@/lib/reading-time";
 import profileEn from "@/content/profile.json";
 import profileHk from "@/content/profile.hk.json";
 
@@ -74,6 +75,10 @@ export function HomeView({ locale }: { locale: SiteLocale }) {
                       {post.metadata.tags[0]}
                     </span>
                   ) : null}
+                  <span className="ml-2 text-[12px] font-medium text-subdued">
+                    {estimateReadingMinutes(post.content)}{" "}
+                    {locale === "hk" ? "分鐘" : "min"}
+                  </span>
                 </Link>
               </li>
             );
@@ -111,23 +116,11 @@ export function HomeView({ locale }: { locale: SiteLocale }) {
           ))}
         </ul>
         {covers.length > 0 ? (
-          <Link
+          <ProjectStack
+            covers={covers}
             href={localizedPath(locale, "/projects")}
-            className="relative mt-6 block h-36 w-36"
-            aria-label={projectsLabel}
-          >
-            {covers.map((src, index) => (
-              <span
-                key={src}
-                className="album-card absolute inset-3 overflow-hidden bg-card"
-                style={{
-                  transform: `rotate(${(index - 1.5) * 4}deg) translateY(${index * 2}px)`,
-                }}
-              >
-                <Image src={src} alt="" fill sizes="144px" className="object-cover" />
-              </span>
-            ))}
-          </Link>
+            label={projectsLabel}
+          />
         ) : null}
       </section>
     </PageFrame>

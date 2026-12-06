@@ -4,6 +4,7 @@ import { BlogFilter } from "@/components/blog-filter";
 import { PageFrame } from "@/components/page-frame";
 import { SiteRail } from "@/components/site-rail";
 import { createPageMetadata } from "@/lib/site";
+import { estimateReadingMinutes } from "@/lib/reading-time";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Notes",
@@ -19,6 +20,7 @@ export default function BlogPage() {
     title: post.metadata.title,
     tags: post.metadata.tags ?? [],
     date: post.metadata.date,
+    minutes: estimateReadingMinutes(post.content),
   }));
 
   return (
