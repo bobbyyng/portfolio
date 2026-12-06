@@ -75,7 +75,7 @@ export function MdxImage(props: {
 // undefined when imported by a Server Component — only component/function exports survive the
 // client-reference boundary. mdx-components.tsx keeps its own copy of these class strings instead.
 const tableShell =
-  "overflow-x-auto my-6 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm";
+  "min-w-0 max-w-full overflow-x-auto my-6 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm";
 const tableBase = "min-w-full border-collapse text-sm";
 const thClassName =
   "border border-zinc-200 dark:border-zinc-700 px-4 py-2.5 bg-zinc-50 dark:bg-zinc-800 text-left font-semibold text-zinc-800 dark:text-zinc-200";
@@ -412,9 +412,9 @@ export function BilingualPullQuote(props: {
   if (!en && !zh) return null;
 
   return (
-    <figure className="my-8 rounded-lg border border-[var(--content-accent)]/50 px-5 py-4 sm:px-6 sm:py-5">
+    <figure className="my-8 min-w-0 max-w-full rounded-lg border border-[var(--content-accent)]/50 px-5 py-4 sm:px-6 sm:py-5">
       {lang === "zh" && zh ? (
-        <blockquote className="text-center text-base font-medium leading-relaxed text-ink sm:text-lg">
+        <blockquote className="text-balance text-center text-base font-medium leading-relaxed text-ink sm:text-lg">
           {zh}
         </blockquote>
       ) : null}
@@ -422,8 +422,8 @@ export function BilingualPullQuote(props: {
         <blockquote
           className={
             lang === "zh" && zh
-              ? "mt-2 text-center text-sm italic leading-relaxed text-subdued"
-              : "text-center text-base font-medium leading-relaxed text-ink sm:text-lg"
+              ? "mt-2 text-balance text-center text-sm italic leading-relaxed text-subdued"
+              : "text-balance text-center text-base font-medium leading-relaxed text-ink sm:text-lg"
           }
         >
           {en}
