@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { PageFrame } from "@/components/page-frame";
 import { SiteRail } from "@/components/site-rail";
 import { ProjectStack } from "@/components/project-stack";
@@ -7,13 +8,17 @@ import { pickBilingualTitle, splitBilingualLabel } from "@/lib/blog-lang";
 import { localizedPath, type SiteLocale } from "@/lib/locale";
 import { getAllProjects } from "@/lib/projects";
 import { estimateReadingMinutes } from "@/lib/reading-time";
+import { shuffle } from "@/lib/shuffle";
 import profileEn from "@/content/profile.json";
 import profileHk from "@/content/profile.hk.json";
 
-export function HomeView({ locale }: { locale: SiteLocale }) {
-  const notes = getAllBlogPosts().slice(0, 5);
-  const projects = getAllProjects().slice(0, 5);
-  const covers = getAllProjects()
+export async function HomeView({ locale }: { locale: SiteLocale }) {
+  // Request-time render so each visit can shuffle the featured lists.
+  await connection();
+
+  const notes = shuffle(getAllBlogPosts()).slice(0, 5);
+  const projects = shuffle(getAllProjects()).slice(0, 5);
+  const covers = shuffle(getAllProjects())
     .map((project) =>
       typeof project.metadata.cover === "string" ? project.metadata.cover.split("?")[0] : null
     )
