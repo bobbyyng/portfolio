@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import profile from "@/content/profile.json";
 import profileHk from "@/content/profile.hk.json";
-import { localeFromPath, localizedPath, stripLocale } from "@/lib/locale";
+import { localeFromPath, localeSwitchPath, localizedPath, stripLocale } from "@/lib/locale";
 import { OPEN_COMMAND_PALETTE_EVENT } from "@/components/command-palette";
 import { CommandPaletteHint } from "@/components/command-palette-hint";
 import { CopyEmailButton } from "@/components/copy-email-button";
@@ -57,13 +57,13 @@ export function HomeRail({
         </div>
         <div className="hidden items-center gap-3 text-sm font-semibold lg:flex">
           <Link
-            href={localizedPath("en", plainPath)}
+            href={localeSwitchPath("en", plainPath)}
             className={locale === "en" ? "text-ink" : "text-subdued hover:text-ink"}
           >
             EN
           </Link>
           <Link
-            href={localizedPath("hk", plainPath)}
+            href={localeSwitchPath("hk", plainPath)}
             className={locale === "hk" ? "text-ink" : "text-subdued hover:text-ink"}
           >
             繁體中文
@@ -221,13 +221,13 @@ export function SiteDock({
           <p className="mt-6 text-sm text-white/45">{labels.language}</p>
           <div className="mt-2 flex items-center gap-4 text-lg font-semibold">
             <Link
-              href={localizedPath("en", plainPath)}
+              href={localeSwitchPath("en", plainPath)}
               className={locale === "en" ? "text-white" : "text-white/45"}
             >
               English
             </Link>
             <Link
-              href={localizedPath("hk", plainPath)}
+              href={localeSwitchPath("hk", plainPath)}
               className={locale === "hk" ? "text-white" : "text-white/45"}
             >
               繁體中文
