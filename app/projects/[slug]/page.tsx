@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import {
   getProjectBySlug,
   getAllProjectSlugs,
@@ -19,6 +18,7 @@ import { ProjectCarousel } from "@/components/project-carousel";
 import { PageFrame } from "@/components/page-frame";
 import { SiteRail } from "@/components/site-rail";
 import { ArticleAside } from "@/components/article-aside";
+import { AdjacentNav } from "@/components/adjacent-nav";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -123,39 +123,27 @@ export default async function ProjectPage({ params }: PageProps) {
           }}
         />
       </article>
-      {prevProject || nextProject ? (
-        <nav
-          aria-label={locale === "hk" ? "項目導覽" : "Project navigation"}
-          className="flex items-start justify-between gap-4 border-t border-stroke pt-6 text-sm"
-        >
-          {prevProject ? (
-            <Link
-              href={localizedPath(locale, `/projects/${prevProject.slug}`)}
-              className="group flex min-w-0 flex-col gap-1"
-            >
-              <span className="text-subdued">{locale === "hk" ? "上一個" : "Previous"}</span>
-              <span className="truncate font-semibold text-ink group-hover:underline">
-                {pickBilingualTitle(String(prevProject.metadata.title), lang)}
-              </span>
-            </Link>
-          ) : (
-            <span />
-          )}
-          {nextProject ? (
-            <Link
-              href={localizedPath(locale, `/projects/${nextProject.slug}`)}
-              className="group flex min-w-0 flex-col items-end gap-1 text-right"
-            >
-              <span className="text-subdued">{locale === "hk" ? "下一個" : "Next"}</span>
-              <span className="truncate font-semibold text-ink group-hover:underline">
-                {pickBilingualTitle(String(nextProject.metadata.title), lang)}
-              </span>
-            </Link>
-          ) : (
-            <span />
-          )}
-        </nav>
-      ) : null}
+      <AdjacentNav
+        ariaLabel={locale === "hk" ? "項目導覽" : "Project navigation"}
+        previousLabel={locale === "hk" ? "上一個" : "Previous"}
+        nextLabel={locale === "hk" ? "下一個" : "Next"}
+        previous={
+          prevProject
+            ? {
+                href: localizedPath(locale, `/projects/${prevProject.slug}`),
+                title: pickBilingualTitle(String(prevProject.metadata.title), lang),
+              }
+            : null
+        }
+        next={
+          nextProject
+            ? {
+                href: localizedPath(locale, `/projects/${nextProject.slug}`),
+                title: pickBilingualTitle(String(nextProject.metadata.title), lang),
+              }
+            : null
+        }
+      />
     </PageFrame>
   );
 }
