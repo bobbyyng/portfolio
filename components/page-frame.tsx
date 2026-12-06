@@ -17,7 +17,7 @@ export function PageFrame({
           {rail}
         </aside>
         <div className="min-w-0 px-5 pb-28 md:pt-5 print:pb-0">
-          <div className="grid w-full min-w-0 max-w-prose gap-8 text-body">
+          <div className="grid w-full min-w-0 max-w-prose grid-cols-1 gap-8 text-body">
             {children}
           </div>
         </div>

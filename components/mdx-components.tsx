@@ -73,7 +73,7 @@ function extractTextFromChildren(children: React.ReactNode): string {
 // because plain-value exports from a client module resolve to undefined when consumed by a
 // Server Component — only component/function exports survive the client-reference boundary.
 const tableShell =
-  "overflow-x-auto my-6 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm";
+  "min-w-0 max-w-full overflow-x-auto my-6 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm";
 const tableBase = "min-w-full border-collapse text-sm";
 const thClassName =
   "border border-zinc-200 dark:border-zinc-700 px-4 py-2.5 bg-zinc-50 dark:bg-zinc-800 text-left font-semibold text-zinc-800 dark:text-zinc-200";
