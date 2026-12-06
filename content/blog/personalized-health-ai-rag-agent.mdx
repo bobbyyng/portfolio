@@ -1,0 +1,100 @@
+---
+title: Personalized Health Insights AI RAG Agent | 個人化健康分析 AI RAG Agent
+date: 2026-12-06
+tags: AI, RAG, Agent, Hono, SST, AWS, Qdrant, LangChain, E-commerce, 檢索增強生成, 健康, 電商
+summary: How I built a RAG agent that turns health questionnaires into personalized product recommendations and add-to-cart actions. | 點樣做一個 RAG agent，把健康問卷轉成個人化產品推薦，並直接加入購物車。
+---
+
+<BilingualParagraph
+  en="A Hong Kong health and wellness brand wanted an AI health assistant inside its e-commerce site and customer portal, built from scratch. I was the backend engineer and architected the monorepo. The goal was simple to say and harder to do well: take what a customer tells us about their health, and recommend products from the brand's own catalog that actually fit them."
+  zh="一間香港營養補充品品牌想在電商網站和客戶平台內加入 AI 健康助手，要求從零開始建造。我負責後端，並設計了整個 monorepo。目標說起來很簡單，要做好卻不容易：把顧客提供的健康資料轉成推薦，從品牌自己的目錄中挑出真正適合他們的產品。"
+/>
+
+<BilingualHeading level={2} en="The core flow" zh="核心流程" />
+
+<BilingualParagraph
+  en="A customer completes a health questionnaire or updates a health report. An AI model, orchestrated with LangChain, turns that input into a structured health object: a summary, recommended exercises, and the nutrients the person needs. That object then drives product matching against the catalog, and the matched products can go straight into the shopping cart."
+  zh="顧客填寫健康問卷或更新健康報告後，由 LangChain 編排的 AI model 把資料整理成結構化的健康物件，包括健康摘要、建議運動和所需營養。之後再用這個物件去目錄中配對產品，配對到的產品可以直接加入購物車。"
+/>
+
+<BilingualSolutionList
+  items={[
+    {
+      enLabel: "Questionnaire and report",
+      en: "Customers answer questions or update a report. Each update regenerates the same structured object shape.",
+      zhLabel: "問卷與報告",
+      zh: "顧客回答問題或更新報告，每次更新都會重新產生同一種結構的物件。",
+    },
+    {
+      enLabel: "Nutrient-based matching",
+      en: "The health object is matched to products by nutrient, so recommendations follow the person rather than a generic bestseller list.",
+      zhLabel: "按營養配對",
+      zh: "健康物件會按營養素配對產品，推薦跟著個人走，而不是一份通用的熱賣清單。",
+    },
+    {
+      enLabel: "Add to cart",
+      en: "Recommended products connect to the brand's e-commerce cart API, so a recommendation can become an order in one step.",
+      zhLabel: "加入購物車",
+      zh: "推薦的產品直接接上電商的購物車 API，一步就能從推薦變成訂單。",
+    },
+  ]}
+/>
+
+<BilingualHeading level={2} en="Two kinds of knowledge" zh="兩種知識來源" />
+
+<BilingualParagraph
+  en="The agent answers from two ingestion pipelines. Document uploads such as PDFs, Word files, images, and CSVs go to S3, which triggers a Lambda that uses a vision model to extract and chunk the content before embedding it into Qdrant. Product data is kept separate: a scheduled job pulls catalog changes from the commerce platform, chunks them, and embeds them too. That way recommendations stay current without a manual re-upload."
+  zh="Agent 的答案來自兩條知識管道。PDF、Word、圖片和 CSV 等文件上傳到 S3，觸發一個 Lambda，用 vision model 解析內容、分塊，再 embed 進 Qdrant。產品資料則分開處理：排程任務從電商平台拉取目錄變更，分塊後同樣 embed 進去。這樣推薦能保持最新，不用手動重新上傳。"
+/>
+
+<BilingualParagraph
+  en="A conversation is scoped to what the brand intends to cover: recommendations, waiting lists, enquiries, and promotions. Anything outside that scope is handed to customer support rather than answered by the model. In a health context, I would rather the agent say “I will pass this to a person” than guess."
+  zh="對話範圍只限品牌預期的內容：推薦、候補、查詢和推廣。超出範圍的問題會轉交客戶服務，而不是交給 model 亂答。在健康範疇內，我寧願 agent 說「我會轉交同事跟進」，也不要它估來答。"
+/>
+
+<BilingualHeading level={2} en="Architecture" zh="架構" />
+
+<BilingualParagraph
+  en="Requests enter through CloudFront and route to Lambda for stateless APIs such as chat, questionnaire, and cart. Longer-running ingestion jobs run on a Dockerized EC2 instance, because document parsing and embedding can exceed Lambda's time and memory limits. Both paths write to Qdrant, which the chat and recommendation flows query at request time. The whole stack is defined as infrastructure as code with SST, and authentication uses Better Auth with separate roles for customers and admins."
+  zh="請求經 CloudFront 進入，無狀態的 API（聊天、問卷、購物車）交給 Lambda。較長時間的知識庫處理則放在跑 Docker 的 EC2，因為文件解析和 embedding 可能超過 Lambda 的時間和記憶體限制。兩條路徑都寫入 Qdrant，聊天和推薦在處理請求時查詢它。整套基建用 SST 以 IaC 定義，登入用 Better Auth，並分開顧客與管理員的角色。"
+/>
+
+<BilingualHeading level={2} en="Trade-offs" zh="取捨" />
+
+<Table
+  caption={{ en: "Key choices", zh: "主要決定" }}
+  columns={[
+    { key: "component", header: { en: "Component", zh: "元件" } },
+    { key: "pros", header: { en: "Pros", zh: "優點" } },
+    { key: "cons", header: { en: "Cons", zh: "缺點" } },
+  ]}
+  data={[
+    {
+      component: { en: "Lambda for APIs", zh: "Lambda 處理 API" },
+      pros: { en: "Scales with traffic, nothing to manage.", zh: "隨流量自動擴縮，不用管伺服器。" },
+      cons: { en: "Cold starts add latency to the first request.", zh: "Cold start 會令第一個請求慢一點。" },
+    },
+    {
+      component: { en: "EC2 + Docker for ingestion", zh: "EC2 + Docker 處理知識庫" },
+      pros: { en: "No Lambda time or memory limits.", zh: "不受 Lambda 的時間和記憶體限制。" },
+      cons: { en: "We must patch and size the instance ourselves.", zh: "要自己維護和調整主機規格。" },
+    },
+    {
+      component: { en: "Qdrant for vector search", zh: "Qdrant 做向量檢索" },
+      pros: { en: "Self-hosted, so no per-query cost as the knowledge base grows.", zh: "自架，知識庫變大也不會按查詢收費。" },
+      cons: { en: "We own uptime and backups.", zh: "uptime 和備份要自己負責。" },
+    },
+    {
+      component: { en: "SST for IaC", zh: "SST 做 IaC" },
+      pros: { en: "Lambda, EC2, and S3 are defined and deployed together.", zh: "Lambda、EC2、S3 可以一起定義和部署。" },
+      cons: { en: "Less common than Terraform or CDK, so onboarding takes longer.", zh: "比 Terraform 或 CDK 少見，新人上手要多一點時間。" },
+    },
+  ]}
+/>
+
+<BilingualHeading level={2} en="What I would tell someone building this" zh="給想做同類項目的人" />
+
+<BilingualParagraph
+  en="Model the health data as a fixed structure first. If every update produces the same object shape, personalization stays consistent across repeated visits instead of being recomputed ad hoc. Keep ingestion off the request path, and scope the agent tightly. In a regulated or sensitive domain, a narrow assistant that hands off well is more useful than a broad one that sounds confident."
+  zh="先把健康資料定成固定結構。如果每次更新都產生同一種物件，個人化在顧客反覆回來時仍然一致，不用每次臨時重算。知識庫處理要放在請求路徑之外，範圍也要收得緊。在敏感範疇，一個範圍清楚、交接得好的助手，比一個說得很有把握的通用助手更有用。"
+/>

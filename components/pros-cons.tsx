@@ -21,7 +21,7 @@ export function ProsCons({ pros = [], cons = [] }: ProsConsProps) {
         <ul className="space-y-2 text-sm leading-6 text-body">
           {pros.map((item) => (
             <li key={item} className="flex gap-2">
-              <span aria-hidden className="text-[#86ced1]">+</span>
+              <span aria-hidden className="text-accent">+</span>
               <span>{label(item)}</span>
             </li>
           ))}
@@ -32,7 +32,7 @@ export function ProsCons({ pros = [], cons = [] }: ProsConsProps) {
         <ul className="space-y-2 text-sm leading-6 text-body">
           {cons.map((item) => (
             <li key={item} className="flex gap-2">
-              <span aria-hidden className="text-[#86ced1]">−</span>
+              <span aria-hidden className="text-accent">−</span>
               <span>{label(item)}</span>
             </li>
           ))}

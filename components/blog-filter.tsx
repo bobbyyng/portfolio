@@ -11,6 +11,7 @@ interface BlogPostData {
   title: string;
   tags: string[];
   date?: string;
+  minutes?: number;
 }
 
 const AI_TAGS = new Set([
@@ -37,15 +38,21 @@ function groupKey(tags: string[], fallback: string) {
 function PostRow({ post }: { post: BlogPostData }) {
   const { lang } = useBlogLang();
   const pathname = usePathname();
+  const hk = localeFromPath(pathname) === "hk";
   const title = pickBilingualTitle(post.title, lang);
 
   return (
     <li>
       <Link
         href={localizedPath(localeFromPath(pathname), `/blog/${post.slug}`)}
-        className="block rounded-md px-1.5 py-0.5 font-semibold text-ink hover:bg-alpha"
+        className="flex items-baseline gap-2 rounded-md px-1.5 py-0.5 font-semibold text-ink hover:bg-alpha"
       >
-        {title}
+        <span>{title}</span>
+        {post.minutes ? (
+          <span className="shrink-0 text-xs font-medium text-subdued">
+            {hk ? `${post.minutes} 分鐘閱讀` : `${post.minutes} min read`}
+          </span>
+        ) : null}
       </Link>
     </li>
   );
@@ -81,7 +88,7 @@ export function BlogFilter({ posts }: { posts: BlogPostData[] }) {
       {sortedGroups.map(([tag, items]) => (
         <section key={tag} className="space-y-1">
           <h2 className="flex items-center gap-2 font-semibold text-ink">
-            <span className="inline-block size-2.5 rounded-[2px] bg-[#86ced1]" />
+            <span className="inline-block size-2.5 rounded-[2px] bg-accent" />
             {tag}
             <sup className="text-subdued">{items.length}</sup>
           </h2>

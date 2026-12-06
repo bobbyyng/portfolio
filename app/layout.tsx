@@ -3,8 +3,11 @@ import { Geist_Mono, Manrope } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { HtmlLang } from "@/components/html-lang";
+import { CommandPalette } from "@/components/command-palette";
 import { rootMetadata, siteConfig } from "@/lib/site";
 import profile from "@/content/profile.json";
+import { getAllBlogPosts } from "@/lib/blog";
+import { getAllProjects } from "@/lib/projects";
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -28,6 +31,14 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const commandPaletteData = {
+    notes: getAllBlogPosts().map((post) => ({ slug: post.slug, title: post.metadata.title })),
+    projects: getAllProjects().map((project) => ({
+      slug: project.slug,
+      title: String(project.metadata.title),
+    })),
+  };
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -61,6 +72,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         {children}
+        <CommandPalette data={commandPaletteData} />
         <Analytics />
       </body>
     </html>

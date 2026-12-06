@@ -6,6 +6,9 @@ import { usePathname } from "next/navigation";
 import profile from "@/content/profile.json";
 import profileHk from "@/content/profile.hk.json";
 import { localeFromPath, localizedPath, stripLocale } from "@/lib/locale";
+import { OPEN_COMMAND_PALETTE_EVENT } from "@/components/command-palette";
+import { CommandPaletteHint } from "@/components/command-palette-hint";
+import { CopyEmailButton } from "@/components/copy-email-button";
 
 const NAV = [
   { path: "/", en: "Home", hk: "首頁" },
@@ -43,11 +46,14 @@ export function HomeRail({
   return (
     <div className="lg:contents">
       <div className="min-w-0 space-y-5 [overflow-anchor:none] lg:sticky lg:top-0 lg:h-dvh lg:p-5">
-        <div className="space-y-1">
-          <Link href={localizedPath(locale, "/")} className="block font-semibold text-ink">
-            {copy.name}
-          </Link>
-          <p className="font-medium text-subdued">{copy.title}</p>
+        <div className="space-y-2">
+          <div className="space-y-1">
+            <Link href={localizedPath(locale, "/")} className="block font-semibold text-ink">
+              {copy.name}
+            </Link>
+            <p className="font-medium text-subdued">{copy.title}</p>
+          </div>
+          <CommandPaletteHint label={locale === "hk" ? "搜尋全站" : "to search"} />
         </div>
         <div className="hidden items-center gap-3 text-sm font-semibold lg:flex">
           <Link
@@ -85,7 +91,7 @@ export function HomeRail({
                   <li key={link.path}>
                     <Link
                       href={localizedPath(locale, link.path)}
-                      className={`font-semibold transition-colors hover:text-ink ${
+                      className={`link-accent inline-block pb-0.5 font-semibold transition-colors hover:text-ink ${
                         active(link.path) ? "text-ink" : "text-subdued"
                       }`}
                     >
@@ -121,6 +127,13 @@ export function HomeRail({
                 >
                   LinkedIn
                 </a>
+              </li>
+              <li>
+                <CopyEmailButton
+                  email={profile.contact.email}
+                  copiedLabel={locale === "hk" ? "已複製" : "Copied"}
+                  className="inline-flex items-center gap-1.5 text-subdued transition-colors hover:text-ink"
+                />
               </li>
             </ul>
           </>
@@ -230,6 +243,22 @@ export function SiteDock({
               LinkedIn
             </a>
           </p>
+          <CopyEmailButton
+            email={profile.contact.email}
+            copiedLabel={locale === "hk" ? "已複製" : "Copied"}
+            className="mt-2 inline-flex items-center gap-1.5 text-lg font-semibold text-white/80 hover:text-white"
+          />
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              window.dispatchEvent(new Event(OPEN_COMMAND_PALETTE_EVENT));
+            }}
+            className="mt-6 inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-white/80 hover:text-white"
+          >
+            <span aria-hidden="true">⌘K</span>
+            {locale === "hk" ? "快速搜尋" : "Quick search"}
+          </button>
         </div>
       ) : null}
       <button

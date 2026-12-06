@@ -1,27 +1,98 @@
 ---
 title: Two Hong Kong Open-Data MCP Servers | 兩個香港開放數據 MCP 伺服器
 date: 2026-12-04
-tags: MCP, Hong Kong, Weather, Price Watch, 香港, 天氣, 物價
-summary: Streamable HTTP MCP servers for Hong Kong Observatory weather and Consumer Council price watch data. | 用 Streamable HTTP 把香港天文台天氣與消委會網上價格資訊開放數據接到 MCP。
+tags: MCP, Hong Kong, Weather, Price Watch, AWS Lambda, 香港, 天氣, 物價
+summary: Why Hong Kong weather and price-watch open data became two separate Streamable HTTP MCP servers on Lambda, instead of one. | 為何香港天氣與物價兩組開放數據，拆成兩個跑在 Lambda 上的 Streamable HTTP MCP 伺服器，而不是一個。
 ---
 
 <BilingualParagraph
-  en="I built two small MCP servers so an AI client can ask about Hong Kong in plain language, instead of me pasting JSON from open-data sites. One talks to the Hong Kong Observatory. The other talks to the Consumer Council Online Price Watch dataset. Both speak Streamable HTTP, run on Node.js, and stay local until I point Cursor at them."
-  zh="我做了兩個小型 MCP 伺服器，讓 AI 客戶端用日常語句查香港的資料，而不用我自己去開放數據網站貼 JSON。一個接香港天文台，一個接消委會網上價格資訊。兩者都用 Streamable HTTP，跑在 Node.js 上，在我把 Cursor 指過去之前只留在本機。"
+  en="The question was small: how do I let an AI agent ask about Hong Kong weather or supermarket prices in plain language, instead of me opening an open-data page, copying JSON, and pasting it into a prompt? The answer turned into two separate MCP servers, not one combined server, both deployed to AWS Lambda behind a function URL so an AI agent can reach them with no local process."
+  zh="問題本身很小：怎樣讓 AI agent 用日常語句問香港天氣或超市價錢，而不用我自己開開放數據網站、複製 JSON、再貼進提示詞？答案是拆成兩個獨立的 MCP 伺服器，而不是一個合併的伺服器，兩個都部署在 AWS Lambda 上並以 function URL 對外，AI agent 不必在本機跑任何程式就能連上。"
 />
 
-<BilingualHeading level={2} en="Why two servers" zh="為何拆成兩個" />
+<BilingualParagraph
+  en="The scale assumption here is personal-project size: a handful of requests per day, from my own AI agent sessions, not a public product. That assumption shapes every choice below — serverless over a long-running box, in-memory cache over a database, two small codebases over one shared one."
+  zh="這裏的規模假設是個人專案級：每日幾個請求，來自我自己的 AI agent session，不是對外公開產品。這個假設影響下面每一個選擇——用無伺服器而不是長跑機器、用記憶體快取而不是資料庫、用兩個小型程式庫而不是一個共用庫。"
+/>
 
 <BilingualParagraph
-  en="Weather and supermarket prices do not share a schema, a refresh rate, or a user question. A typhoon warning and a tin of milk are both “Hong Kong open data”, but the tools, prompts, and caches should not live in one process. Splitting them keeps each server small enough to read in an afternoon, and I can restart one without touching the other."
-  zh="天氣和超市價錢沒有共同的資料形狀、更新頻率或問法。八號風球和一罐牛奶都算香港開放數據，但工具、提示詞和快取不該塞在同一個行程。拆開之後，每個伺服器一個下午讀得完，重啟其中一個也不會碰到另一個。"
+  en="In short: split by data shape, not by host. Weather and price data have different schemas, refresh rates and query patterns, so they became hk-weather-mcp and hk-pricewatch-mcp — two small TypeScript servers, each deployable and restartable on its own, both reachable as Streamable HTTP MCP endpoints on Lambda function URLs at effectively no cost at this traffic level."
+  zh="簡單講：按資料形狀拆分，不是按主機拆分。天氣和物價的資料形狀、更新頻率、查詢方式都不同，所以變成 hk-weather-mcp 和 hk-pricewatch-mcp 兩個小型 TypeScript 伺服器，各自可以獨立部署、獨立重啟，兩者都以 Streamable HTTP MCP 端點跑在 Lambda function URL 上，在這個流量水平下幾乎沒有成本。"
+/>
+
+<BilingualHeading level={2} en="Starting point: pasting JSON into a prompt" zh="起點：把 JSON 貼進提示詞" />
+
+```mermaid
+flowchart LR
+    Me["Me · 我"] -->|"open page · 開網頁"| HKO["HKO open data"]
+    Me -->|"open page · 開網頁"| CC["Consumer Council data"]
+    HKO -->|"copy JSON · 複製 JSON"| Me
+    CC -->|"copy JSON · 複製 JSON"| Me
+    Me -->|"paste into prompt · 貼進提示詞"| AI["AI client"]
+```
+
+<BilingualParagraph
+  en="Before either server existed, asking an AI anything about Hong Kong weather or prices meant a manual round trip: open the Observatory or Consumer Council site, find the right dataset, copy the JSON, paste it into the chat, then ask the question. The AI never had a tool to call — it only ever saw a stale snapshot I happened to paste that day."
+  zh="在兩個伺服器出現之前，想問 AI 任何關於香港天氣或物價的問題，都要手動來回一次：開天文台或消委會網站，找對資料集，複製 JSON，貼進對話，然後再問問題。AI 從來沒有工具可以呼叫——它看到的只是我那天碰巧貼上去的過時快照。"
+/>
+
+<BilingualParagraph
+  en="The problem is not that the data is hard to read. It is that there is no standing connection between an AI client and these two open-data sources — every question restarts the manual round trip."
+  zh="問題不在於資料難讀，而是 AI 客戶端跟這兩個開放數據來源之間沒有長駐的連線——每一個問題都要重新來一次手動來回。"
+/>
+
+<BilingualHeading level={2} en="Why two servers, not one" zh="為何兩個伺服器，不是一個" />
+
+<BilingualParagraph
+  en="A combined hk-opendata-mcp server was the obvious first idea: one Lambda, one URL, one set of tools. I rejected it because weather and prices are two unrelated upstream API sets with their own schemas, refresh rates and query patterns. Bundling their tools, prompts and caches into one process means a bug in the price-matching logic can take the weather tools down with it, even though the two have nothing to do with each other."
+  zh="合併做一個 hk-opendata-mcp 伺服器是最直覺的第一個想法：一個 Lambda、一個 URL、一組工具。我放棄了這個做法，因為天氣和物價是兩組完全不相關的上游 API，各有自己的資料形狀、更新頻率和查詢方式。把它們的工具、提示詞和快取塞進同一個行程，代表價格比對邏輯的一個 bug 可能連帶拖垮天氣工具，即使兩者本來毫無關係。"
+/>
+
+<Table
+  caption={{ en: "Combined vs split server", zh: "合併伺服器 vs 拆分伺服器" }}
+  columns={[
+    { key: "option", header: { en: "Option", zh: "選項" } },
+    { key: "strength", header: { en: "Strength", zh: "優點" } },
+    { key: "weakness", header: { en: "Weakness", zh: "缺點" } },
+  ]}
+  data={[
+    {
+      option: { en: "One combined server", zh: "一個合併伺服器" },
+      strength: { en: "One deploy, one URL to add to the agent.", zh: "部署一次，AI agent 只需加一個 URL。" },
+      weakness: {
+        en: "Shared blast radius — a price-matching bug can take weather tools down too; cache tuned for one dataset fights the other.",
+        zh: "共享故障範圍——價格比對出錯會連帶拖垮天氣工具；為一個資料集調的快取會跟另一個互相干擾。",
+      },
+    },
+    {
+      option: { en: "Two servers, one shared library", zh: "兩個伺服器，共用一個函式庫" },
+      strength: { en: "No duplicated HTTP/MCP boilerplate.", zh: "不重複 HTTP/MCP 的樣板程式碼。" },
+      weakness: {
+        en: "A shared library still couples two unrelated release cadences — a weather fix now needs a price-watch regression check.",
+        zh: "共用函式庫仍然把兩個不相關的發布節奏綑在一起——改天氣的修正也要連帶檢查物價有沒有退步。",
+      },
+    },
+    {
+      option: { en: "Two fully separate servers (chosen)", zh: "兩個完全獨立的伺服器（採用）" },
+      strength: {
+        en: "Each one reads in an afternoon, restarts without touching the other, and can be deployed on its own schedule.",
+        zh: "每個都能一個下午讀完，重啟其中一個不會影響另一個，部署時程也各自獨立。",
+      },
+      weakness: { en: "Some boilerplate (HTTP transport, health check) is duplicated.", zh: "部分樣板程式碼（HTTP transport、health check）要各寫一份。" },
+    },
+  ]}
+/>
+
+<BilingualParagraph
+  en="The pick is reversible: both servers already share the same MCP SDK and transport pattern, so merging them later — if the duplication ever becomes a real cost — is a refactor, not a rewrite."
+  zh="這個選擇可以反悔：兩個伺服器已經用同一套 MCP SDK 和 transport 寫法，所以日後若重複的部分真的變成負擔，合併它們只是重構，不是重寫。"
 />
 
 <BilingualHeading level={2} en="HK Weather MCP" zh="香港天氣 MCP" />
 
 <BilingualParagraph
-  en="hk-weather-mcp exposes Hong Kong Observatory open data: current conditions, the local forecast, the 9-day forecast, warnings, tides, sunrise and sunset, rainfall, and the lunar date. Display language is en, tc, or sc. The server listens on http://127.0.0.1:3000/mcp, with a /health check beside it."
-  zh="hk-weather-mcp 接香港天文台開放數據：現時天氣、本港預報、九天天氣預報、警告、潮汐、日出日落、雨量，以及農曆日期。顯示語言可以是 en、tc 或 sc。伺服器聽 http://127.0.0.1:3000/mcp，旁邊有一個 /health。"
+  en="hk-weather-mcp exposes Hong Kong Observatory open data: current conditions, the local forecast, the 9-day forecast, warnings, tides, sunrise and sunset, rainfall, and the lunar date. Display language is en, tc, or sc."
+  zh="hk-weather-mcp 接香港天文台開放數據：現時天氣、本港預報、九天天氣預報、警告、潮汐、日出日落、雨量，以及農曆日期。顯示語言可以是 en、tc 或 sc。"
 />
 
 <BilingualSolutionList
@@ -39,24 +110,25 @@ summary: Streamable HTTP MCP servers for Hong Kong Observatory weather and Consu
       zh: "每小時潮高、高低潮、日出、日落、月出與月落。",
     },
     {
-      enLabel: "Prompts",
-      en: "daily_weather_briefing, weekend_outlook, and warning_check package the usual questions so a client does not invent the tool order.",
-      zhLabel: "提示詞",
-      zh: "daily_weather_briefing、weekend_outlook 與 warning_check 把常見問題包好，客戶端不必自己排工具順序。",
+      enLabel: "Prompts, not just tools",
+      en: "daily_weather_briefing, weekend_outlook, and warning_check package the usual questions so the client does not have to invent the right tool order itself.",
+      zhLabel: "不只有工具，還有提示詞",
+      zh: "daily_weather_briefing、weekend_outlook 與 warning_check 把常見問題包好，客戶端不必自己猜工具呼叫順序。",
     },
   ]}
 />
 
-<BilingualParagraph
-  en="Source: https://github.com/bobbyyng/hk-weather-mcp"
-  zh="原始碼：https://github.com/bobbyyng/hk-weather-mcp"
+<GithubRepoCard
+  repo="bobbyyng/hk-weather-mcp"
+  language="TypeScript"
+  description="Streamable HTTP MCP server for Hong Kong Observatory open data · 香港天文台開放數據的 Streamable HTTP MCP 伺服器"
 />
 
 <BilingualHeading level={2} en="HK Pricewatch MCP" zh="香港物價 MCP" />
 
 <BilingualParagraph
-  en="hk-pricewatch-mcp reads the Consumer Council Online Price Watch open dataset. Tools search products, compare supermarket prices, list categories, and find current offers. Search matches English, Traditional Chinese, and Simplified Chinese even when the display language is only one of them. The dataset sits in memory for one hour."
-  zh="hk-pricewatch-mcp 讀消委會網上價格資訊的開放數據。工具可以搜尋貨品、比較超市價錢、列出分類，以及找出現時優惠。搜尋會同時對上英文、繁體中文和簡體中文，就算畫面上只顯示其中一種語言。數據集放在記憶體裏，一小時更新一次。"
+  en="hk-pricewatch-mcp reads the Consumer Council Online Price Watch open dataset. Tools search products, compare supermarket prices, list categories, and find current offers. Search matches English, Traditional Chinese, and Simplified Chinese even when the display language is only one of them — a search for “牛奶” and “milk” should hit the same product. The dataset sits in memory and is refreshed every hour."
+  zh="hk-pricewatch-mcp 讀消委會網上價格資訊的開放數據。工具可以搜尋貨品、比較超市價錢、列出分類，以及找出現時優惠。搜尋會同時對上英文、繁體中文和簡體中文，就算畫面上只顯示其中一種語言——搜「牛奶」和搜「milk」要找到同一件貨品。數據集放在記憶體裏，每小時更新一次。"
 />
 
 <BilingualSolutionList
@@ -74,22 +146,119 @@ summary: Streamable HTTP MCP servers for Hong Kong Observatory weather and Consu
       zh: "get_cheapest、get_offers、get_price_range 與 find_alternatives 回答「這一欄甚麼最平」，不必再開試算表。",
     },
     {
-      enLabel: "Workspace",
-      en: "The MCP app and the price-watch API client live in a pnpm workspace, so the HTTP server stays thin.",
-      zhLabel: "工作區",
-      zh: "MCP 應用與價格 API 客戶端放在 pnpm workspace，HTTP 伺服器保持很薄。",
+      enLabel: "Workspace, not one file",
+      en: "The MCP app and the price-watch API client live in a pnpm workspace, so the HTTP server itself stays thin and the API client can be reused or tested on its own.",
+      zhLabel: "分工作區，不是單一檔案",
+      zh: "MCP 應用與價格 API 客戶端放在 pnpm workspace，HTTP 伺服器保持很薄，API 客戶端也可以獨立重用或測試。",
+    },
+  ]}
+/>
+
+<GithubRepoCard
+  repo="bobbyyng/hk-pricewatch-mcp"
+  language="TypeScript"
+  description="Streamable HTTP MCP server for Consumer Council price watch data · 消委會網上價格資訊的 Streamable HTTP MCP 伺服器"
+/>
+
+<BilingualParagraph
+  en="The data file is the Consumer Council open dataset. The project is not affiliated with the Council or any government department."
+  zh="數據檔來自消委會開放數據。這個專案與消委會或任何政府部門沒有從屬關係。"
+/>
+
+<BilingualHeading level={2} en="Why Lambda, and not a server I keep running" zh="為何用 Lambda，而不是自己開一台一直跑的伺服器" />
+
+<Table
+  caption={{ en: "Where to run a Streamable HTTP MCP server", zh: "Streamable HTTP MCP 伺服器要跑在哪" }}
+  columns={[
+    { key: "option", header: { en: "Option", zh: "選項" } },
+    { key: "strength", header: { en: "Strength", zh: "優點" } },
+    { key: "weakness", header: { en: "Weakness", zh: "缺點" } },
+  ]}
+  data={[
+    {
+      option: { en: "Local process (pnpm start)", zh: "本機行程（pnpm start）" },
+      strength: { en: "Zero cost, fastest to iterate on.", zh: "零成本，改動最快看到結果。" },
+      weakness: { en: "Only reachable while my laptop is on and the process is running.", zh: "只有在我的電腦開著、行程在跑的時候才能連到。" },
+    },
+    {
+      option: { en: "Small always-on VM", zh: "常駐小型 VM" },
+      strength: { en: "No cold start, full control over the process.", zh: "沒有冷啟動，完全控制行程本身。" },
+      weakness: { en: "Pays for idle time around the clock for a server that gets a handful of requests a day.", zh: "每日只有幾個請求，但要為一整天的閒置時間付錢。" },
+    },
+    {
+      option: { en: "AWS Lambda behind a function URL (chosen)", zh: "AWS Lambda + function URL（採用）" },
+      strength: { en: "No idle cost at this traffic level, no server to patch, reachable from anywhere the AI agent runs.", zh: "在這個流量水平下閒置不計費，不用管伺服器修補，AI agent 在哪裏跑都能連到。" },
+      weakness: { en: "Cold start on the first request after idle, and in-memory state (the hourly price cache) resets between cold starts.", zh: "閒置後第一個請求有冷啟動，記憶體內的狀態（每小時物價快取）在冷啟動之間會重置。" },
     },
   ]}
 />
 
 <BilingualParagraph
-  en="Source: https://github.com/bobbyyng/hk-pricewatch-mcp. The data file is the Consumer Council open dataset. The project is not affiliated with the Council or any government department."
-  zh="原始碼：https://github.com/bobbyyng/hk-pricewatch-mcp。數據檔來自消委會開放數據。這個專案與消委會或任何政府部門沒有從屬關係。"
+  en="The cold-start cost is acceptable here because an agent session is not latency-sensitive the way a user-facing API is — a second or two before the first tool call returns is fine. The in-memory cache resetting between cold starts is also fine, because it just means the next request refetches, not that any data is lost."
+  zh="冷啟動的代價在這裏可以接受，因為 AI agent session 不像面向使用者的 API 那樣要求極低延遲——第一次工具呼叫多等一兩秒完全可以接受。記憶體快取在冷啟動之間重置也沒問題，因為只代表下一個請求要重新抓資料，不代表任何資料丟失。"
 />
 
-<BilingualHeading level={2} en="How I connect them" zh="怎樣接上" />
+<BilingualHeading level={2} en="Where it ends up" zh="最終架構" />
+
+```mermaid
+flowchart LR
+    Agent["AI agent"] -->|"Streamable HTTP"| WLambda["hk-weather-mcp<br/>Lambda function URL"]
+    Agent -->|"Streamable HTTP"| PLambda["hk-pricewatch-mcp<br/>Lambda function URL"]
+    WLambda --> HKO["HKO open data"]
+    PLambda --> CC["Consumer Council data"]
+```
 
 <BilingualParagraph
-  en="Both servers use the same shape: pnpm install, pnpm start, then a Cursor MCP entry with a url of http://127.0.0.1:3000/mcp. They cannot share that port at the same time, so I change PORT when I want both. Node.js 20 or newer is enough."
-  zh="兩個伺服器的接法一樣：pnpm install、pnpm start，然後在 Cursor 的 MCP 設定裏填 http://127.0.0.1:3000/mcp。它們不能同時佔用這個埠，所以要一起開時我會改 PORT。Node.js 20 或更新版本就夠。"
+  en="An AI agent talks to two Lambda function URLs directly, no local process required. Each Lambda talks to its own upstream open-data source and owns its own in-memory cache. A bug or a cold start in one path has no effect on the other."
+  zh="AI agent 直接跟兩個 Lambda function URL 對話，不需要任何本機行程。每個 Lambda 各自對接自己的上游開放數據來源，各自持有自己的記憶體快取。一邊出 bug 或冷啟動，都不會影響另一邊。"
+/>
+
+<BilingualHeading level={2} en="The MCP endpoints" zh="MCP 端點" />
+
+<McpEndpointCard
+  items={[
+    { enLabel: "Weather", zhLabel: "天氣", url: "https://6q4pcwgxwaj6nwxdxxz5qjcxp40xigke.lambda-url.ap-east-1.on.aws/" },
+    { enLabel: "Pricewatch", zhLabel: "物價", url: "https://r7h2akxi2jqxosl6lfu6dwpbmu0yaojn.lambda-url.ap-east-1.on.aws/" },
+  ]}
+  transport="Streamable HTTP"
+  localEn="To run either locally instead, use pnpm install and pnpm start on Node.js 20 or newer, which listens on http://127.0.0.1:3000/mcp with a /health check beside it."
+  localZh="如果想改在本機跑，就用 pnpm install、pnpm start（需要 Node.js 20 或更新版本），伺服器會聽 http://127.0.0.1:3000/mcp，旁邊有一個 /health。"
+/>
+
+<BilingualHeading level={2} en="Cost and verification" zh="成本與驗證" />
+
+<BilingualParagraph
+  en="At a handful of requests a day, both Lambdas stay well inside AWS Lambda's free tier — this is a rough statement about scale, not a line-item bill, since the real number depends on how often I actually ask. Verification is simple because the surface is small: hit each /health endpoint after a deploy, then run the daily_weather_briefing and a search_products call once through an AI agent to confirm both the transport and the upstream data source are live."
+  zh="在每日幾個請求的規模下，兩個 Lambda 都明顯落在 AWS Lambda 免費額度之內——這是對規模的粗略判斷，不是逐項帳單，因為實際數字取決於我實際問得多頻密。驗證很簡單，因為範圍本身很小：部署後打一次每個 /health，再透過 AI agent 跑一次 daily_weather_briefing 和一次 search_products，確認 transport 和上游資料來源都是活的。"
+/>
+
+<BilingualHeading level={2} en="Summary" zh="總結" />
+
+<BilingualSolutionList
+  items={[
+    {
+      enLabel: "Split by data shape",
+      en: "Weather and prices have different schemas and refresh rates, so they became two servers, not one.",
+      zhLabel: "按資料形狀拆分",
+      zh: "天氣和物價的資料形狀、更新頻率不同，所以變成兩個伺服器，不是一個。",
+    },
+    {
+      enLabel: "Prompts carry the usual questions",
+      en: "daily_weather_briefing and similar prompts package common tool-call sequences so the client does not invent them.",
+      zhLabel: "提示詞承載常見問題",
+      zh: "daily_weather_briefing 等提示詞把常見的工具呼叫順序包好，客戶端不必自己摸索。",
+    },
+    {
+      enLabel: "Lambda fits the traffic, not the other way round",
+      en: "Serverless makes sense because the traffic is a handful of requests a day; it would be the wrong pick for a latency-sensitive, high-traffic service.",
+      zhLabel: "Lambda 配合流量，不是反過來",
+      zh: "無伺服器之所以合理，是因為流量只有每日幾個請求；對一個低延遲、高流量的服務來說，這會是錯誤的選擇。",
+    },
+    {
+      enLabel: "The split is reversible",
+      en: "Both servers share the same MCP SDK and transport, so merging them later is a refactor, not a rewrite.",
+      zhLabel: "這個拆分可以反悔",
+      zh: "兩個伺服器用同一套 MCP SDK 和 transport，日後要合併的話只是重構，不是重寫。",
+    },
+  ]}
 />

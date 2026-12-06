@@ -1,6 +1,7 @@
 import { HiddenSkills } from "@/components/hidden-skills";
 import { PageFrame } from "@/components/page-frame";
 import { SiteRail } from "@/components/site-rail";
+import { PrintButton } from "@/components/print-button";
 import profileEn from "@/content/profile.json";
 import profileHk from "@/content/profile.hk.json";
 import type { SiteLocale } from "@/lib/locale";
@@ -38,7 +39,10 @@ export function ResumeView({ locale }: { locale: SiteLocale }) {
     >
       <article className="space-y-10">
         <header id="resume-name" className="scroll-mt-8 space-y-3">
-          <h2 className="text-lg font-semibold tracking-tight text-ink">{name}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold tracking-tight text-ink">{name}</h2>
+            <PrintButton label={hk ? "下載 / 打印" : "Download / Print"} />
+          </div>
           <p>{profile.summary}</p>
         </header>
 

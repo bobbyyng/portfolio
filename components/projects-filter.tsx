@@ -48,7 +48,7 @@ export function ProjectsFilter({ projects }: { projects: ProjectListItem[] }) {
       {Array.from(groups.entries()).map(([tag, items]) => (
         <section key={tag} className="space-y-1">
           <h2 className="flex items-center gap-2 font-semibold text-ink">
-            <span className="inline-block size-2.5 rounded-[2px] bg-[#86ced1]" />
+            <span className="inline-block size-2.5 rounded-[2px] bg-accent" />
             {tag}
             <sup className="text-subdued">{items.length}</sup>
           </h2>
