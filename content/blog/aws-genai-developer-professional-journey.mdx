@@ -1,0 +1,140 @@
+---
+title: How I Prepared for AWS Certified Generative AI Developer – Professional | 我怎樣準備 AWS Certified Generative AI Developer – Professional
+date: 2026-12-15
+tags: AWS, Certification, Generative AI, Amazon Bedrock, Udemy, AIP-C01, 認證, 生成式 AI, 考試心得
+summary: "A short look at the AWS AI services, the Udemy course I took, the practice papers afterwards, and what stayed with me: Step Functions, the Strands SDK, and evaluation. | 簡單介紹 AWS AI 服務、我報讀的 Udemy 課程、上完堂後做的練習，以及我最深刻的 Step Functions、Strands SDK 和 evaluation。"
+---
+
+<BilingualParagraph
+  en="On 14 December 2026, I passed AWS Certified Generative AI Developer – Professional (AIP-C01). This note is a short record of how I got there: first getting a feel for the AWS AI services, then taking a Udemy course, then working through its practice papers before sitting the exam."
+  zh="2026 年 12 月 14 日，我考過了 AWS Certified Generative AI Developer – Professional（AIP-C01）。這篇筆記簡單記錄整個過程：先了解 AWS 的 AI 服務怎樣用，之後在 Udemy 報讀課程，上完堂再做課程的練習題準備，然後去應考。"
+/>
+
+<BilingualHeading level={2} en="A quick look at the AWS AI services" zh="簡單介紹 AWS AI 服務怎樣用" />
+
+<BilingualParagraph
+  en="Before committing to a course, I wanted a simple picture of what AWS offers for generative AI, and what each piece is for."
+  zh="報讀課程之前，我想先有一個簡單概念：AWS 在生成式 AI 方面有甚麼，以及每樣東西用來做甚麼。"
+/>
+
+<BilingualSolutionList
+  items={[
+    {
+      enLabel: "Amazon Bedrock",
+      en: "The main place to use foundation models through an API. You pick a model, send a prompt, and get a response, without hosting the model yourself.",
+      zhLabel: "Amazon Bedrock",
+      zh: "用 API 使用基礎模型的主要服務。揀好模型、送出提示，就可以得到回應，不用自己架設模型。",
+    },
+    {
+      enLabel: "Knowledge Bases",
+      en: "Connect your own documents to a model, so answers can be grounded in your data. This is the usual way to build retrieval-augmented generation on AWS.",
+      zhLabel: "Knowledge Bases",
+      zh: "把你自己的文件接到模型，令回答可以根據你的資料。這是在 AWS 上做檢索增強生成（RAG）的常用方法。",
+    },
+    {
+      enLabel: "Agents",
+      en: "Let a model call tools and APIs, and carry out several steps, instead of only replying with text.",
+      zhLabel: "Agents",
+      zh: "讓模型呼叫工具和 API，並完成多個步驟，而不只是回一段文字。",
+    },
+    {
+      enLabel: "Guardrails",
+      en: "Set rules for what goes into the model and what comes out, such as blocking harmful content or hiding sensitive information.",
+      zhLabel: "Guardrails",
+      zh: "為輸入模型和模型輸出的內容設定規則，例如攔截有害內容，或遮蓋敏感資料。",
+    },
+    {
+      enLabel: "Amazon SageMaker AI",
+      en: "For teams that need more control: training, customising, and deploying models themselves, rather than only calling a managed model.",
+      zhLabel: "Amazon SageMaker AI",
+      zh: "適合需要更多控制的團隊：自己訓練、調整和部署模型，而不只是呼叫託管模型。",
+    },
+  ]}
+/>
+
+<BilingualParagraph
+  en="Seeing how these pieces fit together helped me understand why the exam is less about memorising service names, and more about choosing the right service for a situation."
+  zh="看清楚這些服務怎樣配合之後，我明白到考試不太考死記服務名稱，而是考在某個情境下揀啱服務。"
+/>
+
+<BilingualHeading level={2} en="Learning with a Udemy course" zh="在 Udemy 報讀課程" />
+
+<BilingualParagraph
+  en="After that overview, I signed up for a course on Udemy to learn the material properly. The course walked through the services in order, which was easier than jumping between documentation pages on my own."
+  zh="有了這個概覽之後，我在 Udemy 報讀了一個課程，正式去學。課程按次序講解各項服務，比自己在文件之間跳來跳去容易跟上。"
+/>
+
+<BilingualHeading level={2} en="Practice papers after the course" zh="上完堂之後做練習" />
+
+<BilingualParagraph
+  en="Finishing the videos was not the same as being ready. After the course, I worked through its practice papers. That was where I found out which topics I had only understood while watching, and which ones I could actually apply in a question."
+  zh="看完影片，不等於已經準備好。上完堂之後，我做了課程的練習題。做到這裏，我才發現哪些內容只是聽的時候明白，哪些是真的可以在題目裏用出來。"
+/>
+
+<BilingualHeading level={2} en="What was difficult" zh="準備期間的困難" />
+
+<BilingualSolutionList
+  items={[
+    {
+      enLabel: "Several services can handle PII",
+      en: "Amazon Macie, Amazon Comprehend, and Guardrails can all deal with personally identifiable information (PII). The hard part was not knowing that PII existed, but choosing which of these to use for the situation in the question.",
+      zhLabel: "幾個服務都可以處理 PII",
+      zh: "Amazon Macie、Amazon Comprehend 和 Guardrails 都可以處理個人識別資料（PII）。難的不是知道有 PII，而是要按題目的情境，揀應該用哪一個。",
+    },
+    {
+      enLabel: "Long scenario questions",
+      en: "The questions are often long business cases. Several answers can look reasonable, and the difference is usually a small constraint, such as lower cost, less operational work, or stronger security.",
+      zhLabel: "題目很長，像商業情境",
+      zh: "題目經常是很長的商業情境。幾個答案都可以看似合理，分別通常在一個小限制，例如更低成本、更少營運工作，或更高安全性。",
+    },
+    {
+      enLabel: "Watching is not the same as answering",
+      en: "During the course, the explanations felt clear. In the practice papers, I still chose the wrong option when two services could both solve the problem.",
+      zhLabel: "聽得明，不等於答得啱",
+      zh: "上堂時解釋好像很清楚。到做練習題，當兩個服務都能解決問題，我仍然會揀錯。",
+    },
+    {
+      enLabel: "Finding time after work",
+      en: "Most of the study had to fit into weekday evenings, after work and dinner. Keeping a steady pace was harder than the material itself on some days.",
+      zhLabel: "放工之後才有時間",
+      zh: "大部分溫習只能放在平日晚上，放工和吃飯之後。有些日子，保持節奏比內容本身更難。",
+    },
+  ]}
+/>
+
+<BilingualHeading level={2} en="What stayed with me" zh="我最深刻的地方" />
+
+<BilingualParagraph
+  en="The parts that stayed with me most were AWS Step Functions, the Strands SDK, and how to evaluate a generative AI application."
+  zh="我最深刻的，是 AWS Step Functions、Strands SDK，以及怎樣評估一個生成式 AI 應用。"
+/>
+
+<BilingualSolutionList
+  items={[
+    {
+      enLabel: "AWS Step Functions",
+      en: "Step Functions is how several steps can be joined into one workflow: call a model, check the result, branch, retry, or hand off to another service. For generative AI work, that matters when one prompt is not the whole job.",
+      zhLabel: "AWS Step Functions",
+      zh: "Step Functions 用來把幾個步驟串成一條工作流程：呼叫模型、檢查結果、分支、重試，或者交給另一個服務。做生成式 AI 時，一次提示往往不是整件事，所以這點很有用。",
+    },
+    {
+      enLabel: "Strands SDK",
+      en: "The Strands SDK is a way to build agents in code: give the model tools, let it decide the next step, and keep the agent logic in the application rather than only in a console.",
+      zhLabel: "Strands SDK",
+      zh: "Strands SDK 是用程式建立 agent 的方法：給模型工具，讓它決定下一步，並把 agent 的邏輯放在應用程式裏，而不只是在主控台設定。",
+    },
+    {
+      enLabel: "Evaluation",
+      en: "Evaluation is about checking whether the answers are actually good: relevant, grounded, consistent, and safe. It is not enough that the model replies. You need a way to judge the reply before you trust it.",
+      zhLabel: "Evaluation",
+      zh: "Evaluation 是檢查回答是否真的好：是否相關、有根據、前後一致，以及是否安全。模型有回應並不足夠，信任之前要有方法判斷那個回應。",
+    },
+  ]}
+/>
+
+<BilingualHeading level={2} en="The exam" zh="應考" />
+
+<BilingualParagraph
+  en="After the course and the practice papers, I sat the exam on 14 December 2026, and I passed. On the exam itself, many questions felt approachable. I think that is because I already work as an AI developer, so I could often see how to answer, and which option was the right one."
+  zh="完成課程和練習題之後，我在 2026 年 12 月 14 日應考，並且合格。考試題目方面，我覺得好多都容易入手。可能因為我本身有做 AI developer 的經驗，所以很多題目都比較容易看出應該怎樣答，以及哪一個是答案。"
+/>
