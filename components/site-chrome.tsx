@@ -267,7 +267,7 @@ export function SiteDock({
         onClick={() => setOpen((value) => !value)}
         className="inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-[#2a2a2a] py-1.5 pl-1.5 pr-4 text-base font-semibold text-white shadow-md lg:pointer-events-none lg:cursor-default lg:gap-2 lg:py-1 lg:pl-1 lg:pr-3 lg:text-sm"
       >
-        <img src="/icon.png" alt="" className="size-9 rounded-full object-cover lg:size-7" />
+        <img src="/icon.png?v=circle" alt="" className="size-9 rounded-full object-cover lg:size-7" />
         <span>bobby / {dockLabel(pathname)}</span>
       </button>
     </div>
