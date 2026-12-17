@@ -7,7 +7,7 @@ import {
   getAllBlogPosts,
   extractHeadings,
 } from "@/lib/blog";
-import { pickBilingual, pickBilingualTitle } from "@/lib/blog-lang";
+import { hasCjk, pickBilingual, pickBilingualTitle } from "@/lib/blog-lang";
 import { localeFromPath, localizedPath, type SiteLocale } from "@/lib/locale";
 import { createPageMetadata, siteConfig } from "@/lib/site";
 import { MDXRemote } from "next-mdx-remote/rsc";
@@ -32,7 +32,7 @@ function tagsForLocale(tags: string[] | undefined, locale: SiteLocale): string[]
   const lang = locale === "hk" ? "zh" : "en";
   const picked = tags
     .map((tag) => pickBilingual(tag, lang) ?? tag)
-    .filter((tag) => locale === "hk" || !/^[\u3400-\u9fff]/.test(tag));
+    .filter((tag) => locale === "hk" || !hasCjk(tag));
   return picked.length ? picked : undefined;
 }
 
