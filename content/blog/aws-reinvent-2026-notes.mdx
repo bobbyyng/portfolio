@@ -1,0 +1,260 @@
+---
+title: AWS re:Invent 2026 Notes After the Meeting | AWS re:Invent 2026 會後筆記
+date: 2026-12-25
+tags: AWS, re:Invent, Amazon Bedrock, AI Agents, Amazon Ergo, Kiro, Strands, 生成式 AI, 筆記, AI Agent
+summary: "A brain-dump after re:Invent 2026: AWS is reshaping models, tooling, security, data, and infra around agentic workloads. | 看完 re:Invent 2026 之後的整理：AWS 正把模型、工具、安全、數據和基礎設施，都圍着 agent 工作負載重做。"
+---
+
+<BilingualParagraph
+  en="After going through the re:Invent 2026 announcements, my short read is this: AWS is betting everything on agents this year. Model, tooling, security, data, and infrastructure all got reshaped around agentic workloads. These are the notes I kept."
+  zh="看完 re:Invent 2026 的公布之後，我的簡短判斷是：AWS 今年把重心押在 agent 上。模型、工具、安全、數據和基礎設施，都圍着 agent 工作負載重做。以下是我留下的筆記。"
+/>
+
+<BilingualParagraph
+  en="In short: AWS is building the whole stack so apps can work for agents as well as for people. Models to think, tools to build, rules to trust, data to know, and chips to run."
+  zh="簡單講：AWS 正在把整個技術棧做成既服務人、也服務 agent。有模型去思考，有工具去建造，有規則去信任，有數據去了解，也有晶片去運行。"
+/>
+
+<BilingualHeading level={2} en="AI models and Amazon Bedrock" zh="AI 模型與 Amazon Bedrock" />
+
+<BilingualHeading level={3} en="Amazon Ergo: first open-weight model for coding and agents" zh="Amazon Ergo：首個面向寫程式和 agent 的開放權重模型" />
+
+<BilingualParagraph
+  en="AWS released Amazon Ergo, their first open-weight model, aimed at coding and agent use cases. The pitch I took away is speed and cost. That fits high-volume, repetitive agent tasks, where every call does not need frontier-level reasoning."
+  zh="AWS 推出了 Amazon Ergo，這是他們第一個開放權重模型，目標是寫程式和 agent 用途。我帶走的賣點是速度和成本。這很適合大量、重複的 agent 工作：不是每一次呼叫都需要最前線的推理能力。"
+/>
+
+<BilingualHeading level={3} en="Bedrock Gateway: their answer to LiteLLM" zh="Bedrock Gateway：他們對 LiteLLM 的回應" />
+
+<BilingualParagraph
+  en="This is the announcement I actually care about. A lot of teams building AI features end up with workers calling expensive models for work that did not need them, and nobody is watching the spend. Bedrock Gateway is AWS's fix."
+  zh="這是我真正在意的公布。很多團隊做 AI 功能時，worker 會為一些本來不需要的工作去呼叫昂貴模型，而且沒有人盯着開支。Bedrock Gateway 就是 AWS 給出的處理方法。"
+/>
+
+<BilingualSolutionList
+  items={[
+    {
+      enLabel: "Spend limits",
+      en: "Set user-level, group-level, and role-level limits. Requests over quota get stopped.",
+      zhLabel: "開支上限",
+      zh: "可以按用戶、群組和角色設定上限。超出配額的請求會被停下來。",
+    },
+    {
+      enLabel: "Smart routing",
+      en: "Hard tasks go to bigger models. Simple tasks go to cheaper ones, automatically.",
+      zhLabel: "智能路由",
+      zh: "困難的工作交給較大的模型，簡單的工作自動交給較便宜的模型。",
+    },
+  ]}
+/>
+
+<BilingualParagraph
+  en="Conceptually it is very close to LiteLLM: a unified gateway or proxy, rate limiting, and routing logic. The difference is that Bedrock Gateway is AWS-native, so it plugs straight into IAM and the rest of the Bedrock ecosystem. If a team is already deep in AWS, this is probably an easier sell internally than self-hosting a LiteLLM proxy."
+  zh="概念上它很接近 LiteLLM：統一的閘道或代理、速率限制，以及路由邏輯。分別在於 Bedrock Gateway 是 AWS 原生的，可以直接接上 IAM 和 Bedrock 其餘生態。如果團隊已經深度使用 AWS，對內說服採用，通常會比自己架設 LiteLLM proxy 容易。"
+/>
+
+<Table
+  caption={{ en: "Bedrock Gateway and LiteLLM, as I compare them", zh: "我怎樣比較 Bedrock Gateway 和 LiteLLM" }}
+  columns={[
+    { key: "point", header: { en: "Point", zh: "比較點" } },
+    { key: "gateway", header: { en: "Bedrock Gateway", zh: "Bedrock Gateway" } },
+    { key: "litellm", header: { en: "LiteLLM", zh: "LiteLLM" } },
+  ]}
+  data={[
+    {
+      point: { en: "Role", zh: "角色" },
+      gateway: { en: "AWS-native gateway for model access, limits, and routing.", zh: "AWS 原生閘道，處理模型存取、上限和路由。" },
+      litellm: { en: "Self-hosted or third-party proxy with a similar gateway idea.", zh: "自行架設或第三方代理，閘道想法相近。" },
+    },
+    {
+      point: { en: "Identity", zh: "身份" },
+      gateway: { en: "Plugs into IAM and the Bedrock ecosystem.", zh: "直接接上 IAM 和 Bedrock 生態。" },
+      litellm: { en: "You wire identity and policy yourself.", zh: "身份和規則要自己接。" },
+    },
+    {
+      point: { en: "Fit", zh: "適合" },
+      gateway: { en: "Teams already deep in AWS.", zh: "已經深度使用 AWS 的團隊。" },
+      litellm: { en: "Teams that want a proxy they host and control.", zh: "想自己架設、自己控制 proxy 的團隊。" },
+    },
+  ]}
+/>
+
+<BilingualHeading level={3} en="Claude on-prem via AWS AI Factories" zh="經 AWS AI Factories 在地部署 Claude" />
+
+<BilingualParagraph
+  en="Claude can now be deployed on-premises through AWS AI Factories. That is useful for anyone whose data residency or compliance constraints have been blocking them from using Claude."
+  zh="Claude 現在可以經 AWS AI Factories 在地部署。對那些因為資料駐留或合規限制、一直未能使用 Claude 的人，這是好消息。"
+/>
+
+<BilingualHeading level={2} en="Agent and developer tools" zh="Agent 與開發工具" />
+
+<BilingualHeading level={3} en="New Amplify: hosting, database, auth, and Data API in one" zh="新 Amplify：託管、資料庫、登入和 Data API 合成一處" />
+
+<BilingualParagraph
+  en="Amplify got a big consolidation. Hosting, database, sign-in, and Data API now sit under one service. Standing up an app means less jumping between services."
+  zh="Amplify 做了一次大整合。託管、資料庫、登入和 Data API 現在都在同一個服務裏。要架起一個應用，不用再在多個服務之間跳來跳去。"
+/>
+
+<BilingualHeading level={3} en="Kiro Crew: from single-player to teammate" zh="Kiro Crew：由單人工具變成隊友" />
+
+<BilingualParagraph
+  en="Kiro used to be single-player. Knowledge did not carry across sessions or agents. Kiro Crew changes that."
+  zh="Kiro 以前是單人使用的。知識不會在不同 session 或 agent 之間共享。Kiro Crew 改變了這一點。"
+/>
+
+<BilingualSolutionList
+  items={[
+    {
+      enLabel: "Shared knowledge",
+      en: "Knowledge gets shared across agents.",
+      zhLabel: "共享知識",
+      zh: "知識可以在 agent 之間共享。",
+    },
+    {
+      enLabel: "Code review",
+      en: "The crew can review code.",
+      zhLabel: "程式碼審查",
+      zh: "Crew 可以做程式碼審查。",
+    },
+    {
+      enLabel: "Updating other agents",
+      en: "It can update other agents, so the work keeps moving.",
+      zhLabel: "更新其他 agent",
+      zh: "它可以更新其他 agent，讓工作繼續往前走。",
+    },
+  ]}
+/>
+
+<BilingualParagraph
+  en="Kiro stops being a tool you open, and starts acting like a teammate that keeps working alongside you."
+  zh="Kiro 不再只是一個你打開來用的工具，而開始像一個會一直在旁邊一起工作的隊友。"
+/>
+
+<BilingualHeading level={3} en="Strands Harness: open source, batteries included" zh="Strands Harness：開源，而且開箱即用" />
+
+<BilingualParagraph
+  en="Older Strands meant building everything from blocks yourself. Strands Harness is a complete agent: open source, tested, with sensible defaults out of the box. A Rust version is coming too."
+  zh="舊的 Strands 等於要自己用積木把一切砌起來。Strands Harness 是一個完整的 agent：開源、經過測試，開箱就有合理的預設。Rust 版本也快將推出。"
+/>
+
+<BilingualHeading level={3} en="Project C2" zh="Project C2" />
+
+<BilingualParagraph
+  en="Project C2 was mentioned, but the details stayed light. It feels like a teaser. I expect more later."
+  zh="Project C2 有被提到，但細節很少。感覺像預告，之後應該會有更多資料。"
+/>
+
+<BilingualHeading level={3} en="AWS Ops Agent: watching the pipeline" zh="AWS Ops Agent：盯着流水線" />
+
+<BilingualParagraph
+  en="AWS Ops Agent watches the pipeline on every build. When something breaks, it finds the issue and suggests a fix for you to apply, instead of leaving you to dig through logs by hand."
+  zh="AWS Ops Agent 會在每一次建置時看着流水線。出事時，它找出問題並建議修正，讓你去套用，而不用自己在日誌裏翻。"
+/>
+
+<BilingualHeading level={2} en="Security and trust" zh="安全與信任" />
+
+<BilingualParagraph
+  en="More agents running around means more surface area to secure. AWS shipped a few pieces for that."
+  zh="更多 agent 在跑，要保護的範圍就更大。AWS 為此推出了幾樣東西。"
+/>
+
+<BilingualSolutionList
+  items={[
+    {
+      enLabel: "AWS Greenlight",
+      en: "A new trust and approval mechanism.",
+      zhLabel: "AWS Greenlight",
+      zh: "新的信任和審批機制。",
+    },
+    {
+      enLabel: "AWS IAM for Agents",
+      en: "Identity and permissions, built for agents rather than for people.",
+      zhLabel: "AWS IAM for Agents",
+      zh: "身份和權限，但專門為 agent 而設，不是為人而設。",
+    },
+    {
+      enLabel: "Security Threat Check",
+      en: "Checks what an agent actually does, its actions, not only what it is authorized to do.",
+      zhLabel: "Security Threat Check",
+      zh: "檢查 agent 實際做了甚麼，也就是它的行動，而不只是它獲授權做甚麼。",
+    },
+  ]}
+/>
+
+<BilingualParagraph
+  en="Agents need identity, permissions, and oversight too. This is AWS laying down that infrastructure."
+  zh="Agent 也需要身份、權限和監督。AWS 正在把這層基礎設施鋪下來。"
+/>
+
+<BilingualHeading level={2} en="Database and analytics" zh="資料庫與分析" />
+
+<BilingualHeading level={3} en="Database branching for Amazon Aurora" zh="Amazon Aurora 的資料庫分支" />
+
+<BilingualParagraph
+  en="Aurora now supports database branching. It has the same energy as a git branch, but for the database. You can spin up an isolated branch for development, testing, or experiments, without touching production data."
+  zh="Aurora 現在支援資料庫分支。感覺像 git branch，但對象是資料庫。你可以為開發、測試或實驗開一個隔離的分支，而不碰到正式環境的數據。"
+/>
+
+<BilingualHeading level={2} en="Chips, compute, and infrastructure" zh="晶片、運算與基礎設施" />
+
+<BilingualHeading level={3} en="New network design: from tree to dense mesh" zh="新網絡設計：由樹狀走向密集網狀" />
+
+<BilingualParagraph
+  en="The old network topology was a tree. That is a problem when agents talk to each other in every direction, rather than following the top-down and bottom-up flow of traditional requests. AWS's new design moves from a tree to dense links, with a more centrally controlled mesh architecture, built for that many-to-many agent traffic."
+  zh="舊的網絡拓撲是樹狀。當 agent 四面八方互相溝通，而不是跟着傳統請求那種由上而下、由下而上的流向，這就成了問題。AWS 的新設計由樹狀改成密集連線，並用較集中控制的網狀架構，去承接這種多對多的 agent 通訊。"
+/>
+
+<BilingualHeading level={3} en="AWS EBS Adaptive Volumes" zh="AWS EBS Adaptive Volumes" />
+
+<BilingualParagraph
+  en="EBS now has adaptive volumes. You pay for what you actually use."
+  zh="EBS 現在有 adaptive volumes。按實際使用量付費。"
+/>
+
+<BilingualHeading level={2} en="The stack, in one picture" zh="用一張圖看整個技術棧" />
+
+```mermaid
+flowchart TB
+    Models["Models to think<br/>模型去思考"]
+    Tools["Tools to build<br/>工具去建造"]
+    Rules["Rules to trust<br/>規則去信任"]
+    Data["Data to know<br/>數據去了解"]
+    Chips["Chips to run<br/>晶片去運行"]
+    Models --> Tools --> Rules --> Data --> Chips
+```
+
+<BilingualHeading level={2} en="Takeaway" zh="帶走的判斷" />
+
+<BilingualParagraph
+  en="AWS is building the entire stack around agents now. From the infrastructure layer up to developer tooling and security frameworks, the direction is clear. Apps are no longer only for people. They need to work for agents too."
+  zh="AWS 現在正圍着 agent 去建整個技術棧。由基礎設施一直到開發工具和安全框架，方向很清楚。應用不再只服務人，也需要服務 agent。"
+/>
+
+<BilingualSolutionList
+  items={[
+    {
+      enLabel: "Models",
+      en: "Ergo for fast, cheaper coding and agent work; Bedrock Gateway for spend control and routing; Claude on-prem through AWS AI Factories.",
+      zhLabel: "模型",
+      zh: "Ergo 處理較快、較便宜的寫程式和 agent 工作；Bedrock Gateway 管開支和路由；Claude 可經 AWS AI Factories 在地部署。",
+    },
+    {
+      enLabel: "Tools",
+      en: "Amplify consolidates app setup; Kiro Crew shares work across a team; Strands Harness ships a complete open-source agent; Ops Agent watches builds.",
+      zhLabel: "工具",
+      zh: "Amplify 把架站所需收在一處；Kiro Crew 讓團隊共享工作；Strands Harness 提供完整的開源 agent；Ops Agent 盯着建置。",
+    },
+    {
+      enLabel: "Rules",
+      en: "Greenlight, IAM for Agents, and Security Threat Check treat agents as identities that need approval, permissions, and a check on what they actually do.",
+      zhLabel: "規則",
+      zh: "Greenlight、IAM for Agents 和 Security Threat Check，把 agent 當成需要審批、權限，以及檢查實際行為的身份。",
+    },
+    {
+      enLabel: "Data and chips",
+      en: "Aurora branching isolates experiments; the network moves toward a dense mesh; EBS Adaptive Volumes charge for what you use.",
+      zhLabel: "數據與晶片",
+      zh: "Aurora 分支把實驗隔離開；網絡走向密集網狀；EBS Adaptive Volumes 按實際用量收費。",
+    },
+  ]}
+/>
