@@ -29,6 +29,10 @@ Only when the user explicitly asks to release:
 
 If they do not say "release", leave `main` unchanged.
 
+## Testing
+
+Do not open a browser, preview, or Computer Use session to test the site. The user will test UI and page changes themselves.
+
 ## Cursor Cloud specific instructions
 
 ### Overview
