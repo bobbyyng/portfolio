@@ -157,9 +157,11 @@ flowchart TB
 />
 
 <BilingualParagraph
-  en="Full architecture docs — DynamoDB schema, every endpoint and response shape, infra and deploy steps, and the data-patching runbook — live with the project rather than in this post."
-  zh="完整的架構文件——DynamoDB schema、每個端點和回應格式、基建與部署步驟，以及資料修補的運作手冊——都跟專案放在一起，而不是寫在這篇文章裡。"
+  en="The rewrite is live. Use the links below for the map UI and the public API docs (endpoints and response shapes). Deeper architecture notes stay with the project rather than in this post."
+  zh="這次重寫已經上線。下面的連結分別是地圖介面，以及公開的 API 文件（端點與回應格式）。更深入的架構說明仍跟專案放在一起，而不是寫在這篇文章裡。"
 />
+
+[eta.bobbyyeung.com](https://eta.bobbyyeung.com) — [API docs (/docs)](https://eta.bobbyyeung.com/docs)
 
 <BilingualHeading level={2} en="What has to change to implement it" zh="實作前要先處理的事" />
 
@@ -208,8 +210,8 @@ flowchart TB
 <BilingualHeading level={2} en="Where this still has open edges" zh="還留著的缺口" />
 
 <BilingualParagraph
-  en="Route schedule data (operating hours and frequency from Transport Department GTFS) is documented as a design target only — there is no writer or reader for it in the project yet. The nearby-routes endpoint already filters out routes with no remaining service window where a schedule exists, so this gap is visible, not silent. Terraform is validated (terraform validate against placeholder zips) but intentionally not yet applied to a live AWS account from this project's automation — the CloudFront domain in the docs is a template value, not a live URL today."
-  zh="路線班次資料（來自運輸署 GTFS 的服務時間與班次）目前只是文件中的設計目標——專案裡還沒有對應的寫入或讀取程式。附近路線的端點已經會在有班次資料的情況下，過濾掉已經收班的路線，所以這個缺口是看得見的，不是悄悄藏著。Terraform 已經驗證過（對佔位用的 zip 跑 terraform validate），但這個專案的自動化目前刻意還沒有對正式 AWS 帳號執行 apply——文件裡的 CloudFront 網域目前是範本值，不是現成可用的網址。"
+  en="Route schedule data (operating hours and frequency from Transport Department GTFS) is documented as a design target only — there is no writer or reader for it in the project yet. The nearby-routes endpoint already filters out routes with no remaining service window where a schedule exists, so this gap is visible, not silent. The custom domain in front of CloudFront is live at https://eta.bobbyyeung.com, with public API docs at https://eta.bobbyyeung.com/docs."
+  zh="路線班次資料（來自運輸署 GTFS 的服務時間與班次）目前只是文件中的設計目標——專案裡還沒有對應的寫入或讀取程式。附近路線的端點已經會在有班次資料的情況下，過濾掉已經收班的路線，所以這個缺口是看得見的，不是悄悄藏著。CloudFront 前面的自訂網域已經上線：https://eta.bobbyyeung.com，公開的 API 文件在 https://eta.bobbyyeung.com/docs。"
 />
 
 <BilingualHeading level={2} en="Summary" zh="總結" />
