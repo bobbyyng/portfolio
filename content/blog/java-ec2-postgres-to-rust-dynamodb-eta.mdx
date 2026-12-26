@@ -6,8 +6,8 @@ summary: Why a Hong Kong transport ETA API moved from Spring Boot on an EC2 Dock
 ---
 
 <BilingualParagraph
-  en="The question was whether a relational, always-on backend was the right shape for a read-mostly API that mostly answers one question: which bus, minibus, or ferry is near me, and when does it arrive? I had already built that API once in Java — Spring Boot on an EC2 box, in a Docker container, backed by Postgres. eta-rust is the second build of the same idea, in Rust, on AWS Lambda, reading a single-table DynamoDB design."
-  zh="問題是：一個關聯式、常駐的後端，是否適合一個幾乎只回答一個問題的、以讀取為主的 API——附近有甚麼巴士、小巴、渡輪，幾時到？我之前已經用 Java 做過一次同一個構想——Spring Boot 跑在 EC2 機器上的 Docker 容器，配 Postgres。eta-rust 是同一個構想的第二次實作，用 Rust，跑在 AWS Lambda，讀一個單表設計的 DynamoDB。"
+  en="The question was whether a relational, always-on backend was the right shape for a read-mostly API that mostly answers one question: which bus, minibus, or ferry is near me, and when does it arrive? I had already built that API once in Java — Spring Boot on an EC2 box, in a Docker container, backed by Postgres. The rewrite is the second build of the same idea, in Rust, on AWS Lambda, reading a single-table DynamoDB design."
+  zh="問題是：一個關聯式、常駐的後端，是否適合一個幾乎只回答一個問題的、以讀取為主的 API——附近有甚麼巴士、小巴、渡輪，幾時到？我之前已經用 Java 做過一次同一個構想——Spring Boot 跑在 EC2 機器上的 Docker 容器，配 Postgres。這次重寫是同一個構想的第二次實作，用 Rust，跑在 AWS Lambda，讀一個單表設計的 DynamoDB。"
 />
 
 <BilingualParagraph
@@ -30,8 +30,8 @@ flowchart TB
 ```
 
 <BilingualParagraph
-  en="java-transport-api is Spring Boot (spring-boot-starter-webmvc, spring-data-jpa, spring-boot-starter-cache) in a Docker container on a single EC2 instance, with Postgres as the system of record — routes, stops, and route-stop links normalized across tables and joined with JPA at request time."
-  zh="java-transport-api 是跑在單一 EC2 執行個體上的 Docker 容器裏的 Spring Boot（spring-boot-starter-webmvc、spring-data-jpa、spring-boot-starter-cache），以 Postgres 作為主要資料庫——路線、站點，以及路線—站點的關聯都正規化拆成多個表，在請求時用 JPA join 起來。"
+  en="The original API is Spring Boot (spring-boot-starter-webmvc, spring-data-jpa, spring-boot-starter-cache) in a Docker container on a single EC2 instance, with Postgres as the system of record — routes, stops, and route-stop links normalized across tables and joined with JPA at request time."
+  zh="原本的 API 是跑在單一 EC2 執行個體上的 Docker 容器裏的 Spring Boot（spring-boot-starter-webmvc、spring-data-jpa、spring-boot-starter-cache），以 Postgres 作為主要資料庫——路線、站點，以及路線—站點的關聯都正規化拆成多個表，在請求時用 JPA join 起來。"
 />
 
 - **The box runs around the clock.** The EC2 instance and the Postgres it talks to are billed whether a request arrives or not. · **機器一直在跑。** EC2 執行個體和它連的 Postgres，不管有沒有請求進來都要計費。
@@ -46,8 +46,8 @@ flowchart TB
 <BilingualHeading level={2} en="The core idea: read-only API, single DynamoDB table, Lambda" zh="核心想法：只讀 API、單一 DynamoDB 表、Lambda" />
 
 <BilingualParagraph
-  en="eta-rust's API only ever reads from DynamoDB — GetItem, Query, and BatchGetItem against one table, transport-wilson-prod. Writers are offline import scripts (a CSDI route-geometry importer, a planned GTFS schedule importer), never the request path. Each entity's natural access pattern becomes its key: MODE#<code> and COMPANY#<code> partitions for directories, ROUTE#<id> for a route and everything that hangs off it (its META, its ordered STOP# rows, its GEOMETRY), STOP#<id> for a stop. Four GSIs cover the lookups the base key cannot: byH3 for 'what is near this location', byStopId for 'look up a stop by its provider ID', byMode for 'list routes in this mode', and byStopRoutes for 'what routes serve this stop'. Live ETA never touches the table at all — it calls the KMB, Citybus, and GMB upstream APIs directly and returns the result uncached."
-  zh="eta-rust 的 API 只會從 DynamoDB 讀資料——對一張表 transport-wilson-prod 做 GetItem、Query、BatchGetItem。寫入是離線的匯入腳本（CSDI 路線幾何匯入、一個規劃中的 GTFS 班次匯入），永遠不在請求路徑上。每種實體的自然存取方式，直接變成它的 key：MODE#<code>、COMPANY#<code> 分區用作目錄，ROUTE#<id> 掛著一條路線的所有東西（它的 META、依序排列的 STOP# 列、GEOMETRY），STOP#<id> 對應一個站點。四個 GSI 覆蓋基礎 key 查不到的查法：byH3 回答「這個位置附近有甚麼」、byStopId 回答「用上游的站點 ID 找站點」、byMode 回答「列出某種交通工具的所有路線」、byStopRoutes 回答「哪些路線經過這個站點」。即時到站時間完全不碰這張表——直接呼叫九巴、城巴、綠色小巴的上游 API，拿到結果就直接回傳，不做快取。"
+  en="The new API only ever reads from DynamoDB — GetItem, Query, and BatchGetItem against one table. Writers are offline import scripts (a CSDI route-geometry importer, a planned GTFS schedule importer), never the request path. Each entity's natural access pattern becomes its key: mode and company partitions for directories, a route partition for a route and everything that hangs off it (its metadata, its ordered stop rows, its geometry), and a stop partition for a stop. Four GSIs cover the lookups the base key cannot: a geo index for 'what is near this location', a provider-stop index for 'look up a stop by its provider ID', a mode index for 'list routes in this mode', and a stop-to-routes index for 'what routes serve this stop'. Live ETA never touches the table at all — it calls the KMB, Citybus, and GMB upstream APIs directly and returns the result uncached."
+  zh="新的 API 只會從 DynamoDB 讀資料——對一張表做 GetItem、Query、BatchGetItem。寫入是離線的匯入腳本（CSDI 路線幾何匯入、一個規劃中的 GTFS 班次匯入），永遠不在請求路徑上。每種實體的自然存取方式，直接變成它的 key：交通工具與營運商分區用作目錄，路線分區掛著一條路線的所有東西（中繼資料、依序排列的站點列、幾何），站點分區對應一個站點。四個 GSI 覆蓋基礎 key 查不到的查法：地理索引回答「這個位置附近有甚麼」、上游站點索引回答「用上游的站點 ID 找站點」、交通工具索引回答「列出某種交通工具的所有路線」、站點—路線索引回答「哪些路線經過這個站點」。即時到站時間完全不碰這張表——直接呼叫九巴、城巴、綠色小巴的上游 API，拿到結果就直接回傳，不做快取。"
 />
 
 <BilingualHeading level={2} en="Why Rust and DynamoDB, and not something else" zh="為何選 Rust 和 DynamoDB，不是其他選擇" />
@@ -106,9 +106,9 @@ flowchart TB
 
 <BilingualHeading level={2} en="What changed in how I model data" zh="資料模型上有甚麼改變" />
 
-- **Normalized tables became one item per access pattern.** A route's META, its ordered stops (STOP#00001#ROUTESTOP-…), and its imported road geometry (SK=GEOMETRY) all sit under the same ROUTE#&lt;id&gt; partition — one Query, not a join across three tables. · **正規化的表，變成每種存取方式一個 item。** 一條路線的 META、依序排列的站點（STOP#00001#ROUTESTOP-…），以及匯入的道路幾何（SK=GEOMETRY），都放在同一個 ROUTE#&lt;id&gt; 分區下——一次 Query 就拿到，不用跨三個表做 join。
-- **Edge rows can be missing data on purpose.** A ROUTE_STOP row often lacks the stop's name and coordinates; the API hydrates those from the STOP META item at read time instead of duplicating them on write — a deliberate trade of a second lookup for a smaller, easier-to-patch edge item. · **邊緣資料可以故意缺欄位。** ROUTE_STOP 的 row 通常沒有站點名稱和座標；API 在讀取時才從 STOP 的 META item 補上，而不是在寫入時就重複存一份——用多一次查詢，換一個更小、更易修補的邊緣 item。
-- **"No usable index" is a documented, accepted answer.** The COMPANY_ROUTE_STOP entity (the provider-specific ETA mapping) has no workable GSI in the sampled data; the code tries bounded GetItem candidates instead of forcing an index that would not have helped. Writing that down in docs/dynamodb.md matters as much as the schema itself. · **「沒有可用的索引」是記錄下來、可以接受的答案。** COMPANY_ROUTE_STOP（對應各間公司 ETA 的資料）在抽樣資料中沒有能用的 GSI；程式碼改用一組有界限的 GetItem 候選 key 去試，而不是硬加一個其實幫不上忙的索引。把這點寫進 docs/dynamodb.md，跟 schema 本身一樣重要。
+- **Normalized tables became one item per access pattern.** A route's metadata, its ordered stop rows, and its imported road geometry all sit under the same route partition — one Query, not a join across three tables. · **正規化的表，變成每種存取方式一個 item。** 一條路線的中繼資料、依序排列的站點列，以及匯入的道路幾何，都放在同一個路線分區下——一次 Query 就拿到，不用跨三個表做 join。
+- **Edge rows can be missing data on purpose.** A route-stop record often lacks the stop's name and coordinates; the API hydrates those from the stop metadata item at read time instead of duplicating them on write — a deliberate trade of a second lookup for a smaller, easier-to-patch edge item. · **邊緣資料可以故意缺欄位。** 路線—站點的記錄通常沒有站點名稱和座標；API 在讀取時才從站點的中繼資料 item 補上，而不是在寫入時就重複存一份——用多一次查詢，換一個更小、更易修補的邊緣 item。
+- **"No usable index" is a documented, accepted answer.** The provider-specific ETA mapping (the company-to-route-stop link used for live lookups) has no workable GSI in the sampled data; the code tries bounded GetItem candidates instead of forcing an index that would not have helped. Writing that down in the DynamoDB design notes matters as much as the schema itself. · **「沒有可用的索引」是記錄下來、可以接受的答案。** 對應各間公司 ETA 的映射（用來做即時查詢的營運商—路線—站點關聯）在抽樣資料中沒有能用的 GSI；程式碼改用一組有界限的 GetItem 候選 key 去試，而不是硬加一個其實幫不上忙的索引。把這點寫進 DynamoDB 設計說明，跟 schema 本身一樣重要。
 - **Live data stays out of the store entirely.** ETA from KMB/Citybus/GMB is fetched, shaped, and returned on every request with Cache-Control: no-store — never written to DynamoDB, so there is no staleness question for the one field that actually changes every few seconds. · **即時資料完全不進資料庫。** 九巴／城巴／綠色小巴的到站時間，每次請求即時抓取、整理、回傳，Cache-Control 設為 no-store——從不寫進 DynamoDB，所以唯一每隔幾秒就會變的欄位，完全不用煩惱過期的問題。
 
 <BilingualHeading level={2} en="Where it ends up: the target architecture" zh="最終架構" />
@@ -116,9 +116,9 @@ flowchart TB
 ```mermaid
 flowchart TB
     Client["Web client · 前端"] -->|"HTTPS"| CF["CloudFront<br/>one distribution · 一個分發"]
-    CF -->|"/"| WebLambda["eta-rust-web<br/>Node.js 20 Lambda"]
-    CF -->|"/api/* , /health"| ApiLambda["eta-rust-api<br/>Rust provided.al2023"]
-    ApiLambda -->|"GetItem · Query · BatchGetItem<br/>read-only · 只讀"| DDB[("DynamoDB<br/>transport-wilson-prod")]
+    CF -->|"/"| WebLambda["Web Lambda<br/>Node.js 20"]
+    CF -->|"/api/* , /health"| ApiLambda["API Lambda<br/>Rust provided.al2023"]
+    ApiLambda -->|"GetItem · Query · BatchGetItem<br/>read-only · 只讀"| DDB[("DynamoDB<br/>single table · 單表")]
     ApiLambda -->|"live ETA · 即時到站"| Upstream["KMB · Citybus · GMB"]
     Importer["Offline import scripts<br/>離線匯入腳本"] -.->|"writes · 寫入"| DDB
 ```
@@ -130,8 +130,8 @@ flowchart TB
 <BilingualHeading level={2} en="The API" zh="API" />
 
 <BilingualParagraph
-  en="The router lives in api/src/app.rs; the OpenAPI 3.1 spec is embedded at build time and served at GET /api/openapi.json. Default config points at table transport-wilson-prod in ap-east-1, H3 resolution 10, and a 500m nearby-stop radius."
-  zh="router 寫在 api/src/app.rs；OpenAPI 3.1 spec 在建置時內嵌，並以 GET /api/openapi.json 提供。預設設定指向 ap-east-1 的 transport-wilson-prod 表、H3 解析度 10，以及 500 公尺的附近站點半徑。"
+  en="The router is a small Axum module; the OpenAPI 3.1 spec is embedded at build time and served at GET /api/openapi.json. Default config points at the DynamoDB table in ap-east-1, H3 resolution 10, and a 500m nearby-stop radius."
+  zh="router 是一個小的 Axum 模組；OpenAPI 3.1 spec 在建置時內嵌，並以 GET /api/openapi.json 提供。預設設定指向 ap-east-1 的那張 DynamoDB 表、H3 解析度 10，以及 500 公尺的附近站點半徑。"
 />
 
 <Table
@@ -150,22 +150,18 @@ flowchart TB
     { path: { en: "GET /api/v1/routes/{routeId}", zh: "GET /api/v1/routes/{routeId}" }, query: { en: "—", zh: "—" }, notes: { en: "Route + ordered stops + geometry (null if missing) in one call.", zh: "一次呼叫拿到路線、依序站點，以及幾何（缺的話是 null）。" } },
     { path: { en: "GET /api/v1/nearby/routes", zh: "GET /api/v1/nearby/routes" }, query: { en: "lat, lng, limit (1–60), mode", zh: "lat、lng、limit（1–60）、mode" }, notes: { en: "Cached ~60s; CloudFront max_ttl=60.", zh: "快取約 60 秒；CloudFront max_ttl=60。" } },
     { path: { en: "GET /api/v1/nearby/eta", zh: "GET /api/v1/nearby/eta" }, query: { en: "lat, lng, limit (1–10), mode", zh: "lat、lng、limit（1–10）、mode" }, notes: { en: "Live, not cached.", zh: "即時，不快取。" } },
-    { path: { en: "GET /api/v1/stops/{stopId}", zh: "GET /api/v1/stops/{stopId}" }, query: { en: "—", zh: "—" }, notes: { en: "Stop by PK or provider ID (byStopId).", zh: "用 PK 或上游 ID 查站點（byStopId）。" } },
-    { path: { en: "GET /api/v1/stops/{stopId}/routes", zh: "GET /api/v1/stops/{stopId}/routes" }, query: { en: "—", zh: "—" }, notes: { en: "Routes serving this stop (byStopRoutes).", zh: "經過這個站點的路線（byStopRoutes）。" } },
+    { path: { en: "GET /api/v1/stops/{stopId}", zh: "GET /api/v1/stops/{stopId}" }, query: { en: "—", zh: "—" }, notes: { en: "Stop by primary key or provider ID (provider-stop index).", zh: "用主鍵或上游 ID 查站點（上游站點索引）。" } },
+    { path: { en: "GET /api/v1/stops/{stopId}/routes", zh: "GET /api/v1/stops/{stopId}/routes" }, query: { en: "—", zh: "—" }, notes: { en: "Routes serving this stop (stop-to-routes index).", zh: "經過這個站點的路線（站點—路線索引）。" } },
     { path: { en: "GET /api/v1/stops/{stopId}/eta", zh: "GET /api/v1/stops/{stopId}/eta" }, query: { en: "—", zh: "—" }, notes: { en: "Live ETA, Cache-Control: no-store, not wrapped in data.", zh: "即時到站時間，Cache-Control: no-store，不包在 data 裡。" } },
   ]}
 />
 
-<GithubRepoCard
-  repo="bobbyyng/eta-rust"
-  language="Rust"
-  description="Hong Kong transport ETA: Axum API over single-table DynamoDB, Astro web, Lambda + CloudFront · 香港交通 ETA：Axum API 讀單表 DynamoDB、Astro 前端、Lambda + CloudFront"
+<BilingualParagraph
+  en="The rewrite is live. Use the links below for the map UI and the public API docs (endpoints and response shapes). Deeper architecture notes stay with the project rather than in this post."
+  zh="這次重寫已經上線。下面的連結分別是地圖介面，以及公開的 API 文件（端點與回應格式）。更深入的架構說明仍跟專案放在一起，而不是寫在這篇文章裡。"
 />
 
-<BilingualParagraph
-  en="Full architecture docs — DynamoDB schema, every endpoint and response shape, infra and deploy steps, and the data-patching runbook — live under docs/ in the repository: docs/dynamodb.md, docs/api.md, docs/infra.md, docs/data-structures.md, and docs/data-patching.md."
-  zh="完整的架構文件——DynamoDB schema、每個端點和回應格式、基建與部署步驟，以及資料修補的運作手冊——都放在 repo 的 docs/ 底下：docs/dynamodb.md、docs/api.md、docs/infra.md、docs/data-structures.md，以及 docs/data-patching.md。"
-/>
+[eta.bobbyyeung.com](https://eta.bobbyyeung.com) — [API docs (/docs)](https://eta.bobbyyeung.com/docs)
 
 <BilingualHeading level={2} en="What has to change to implement it" zh="實作前要先處理的事" />
 
@@ -192,9 +188,9 @@ flowchart TB
     },
     {
       enLabel: "\"No usable GSI\" belongs in the docs, not just the code",
-      en: "The COMPANY_ROUTE_STOP lookup has no workable index in the sampled data. Writing that down in docs/dynamodb.md, instead of leaving it as a comment only the code author will read, is what stopped a later pass from \"fixing\" it with an index that would not have helped.",
+      en: "The provider-specific ETA mapping has no workable index in the sampled data. Writing that down in the DynamoDB design notes, instead of leaving it as a comment only the code author will read, is what stopped a later pass from \"fixing\" it with an index that would not have helped.",
       zhLabel: "「沒有可用的 GSI」要寫進文件，不能只留在程式碼裡",
-      zh: "COMPANY_ROUTE_STOP 的查詢在抽樣資料中沒有能用的索引。把這點寫進 docs/dynamodb.md，而不是只留一句只有寫程式碼的人會看到的註解，正正阻止了之後有人想「修好」它，加一個其實幫不上忙的索引。",
+      zh: "對應各間公司 ETA 的映射在抽樣資料中沒有能用的索引。把這點寫進 DynamoDB 設計說明，而不是只留一句只有寫程式碼的人會看到的註解，正正阻止了之後有人想「修好」它，加一個其實幫不上忙的索引。",
     },
     {
       enLabel: "Lambda made the never-ending EC2/Docker maintenance disappear",
@@ -204,9 +200,9 @@ flowchart TB
     },
     {
       enLabel: "AI-assisted did not mean unreviewed",
-      en: "Cursor's agent wrote most of the Rust, Terraform, and the docs in this post. The data model (keys, GSIs, what goes in docs/dynamodb.md as a deliberate non-pattern) and the IAM/infra boundaries were decisions I made and checked before anything touched AWS — the speed-up was in typing and boilerplate, not in deciding what the system should do.",
+      en: "Cursor's agent wrote most of the Rust, Terraform, and the docs in this post. The data model (keys, GSIs, what is recorded as a deliberate non-pattern in the design notes) and the IAM/infra boundaries were decisions I made and checked before anything touched AWS — the speed-up was in typing and boilerplate, not in deciding what the system should do.",
       zhLabel: "AI 協作不代表沒有審查",
-      zh: "Cursor 的 agent 寫了這篇文章裡提到的大部分 Rust、Terraform 和文件。資料模型（key、GSI、哪些刻意不做成索引並寫進 docs/dynamodb.md）和 IAM／基建的邊界，都是我自己決定、自己檢查過，才讓任何東西碰到 AWS——AI 省下的是打字和樣板程式碼的時間，不是決定系統該怎麼做的時間。",
+      zh: "Cursor 的 agent 寫了這篇文章裡提到的大部分 Rust、Terraform 和文件。資料模型（key、GSI、哪些刻意不做成索引並寫進設計說明）和 IAM／基建的邊界，都是我自己決定、自己檢查過，才讓任何東西碰到 AWS——AI 省下的是打字和樣板程式碼的時間，不是決定系統該怎麼做的時間。",
     },
   ]}
 />
@@ -214,8 +210,8 @@ flowchart TB
 <BilingualHeading level={2} en="Where this still has open edges" zh="還留著的缺口" />
 
 <BilingualParagraph
-  en="ROUTE_SCHEDULE (operating hours and frequency from Transport Department GTFS) is documented as a design target only — there is no writer or reader for it in the repo yet. The nearby-routes endpoint already filters out routes with no remaining service window where a schedule exists, so this gap is visible, not silent. Terraform is validated (terraform validate against placeholder zips) but intentionally not yet applied to a live AWS account from this repo's automation — the CloudFront domain in the docs is a template value, not a live URL today."
-  zh="ROUTE_SCHEDULE（來自運輸署 GTFS 的服務時間與班次）目前只是文件中的設計目標——repo 裡還沒有對應的寫入或讀取程式。附近路線的端點已經會在有班次資料的情況下，過濾掉已經收班的路線，所以這個缺口是看得見的，不是悄悄藏著。Terraform 已經驗證過（對佔位用的 zip 跑 terraform validate），但這個 repo 的自動化目前刻意還沒有對正式 AWS 帳號執行 apply——文件裡的 CloudFront 網域目前是範本值，不是現成可用的網址。"
+  en="Route schedule data (operating hours and frequency from Transport Department GTFS) is documented as a design target only — there is no writer or reader for it in the project yet. The nearby-routes endpoint already filters out routes with no remaining service window where a schedule exists, so this gap is visible, not silent. The custom domain in front of CloudFront is live at https://eta.bobbyyeung.com, with public API docs at https://eta.bobbyyeung.com/docs."
+  zh="路線班次資料（來自運輸署 GTFS 的服務時間與班次）目前只是文件中的設計目標——專案裡還沒有對應的寫入或讀取程式。附近路線的端點已經會在有班次資料的情況下，過濾掉已經收班的路線，所以這個缺口是看得見的，不是悄悄藏著。CloudFront 前面的自訂網域已經上線：https://eta.bobbyyeung.com，公開的 API 文件在 https://eta.bobbyyeung.com/docs。"
 />
 
 <BilingualHeading level={2} en="Summary" zh="總結" />
