@@ -3,6 +3,13 @@ export type BlogLang = "en" | "zh";
 export const BLOG_LANG_STORAGE_KEY = "portfolio-blog-lang";
 export const DEFAULT_BLOG_LANG: BlogLang = "en";
 
+/** CJK Unified Ideographs + Compatibility Ideographs. */
+export const CJK_RE = /[\u3400-\u9fff\uF900-\uFAFF]/u;
+
+export function hasCjk(text: string): boolean {
+  return CJK_RE.test(text);
+}
+
 export type BilingualString = {
   en: string;
   zh: string;
